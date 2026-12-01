@@ -51,7 +51,7 @@ environment and download the pinned EmbeddingGemma 2 checkpoint:
 
 ~~~powershell
 uv pip install torch "transformers>=5.24,<6" "sentencepiece>=0.2.1"
-uv run --no-sync hf download google/embeddinggemma-2 config.json tokenizer.json tokenizer.model model.safetensors --revision f9972ac22e696a105c482202646979e33e4b5a1e --local-dir models/embeddinggemma2
+uv run --no-sync hf download google/embeddinggemma-2 config.json tokenizer_config.json tokenizer.json tokenizer.model model.safetensors --revision f9972ac22e696a105c482202646979e33e4b5a1e --local-dir models/embeddinggemma2
 $env:MYRIAD_EMBEDDINGGEMMA_CHECKPOINT = (Resolve-Path models/embeddinggemma2).Path
 ~~~
 
