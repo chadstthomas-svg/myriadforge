@@ -35,6 +35,27 @@ $ovDir     = Join-Path $scriptDir "ov2020"
 $redist    = Join-Path $scriptDir "redist"
 New-Item -ItemType Directory -Force -Path $archDir | Out-Null
 
+function FindRegisteredPython37 {
+    $keys = @(
+        "HKCU:\Software\Python\PythonCore\3.7\InstallPath",
+        "HKLM:\Software\Python\PythonCore\3.7\InstallPath",
+        "HKLM:\Software\WOW6432Node\Python\PythonCore\3.7\InstallPath"
+    )
+    foreach ($key in $keys) {
+        $entry = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+        if (-not $entry) { continue }
+        $candidate = [string]$entry.ExecutablePath
+        if (-not $candidate) {
+            $defaultValue = $entry.PSObject.Properties["(default)"]
+            if ($defaultValue) { $candidate = Join-Path $defaultValue.Value "python.exe" }
+        }
+        if ($candidate -and (Test-Path -LiteralPath $candidate)) {
+            return (Resolve-Path -LiteralPath $candidate).Path
+        }
+    }
+    return $null
+}
+
 function Download($url, $dest) {
     if (Test-Path $dest) { Write-Host "[setup] cached: $dest"; return }
     Write-Host "[setup] downloading $url"
@@ -43,6 +64,15 @@ function Download($url, $dest) {
 
 # --- 1) Python 3.7.9 (per-user silent install, no admin) ---
 if (-not (Test-Path $py37)) {
+    # A different checkout may already have registered the same pinned
+    # interpreter at its local target. Reuse that base for this checkout's venv.
+    $registeredPython = FindRegisteredPython37
+    if ($registeredPython) {
+        $py37 = $registeredPython
+        Write-Host "[setup] registered Python 3.7 present: $py37"
+    }
+}
+if (-not (Test-Path $py37)) {
     $installer = Join-Path $archDir "python-3.7.9-amd64.exe"
     Download "https://www.python.org/ftp/python/3.7.9/python-3.7.9-amd64.exe" $installer
     Write-Host "[setup] installing Python 3.7.9 -> $py37Dir"
@@ -50,6 +80,13 @@ if (-not (Test-Path $py37)) {
         "/quiet", "InstallAllUsers=0", "PrependPath=0", "Include_test=0",
         "Include_launcher=0", "Include_doc=0", "TargetDir=$py37Dir")
     if ($p.ExitCode -ne 0) { throw "Python 3.7.9 install failed (exit $($p.ExitCode))" }
+    if (-not (Test-Path $py37)) {
+        $registeredPython = FindRegisteredPython37
+        if ($registeredPython) { $py37 = $registeredPython }
+    }
+    if (-not (Test-Path $py37)) {
+        throw "Python 3.7.9 installer returned success but did not create $py37. Check for a registered Python 3.7 installation."
+    }
 } else { Write-Host "[setup] Python 3.7 present: $py37" }
 
 # --- 2) venv ---
