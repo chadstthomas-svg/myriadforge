@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install test dependencies
-        run: uv sync --group boolean-tests --extra racklab --extra racklab-tuning
+        run: uv sync --group boolean-tests --extra racklab --extra racklab-tuning --extra unsloth
       - name: Run hardware-free test suites
         run: |
           uv run --no-sync python -c "import onnx, onnxruntime; from sentencepiece import sentencepiece_model_pb2"
