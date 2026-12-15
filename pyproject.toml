@@ -15,6 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 racklab-tuning = ["scikit-learn>=1.5,<2"]
 racklab = ["sentencepiece>=0.2.1,<1"]
+unsloth = ["mcp>=2.0,<3"]
 
 [dependency-groups]
 dev = ["pytest>=8.0"]
@@ -27,6 +28,7 @@ boolean-tests = [
 [project.scripts]
 myriadforge = "myriadforge.cli:main"
 racklab-tune = "myriadforge.racklab_tuning:main"
+myriadforge-unsloth-mcp = "myriadforge.unsloth_mcp:main"
 
 [build-system]
 requires = ["hatchling"]
