@@ -76,6 +76,7 @@ def test_fusion_cap_keeps_distinct_guides_after_rank_fusion():
 
 
 def test_lexical_limit_applies_after_document_scope(monkeypatch):
+    pytest.importorskip("scipy")
     from scipy.sparse import csr_matrix
 
     monkeypatch.setitem(sys.modules, "lexical_index",
