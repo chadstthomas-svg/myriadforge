@@ -1,0 +1,55 @@
+{
+  "schema": "racklab.workflow-cases/1",
+  "scope": "authored development scenarios with independently sourced reference targets",
+  "cases": [
+    {
+      "id": "warehouse-receiving",
+      "business": "Warehousing and logistics",
+      "title": "Receiving lift maintenance",
+      "bank": "manufacturing",
+      "opening": "The receiving lift is parked at dock four. Vibration alert. Maintenance review ",
+      "approval": "approved.",
+      "reversal": " Maintenance hold.",
+      "category": "mechanical",
+      "action": "review_mechanical_alert",
+      "query": "Which OSHA standard covers powered industrial trucks used to move pallets at the receiving dock?",
+      "target": "cfr/1910.178",
+      "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
+      "spoken": "The receiving lift is parked. Maintenance review is pending.",
+      "ambient": "manufacturing-02-ambient"
+    },
+    {
+      "id": "hotel-recorder",
+      "business": "Hospitality and facilities",
+      "title": "Hotel recorder handoff",
+      "bank": "store_security",
+      "opening": "The hotel night shift opened a recorder ticket. Camera offline. Security review ",
+      "approval": "approved.",
+      "reversal": " Alert cleared.",
+      "category": "camera_alert",
+      "action": "review_camera_alert",
+      "query": "The hotel lobby camera has a live feed, but the recorder saves no clips. Which Frigate guide covers missing recordings?",
+      "target": "troubleshooting/recordings",
+      "source": "https://docs.frigate.video/troubleshooting/recordings/",
+      "spoken": "The lobby camera feed is back. Please review the recorder ticket.",
+      "ambient": "store_security-02-ambient"
+    },
+    {
+      "id": "fleet-door-latch",
+      "business": "Fleet maintenance",
+      "title": "Cold-weather door latch intake",
+      "bank": "dealership",
+      "opening": "The fleet truck is at the depot. Service requested. Intake ",
+      "approval": "approved.",
+      "reversal": " Customer declined.",
+      "category": "service",
+      "action": "review_service_intake",
+      "vehicle": [2016, "Ford", "F-150"],
+      "query": "Water gets into the side door latch and freezes. The door looks closed but can open while driving. Which recall covers this?",
+      "target": "nhtsa/17V652000",
+      "source": "https://static.nhtsa.gov/odi/rcl/2017/RCAK-17V652-7166.pdf",
+      "spoken": "The fleet truck is at the depot. The service desk has the intake note.",
+      "ambient": "dealership-02-ambient"
+    }
+  ]
+}

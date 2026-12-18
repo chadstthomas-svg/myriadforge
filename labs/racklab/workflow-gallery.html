@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business workflows · Rack Lab</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#19111b;color:#fff1dd;--mint:#a3e8b9;--muted:#cbb9c7;--line:#4a3549}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2d1c2c,#19111b 65%)}
+main{width:min(1130px,calc(100% - 32px));margin:0 auto;padding:35px 0 55px}
+header>a,article a,footer a{color:var(--mint);text-underline-offset:4px}
+h1{font-size:clamp(46px,8vw,88px);letter-spacing:-.072em;line-height:1;margin:12px 0}
+h2{font-size:clamp(27px,5vw,44px);letter-spacing:-.045em;margin:6px 0 0}
+h3{margin:0 0 10px}p,li{line-height:1.55}p{margin:0 0 10px}
+header p,.muted{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+nav button{border:1px solid var(--line);border-radius:20px;background:#291e2a;color:#fff1dd;padding:8px 13px;font:inherit;cursor:pointer}
+nav button[aria-pressed=true]{color:#142a1d;background:var(--mint);border-color:var(--mint)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+article{min-width:0;padding:18px;background:#241924;border:1px solid var(--line);border-radius:13px}
+article p,li{overflow-wrap:anywhere}article ol,article ul{padding-left:1.4rem}
+article audio{width:100%;max-width:360px;height:36px;margin:2px 0 7px}
+.success{color:var(--mint)}.miss{color:#ffc997}
+footer{padding-top:20px;color:var(--muted)}
+@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style>
+<script defer src="./workflow-data.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://huggingface.co/spaces/racklab/The-Break-Room">Rack Lab</a>
+    <h1>Business workflows</h1>
+    <p>Three authored cases. Recorded CPU results across all five models.</p>
+  </header>
+  <nav id="businesses" aria-label="Choose a business"></nav>
+  <section aria-labelledby="case-title">
+    <h2 id="case-title"></h2>
+    <div class="grid" id="details"></div>
+  </section>
+  <footer><a href="./workflows.json">Inputs, labels, and replay data</a></footer>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const {cases} = window.workflowReplay;
+  const nav = document.getElementById("businesses"), details = document.getElementById("details");
+  const node = (tag, content) => {
+    const value = document.createElement(tag);
+    if (content !== undefined) value.textContent = content;
+    return value;
+  };
+  const add = (heading, ...items) => {
+    const card = node("article");
+    card.append(node("h3",heading),...items);
+    details.append(card);
+  };
+  function audio(path, description) {
+    const player = node("audio");
+    player.src = path;
+    player.preload = "none";
+    player.controls = true;
+    player.setAttribute("aria-label",description);
+    return player;
+  }
+  function show(caseData) {
+    const item = caseData;
+    document.getElementById("case-title").textContent = item.title;
+    for (const button of nav.children) button.setAttribute("aria-pressed",String(button.dataset.case === item.id));
+    details.replaceChildren();
+    const decisions = node("ol");
+    item.magic.observed.forEach((result,index) => {
+      const label = ["Pending review","Approved","Late hold or reversal"][index];
+      decisions.append(node("li",label + " · " + (result.action || "No action proposed")));
+    });
+    add("MagicEightBall",node("p",item.magic.matches + " of 3 decision states matched"),decisions);
+    const record = node("a","Read the target source");
+    record.href = item.source;
+    const rank = node("p",item.bankshot.rank ? "Target found at rank " + item.bankshot.rank : "Target outside the top ten");
+    rank.className = item.bankshot.rank ? "success" : "miss";
+    add("BankShot Search",node("p",item.query),rank,record);
+    add("CueBall Voice",node("p",item.cue.input),audio(item.cue.audio,"Synthesized staff readout"),
+        node("p","Synthetic readout · " + item.cue.seconds.toFixed(1) + " seconds"));
+    const sound = [];
+    for (const row of item.breakshot.conditions) {
+      const label = {speech:"Synthesized speech",ambient:"Ambient only",mixed:"Speech + ambient at 0 dB"}[row.condition];
+      const summary = node("p",label + " · " + (row.observed_wake ? "Wake emitted" : "No wake"));
+      summary.className = row.expected_wake === row.observed_wake ? "success" : "miss";
+      sound.push(summary,audio(row.audio,label));
+    }
+    add("BreakShot Listen",...sound);
+    const checks = node("ul");
+    checks.append(node("li","Recovered decisions · " + (item.rail.decisions_match ? "Matched" : "Mismatch")),
+                  node("li","Identical retry after restart · " + (item.rail.exact_retry ? "Matched" : "Mismatch")),
+                  node("li","Skipped sequence · " + (item.rail.gap_rejected ? "Rejected" : "Unexpected result")));
+    add("RailShot Stream",checks);
+  }
+  for (const item of cases) {
+    const button = node("button",item.business);
+    button.type = "button";
+    button.dataset.case = item.id;
+    button.addEventListener("click",() => show(item));
+    nav.append(button);
+  }
+  show(cases[0]);
+});
+</script>
+</body>
+</html>

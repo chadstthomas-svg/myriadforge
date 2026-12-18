@@ -1,0 +1,31 @@
+{
+  "version": "racklab-launch/1",
+  "models": {
+    "bankshot": {
+      "suite": "retrieval/2",
+      "answerable_min": 100,
+      "real_answerable_min": 50,
+      "negative_min": 30,
+      "hit10_min": 0.90,
+      "negative_correct_min": 0.95,
+      "p95_ms_max": 30.0,
+      "scorer_p95_ms_target": 4.0
+    },
+    "breakshot": {
+      "suite": "vad/2",
+      "events_min": 100,
+      "quiet_hours_min": 10.0,
+      "event_recall_min": 0.95,
+      "duration_recall_min": 0.95,
+      "quiet_wakes_upper95_per_hour_max": 1.0,
+      "rolling_agreement_min": 0.999,
+      "posterior_p95_max": 0.017,
+      "carried_state_max": 0.025,
+      "block_p95_ms_max": 12.0,
+      "onset_p95_ms_max": 1000.0
+    }
+  },
+  "verticals": ["dealership", "manufacturing", "store_security"],
+  "paired_timing_passes_min": 5,
+  "soak_seconds_min": 7200
+}
