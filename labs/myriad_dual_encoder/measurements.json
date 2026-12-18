@@ -1,0 +1,322 @@
+{
+  "schema": "myriadforge.dual-encoder-experiment/1",
+  "fixture": "36 paired synthetic color-and-shape renders from seed 619 and 12 held-out caption queries",
+  "runs": {
+    "portable-ncs1": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "portable",
+      "fixture_sha256": "85951da5b6caf83d1165170928b879938acecc76cce24079eca40e0dc24bc261",
+      "onnx_sha256": {
+        "image": "d783725964824888c4d84283eeab0b3e3f8930925174ec2f5604c20831cf92e1",
+        "text": "1a5b638ef064d7557e81a70cc1911d2262ea476798d4c91431eb9b752d599621"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 1486.922,
+          "p50_ms": 5.925,
+          "p95_ms": 6.541,
+          "min_cosine": 0.9999985694885254
+        },
+        "text": {
+          "prepare_and_load_ms": 61.403,
+          "p50_ms": 2.711,
+          "p95_ms": 2.751,
+          "min_cosine": 0.9999992847442627
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs1",
+      "device": "Intel Movidius Myriad 2 VPU",
+      "target": "MYRIAD.1.2-ma2450",
+      "runtime": "2.1.2020.3.2-3506-c35b42b1d89-releases/2020/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "passes_replay_gate": true
+    },
+    "portable-ncs2": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "portable",
+      "fixture_sha256": "85951da5b6caf83d1165170928b879938acecc76cce24079eca40e0dc24bc261",
+      "onnx_sha256": {
+        "image": "d783725964824888c4d84283eeab0b3e3f8930925174ec2f5604c20831cf92e1",
+        "text": "1a5b638ef064d7557e81a70cc1911d2262ea476798d4c91431eb9b752d599621"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 2508.569,
+          "two_in_flight_per_s": 234.997,
+          "p50_ms": 5.523,
+          "p95_ms": 6.657,
+          "min_cosine": 0.9999986886978149
+        },
+        "text": {
+          "prepare_and_load_ms": 5941.936,
+          "two_in_flight_per_s": 401.831,
+          "p50_ms": 2.599,
+          "p95_ms": 2.664,
+          "min_cosine": 0.9999998807907104
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs2",
+      "device": "Intel Movidius Myriad X VPU",
+      "target": "MYRIAD",
+      "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "allocation": {
+        "shaves": 16,
+        "cmx": 16,
+        "streams": 1,
+        "acceleration": "shave"
+      },
+      "passes_replay_gate": true
+    },
+    "large-shave-one": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "myriad-x",
+      "fixture_sha256": "dc8cdb1e3e4979d2271c337e550618afe8d5c861b9e2f3eeea681911d7fa1f9d",
+      "onnx_sha256": {
+        "image": "38478337acb53c4c0817043a23ca66f573693be26ec9787add6d2111f6bff98f",
+        "text": "62ecfd8d315555e33b21d36626394657f9ac7d5e948e020112c4845dc0c5fb09"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 2779.09,
+          "two_in_flight_per_s": 28.632,
+          "p50_ms": 37.823,
+          "p95_ms": 38.292,
+          "min_cosine": 0.9999874830245972
+        },
+        "text": {
+          "prepare_and_load_ms": 5981.195,
+          "two_in_flight_per_s": 211.494,
+          "p50_ms": 5.593,
+          "p95_ms": 5.817,
+          "min_cosine": 0.9999998211860657
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs2",
+      "device": "Intel Movidius Myriad X VPU",
+      "target": "MYRIAD",
+      "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "allocation": {
+        "shaves": 16,
+        "cmx": 16,
+        "streams": 1,
+        "acceleration": "shave"
+      },
+      "passes_replay_gate": true
+    },
+    "large-shave-two": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "myriad-x",
+      "fixture_sha256": "dc8cdb1e3e4979d2271c337e550618afe8d5c861b9e2f3eeea681911d7fa1f9d",
+      "onnx_sha256": {
+        "image": "38478337acb53c4c0817043a23ca66f573693be26ec9787add6d2111f6bff98f",
+        "text": "62ecfd8d315555e33b21d36626394657f9ac7d5e948e020112c4845dc0c5fb09"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 2749.184,
+          "two_in_flight_per_s": 35.587,
+          "p50_ms": 49.241,
+          "p95_ms": 49.693,
+          "min_cosine": 0.9999874830245972
+        },
+        "text": {
+          "prepare_and_load_ms": 5982.984,
+          "two_in_flight_per_s": 268.431,
+          "p50_ms": 6.349,
+          "p95_ms": 6.475,
+          "min_cosine": 0.9999998211860657
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs2",
+      "device": "Intel Movidius Myriad X VPU",
+      "target": "MYRIAD",
+      "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "allocation": {
+        "shaves": 8,
+        "cmx": 8,
+        "streams": 2,
+        "acceleration": "shave"
+      },
+      "passes_replay_gate": true
+    },
+    "large-text-nce-one": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "myriad-x",
+      "fixture_sha256": "dc8cdb1e3e4979d2271c337e550618afe8d5c861b9e2f3eeea681911d7fa1f9d",
+      "onnx_sha256": {
+        "image": "38478337acb53c4c0817043a23ca66f573693be26ec9787add6d2111f6bff98f",
+        "text": "62ecfd8d315555e33b21d36626394657f9ac7d5e948e020112c4845dc0c5fb09"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 2712.176,
+          "two_in_flight_per_s": 28.667,
+          "p50_ms": 37.671,
+          "p95_ms": 38.428,
+          "min_cosine": 0.9999874830245972
+        },
+        "text": {
+          "prepare_and_load_ms": 6009.838,
+          "two_in_flight_per_s": 501.614,
+          "p50_ms": 1.968,
+          "p95_ms": 2.329,
+          "min_cosine": 0.9977452754974365
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs2",
+      "device": "Intel Movidius Myriad X VPU",
+      "target": "MYRIAD",
+      "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "allocation": {
+        "shaves": 16,
+        "cmx": 16,
+        "streams": 1,
+        "acceleration": "text-nce"
+      },
+      "passes_replay_gate": true
+    },
+    "large-text-nce-two": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "myriad-x",
+      "fixture_sha256": "dc8cdb1e3e4979d2271c337e550618afe8d5c861b9e2f3eeea681911d7fa1f9d",
+      "onnx_sha256": {
+        "image": "38478337acb53c4c0817043a23ca66f573693be26ec9787add6d2111f6bff98f",
+        "text": "62ecfd8d315555e33b21d36626394657f9ac7d5e948e020112c4845dc0c5fb09"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 2707.565,
+          "two_in_flight_per_s": 35.471,
+          "p50_ms": 49.468,
+          "p95_ms": 50.111,
+          "min_cosine": 0.9999874830245972
+        },
+        "text": {
+          "prepare_and_load_ms": 6024.872,
+          "two_in_flight_per_s": 557.714,
+          "p50_ms": 1.969,
+          "p95_ms": 2.033,
+          "min_cosine": 0.9977452754974365
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs2",
+      "device": "Intel Movidius Myriad X VPU",
+      "target": "MYRIAD",
+      "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "allocation": {
+        "shaves": 8,
+        "cmx": 8,
+        "streams": 2,
+        "acceleration": "text-nce"
+      },
+      "passes_replay_gate": true
+    },
+    "large-full-nce": {
+      "schema": "myriadforge.dual-encoder-replay/1",
+      "variant": "myriad-x",
+      "fixture_sha256": "dc8cdb1e3e4979d2271c337e550618afe8d5c861b9e2f3eeea681911d7fa1f9d",
+      "onnx_sha256": {
+        "image": "38478337acb53c4c0817043a23ca66f573693be26ec9787add6d2111f6bff98f",
+        "text": "62ecfd8d315555e33b21d36626394657f9ac7d5e948e020112c4845dc0c5fb09"
+      },
+      "towers": {
+        "image": {
+          "prepare_and_load_ms": 2787.067,
+          "two_in_flight_per_s": 112.186,
+          "p50_ms": 11.362,
+          "p95_ms": 11.813,
+          "min_cosine": 0.8976148366928101
+        },
+        "text": {
+          "prepare_and_load_ms": 5976.56,
+          "two_in_flight_per_s": 560.28,
+          "p50_ms": 1.929,
+          "p95_ms": 2.011,
+          "min_cosine": 0.9977452754974365
+        }
+      },
+      "device_correct": 34,
+      "cpu_correct": 34,
+      "top1_matches": 36,
+      "examples": 36,
+      "lane": "ncs2",
+      "device": "Intel Movidius Myriad X VPU",
+      "target": "MYRIAD",
+      "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+      "simulated": false,
+      "both_towers_resident": true,
+      "allocation": {
+        "shaves": 16,
+        "cmx": 16,
+        "streams": 1,
+        "acceleration": "nce"
+      },
+      "passes_replay_gate": false
+    }
+  },
+  "larger_image_file_demo": {
+    "schema": "myriadforge.dual-encoder-ranking/1",
+    "variant": "myriad-x",
+    "ranking": [
+      {
+        "caption": "red circle",
+        "cosine": 0.6471189260482788
+      },
+      {
+        "caption": "blue cross",
+        "cosine": 0.28642362356185913
+      },
+      {
+        "caption": "green square",
+        "cosine": -0.27381354570388794
+      }
+    ],
+    "lane": "ncs2",
+    "device": "Intel Movidius Myriad X VPU",
+    "target": "MYRIAD",
+    "runtime": "2022.3.1-9227-cf2c7da5689-releases/2022/3",
+    "simulated": false,
+    "both_towers_resident": true,
+    "allocation": {
+      "shaves": 16,
+      "cmx": 16,
+      "streams": 1,
+      "acceleration": "text-nce"
+    }
+  }
+}
