@@ -19,6 +19,16 @@ Companion pages:
 - Suite status and evidence: [../../labs/SUITES.md](../../labs/SUITES.md)
 - Model code and bundles: [../../labs/shave_models/](../../labs/shave_models/)
 
+Open preregistrations (registered 2026-12-18, before any experiment ran):
+
+- [Dense-conv gate redesign](DENSE_CONV_GATE_PREREG.md) — the measured
+  ~2–3.5× headroom claim, with pre-training compute gates and kill criteria.
+- [Routing head for industry workflows](ROUTING_HEAD_PREREG.md) — closing the
+  diagnosed routing gap on the frozen 88/22/66 split.
+- [BreakShot specificity](BREAKSHOT_SPECIFICITY_PREREG.md) — closing the
+  false-wake gap to CPU Silero by calibration + negatives only (architecture
+  frozen: the grouped-scan device class is off-limits).
+
 ## The method
 
 1. **Preregister the task** — freeze fixtures, splits, scorer and gates before
