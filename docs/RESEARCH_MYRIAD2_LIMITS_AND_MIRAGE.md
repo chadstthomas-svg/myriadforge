@@ -214,8 +214,6 @@ a harness validation and a product lesson:
 ### The ceiling is model-structure-dependent, not device-wide (paired-gap probes)
 
 The paired-gap method (each compute probe benched against a **zero-compute gap model with the identical
-
-The paired-gap method (each compute probe benched against a **zero-compute gap model with the identical
 input shape**, so transfer and dispatch cancel exactly) answers the next question — *is 14.4 GFLOPS a
 Conv-kernel ceiling or a device-wide wall?* — decisively:
 
@@ -250,10 +248,6 @@ Conv-kernel ceiling or a device-wide wall?* — decisively:
 So "how much is on the table" now has a three-layer answer: **~5–10× vs the peak figure** (silicon
 marketing), **~2–3.5× vs dense-Conv kernels for MobileNetV2-class models** (restructure the model), and
 **~1.5× banked** (pipelining, done) — plus **free FP16-input wins** the shim exposes to every app.
-
-So "how much is on the table" now has a three-layer answer: **~5–10× vs the peak figure** (silicon
-marketing), **~2–3.5× vs dense-Conv kernels for MobileNetV2-class models** (restructure the model), and
-**~1.5× banked** (pipelining, done).
 
 **Per-workload answer:**
 

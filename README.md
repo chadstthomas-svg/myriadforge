@@ -134,6 +134,14 @@ fall back to the host CPU automatically — a graph pure MYRIAD rejects runs on
 
 ## Documentation
 
+- [docs/shave/](docs/shave/README.md) — **the SHAVE-side research program**: what we figured out
+  training small task models for the Myriad vector DSPs, the complete [failure catalog](docs/shave/FAILURES.md)
+  (what failed, root-caused, with numbers), and the [device & compiler quirks](docs/shave/DEVICE_QUIRKS.md)
+  workarounds catalog (serializer floors, gather-width cliffs, wedge-prone ops, recurring miscompiles).
+- [docs/research/](docs/research/) — the research plans and inventories that steered the program:
+  the [NCS1 research plan](docs/research/NCS1-RESEARCH-PLAN.md), the pinned [Cactus model inventory](docs/research/CACTUS-MODEL-INVENTORY.md),
+  the [unified NCS1/NCS2 plan](docs/research/MYRIADFORGE-UNIFIED-PLAN.md), the [Moon-Beam-2 NCS2 triage](docs/research/MOON-BEAM-2-NCS2-TRIAGE.md),
+  and the [Unsloth shim design](docs/research/UNSLOTH-MYRIAD-SHIM.md).
 - [labs/SUITES.md](labs/SUITES.md) — **the suite system**: 13 model suites under one contract
   (frozen spec → digest-verified fixtures → trainer → bundle → device evaluation), per-suite
   portability lane matrices (NCS1 / CPU / ORT / LiteRT / NCS2), and the build order.

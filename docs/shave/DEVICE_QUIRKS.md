@@ -1,0 +1,85 @@
+# Device & compiler quirks — the workarounds catalog
+
+Every non-obvious behavior of the pinned Myriad toolchains we hit, with the
+workaround that shipped. This is the practical companion to the operator
+matrix ([NCS1_OPS](../NCS1_OPS.md)) and the deep-dive research doc
+([RESEARCH_MYRIAD2_LIMITS_AND_MIRAGE](../RESEARCH_MYRIAD2_LIMITS_AND_MIRAGE.md)).
+Model-side failures live in [FAILURES.md](FAILURES.md).
+
+Rule of thumb that fell out of all of this: **unknown ops or shapes in a graph
+should be assumed broken until probed on the actual stick** — "supported"
+according to documentation has repeatedly not meant "works".
+
+## NCS1 — Myriad 2 (MA2450), OpenVINO 2020.3.2, Python 3.7
+
+### Blob format & serializer
+
+| Quirk | Detail | Workaround |
+|---|---|---|
+| **512-byte compiled-graph floor** | The 2020.3.2 VPU serializer emits a fixed layout: 192 B headers + two 64 B I/O sections + 128 B stage + 64 B constants. A rank-one Gather cannot go below it. Split+Gather also projects to 512 B (a third I/O descriptor expands the stage to 136 B). | **480 bytes achieved** by trimming 32 B of zero padding in the radix artifact (the shipped MagicEightBall compact build). |
+| Decision-diagram encoding | An exact BDD-style diagram compiles to 9,600 B / 44 stages (18.75× the Gather form) and the legacy optimizer rejects its `Where` lowering (115/128 on a 2022.3.1 CPU). | Gather layout **is** the size-optimal native encoding; keep the diagram CPU-side (46 B of decision data). |
+| Gather width cliff — **silent zeros** | Gather over **>16,384** elements compiles, runs, and returns **all zeros with no error** (caught at 22,998 docs). | Shard any index over the width into multiple requests (enforced by the loader). See [FAILURES](FAILURES.md#bankshot--retrieval). |
+| Wide-GEMM hang | `[8,100000]` MatMul hangs forever; `[8,10000]` works. Wide-output Gemm hangs at 40k; 20k works at 2.38 ms. | Output-width budgets; kNN tables stay ≤20k per request. |
+| Weight-fit boundary | Bracketed to **(5.1, 25.6) MB** total weights: 25.6 MB tiled graph hangs at load **and drops the stick off USB** (physical replug needed). | Keep resident graphs under the boundary; treat load-hang + USB-drop as one failure mode. |
+
+### Operators & compilation
+
+| Quirk | Detail | Workaround |
+|---|---|---|
+| Op matrix | 68 ops probed: **42 OK / 7 REJECT / 15 MO_FAIL / 3 DEVICE_WEDGE / 1 CHECK_FAIL**. Full table in [NCS1_OPS](../NCS1_OPS.md). | Assume HETERO-fallback until probed. |
+| Device wedges | `LRN`, `BatchNormalization`, `Shape`-after-Conv wedged deterministically (2/2). **Conv1d / 3D-input Conv wedges Myriad 2 at load** (even L=2000). | Audio gates reshape to **2D Conv (kernel [1,9])** — the standard workaround. |
+| Plugin rejects | `HardSigmoid`, `Abs` genuinely rejected; `Clip`/`Clamp` broken in plugin ("incorrect number of inputs"). | Avoid or HETERO-partition. |
+| MO shape inference | Model Optimizer 2020.3 **fails opset-12 shape inference**. | Export at opset 7 (the pinned MobileNetV2-7 control). |
+| Grouped-convolution shifts | Grouped-conv shift patterns miscompile on device (root cause of the BreakShot adaptive-head blocker). | Replace with **fixed slices** — restored 2,111/2,112 frame parity in the Silero port. |
+| Recurrent layers | Silero-style recurrent layer rejected outright by the 2020.3.2 compiler. | Arithmetic rewrite of the recurrence into primitive ops (ran the *complete* Silero model natively). |
+| FP16 is integer storage | The legacy runtime **exposes FP16 tensors as integer storage** — broke the voice-to-voice waveform contract. | Convert explicitly at the boundary; document the contract in bundles. |
+| Legacy compiler corrupts scalar scaling | (Seen on the shared legacy path) a scalar scaling op produced wrong values. | **Explicit per-channel weights** restore >0.999999 cosine agreement. |
+| Native high token IDs | High token IDs in a Gather graph produced **incorrect vectors on hardware** (NCS2 static embedder investigation). | **Token-histogram formulation** — shipped in the static embedder. |
+| HETERO partitioning | Pure MYRIAD rejects Conv→HardSigmoid; `HETERO:MYRIAD,CPU` runs it. HETERO ≈ MYRIAD speed on fully-supported models. | Use HETERO as the predictive fallback (hetero_plan.py). |
+
+### Runtime & transport
+
+| Quirk | Detail | Workaround |
+|---|---|---|
+| Async pipelining API | `NUMBER_OF_INFER_REQUESTS` config key is rejected; the `num_requests` constructor kwarg works. **2 in-flight requests = 23.2 vs 15.7 inf/s (+48%)**; 4/6 requests are worse. | Pipeline depth 2; don't exceed it. |
+| Model batching | Does **not** help — the device serializes per image. | Batch at the request level instead: 128 decisions in one USB request = 6.43 ms median (~35× vs per-request 223.7 ms). |
+| Transfer asymmetry | Input ~40.7 MB/s, output **~93 MB/s** (2.3×). FP16 input tensors cut `gap_224` p50 **16.32 → 4.07 ms (4×)**. | Feed FP16 preprocessed input; never FP32. |
+| No internal profiling | `get_perf_counts()` **access-violates** — black-box only. | Paired-gap probing (zero-compute gap model with identical input shape cancels transfer+dispatch exactly). |
+| Compute reality | MobileNetV2-class mix runs at **14.4 GFLOPS** (10–18% of the 80–150 GFLOPS marketing figure) — but dense 3×3 conv sustains **31–50.6 GFLOPS**; depthwise/1×1 paths run at 2.5–3.2 GFLOPS. | The ceiling is model-structure, not device-wide: favor dense convs; expect ~2–3.5× from restructuring. |
+| FP16 accumulator saturation | Raw N(0,1) initializations saturate FP16 accumulators. | Scale/normalize init ranges for on-device graphs. |
+| IECore config values | Must be **strings**, not Python ints/bools. | Stringify everything in the shim. |
+| IECore stdout noise | The 2020.3.2 runtime prints banners on stdout — breaks naive JSON parsing. | Marker-framing around worker JSON. |
+| Provisioning | No PyPI wheel for OV 2020.3 (dev-archive zip only); Intel C++ redist DLLs (`libmmd.dll`, `svml_dispmd.dll`) missing from the archive (source from the `intel-cmplr-lib-rt` pip wheel); numpy must be 1.19.5 (ABI); WinUSB via WCID; scripts in [tools/ncs1/setup_env.ps1](../../tools/ncs1/setup_env.ps1). | Fully scripted; never hand-provision. |
+| Device identity | Generic `MYRIAD` target picks the wrong stick when both generations are attached. | Pin **`MYRIAD.1.2-ma2450`** (NCS1) vs `ma2480`-class (NCS2); record cold USB identity (`03E7:2150` / `03E7:2485`). |
+
+## NCS2 — Myriad X (MA2485), OpenVINO 2022.3.1 LTS, Python 3.10
+
+| Quirk | Detail | Workaround |
+|---|---|---|
+| Runtime pin | The MYRIAD plugin is **removed in OpenVINO 2023.0**; PyPI wheels ship no MYRIAD plugin DLL. | Pin the 2022.3.1 LTS archive ([tools/ncs2/setup_env.ps1](../../tools/ncs2/setup_env.ps1)); Python ≤3.10. |
+| SHAVE/CMX config | Plugin **rejects CMX slices < SHAVE count**; the shared bridge supplied only the SHAVE count → config rejected. | Always set both, explicitly. |
+| Tuning knob | MobileNetV2: **4 SHAVE / 8 CMX / 2 streams = 70.35 inf/s vs 47.71 stock (+47%)**. Tiny decision kernels saw no gain. | Tune per graph; small graphs don't benefit. |
+| Best decode profile | TinyStories-260K best: **1 SHAVE / 1 CMX / 1 stream** — 41.31 → 31.11 ms p95 (+25%), 32.9 tok/s, 10-min soak passed. | Counter-intuitive but measured: fewer SHAVEs won for the tiny decode loop. |
+| Grouped attention probe | Grouping 128 tokens into 8 ordered groups: 29 ms → **4.7–5.1 ms p95**. | Probe-level result; the looped contextual model failed quality gates (see FAILURES). |
+| IR vs ONNX paths | Cached-recurrent-scan IR compile fails where **direct ONNX load** works (BreakShot on Myriad X). | Prefer direct ONNX when the IR path fails; keep both compile records in the manifest. |
+| Memory envelope | 224 MiB FP16 dense probe works; **256 MiB times out**. EmbeddingGemma-2 full model ~517 MiB doesn't fit. | Design to ~224 MiB weights; output-projection-only offload for big embedders. |
+| Device identity | Reports as `1.1-ma2480` / Movidius Myriad X. | Pin explicitly when both sticks coexist. |
+| Benign shutdown noise | XLink semaphore cleanup errors print at process shutdown **after** successful inference. | Ignore in logs; don't fail the run on them. |
+
+## Cross-cutting practices
+
+- **One process at a time per stick.** Persistent worker per runtime lane
+  (Python 3.7 / 2020.3.2 for NCS1, Python 3.10 / 2022.3.1 for NCS2), never
+  per-request processes; the MCP layer talks to workers over framed stdio.
+- **Paired-gap method** for any latency claim: bench against a zero-compute
+  gap model with the identical input shape so transfer/dispatch cancel. This
+  is how "session/USB variance" was instrumented away (the earlier 9.8 ms VAD
+  figure vs the 2.45 ms gap floor).
+- **Soaks before claims**: 30-minute soaks with zero mismatches
+  (38,100 inferences @ 21.14 inf/s gate soak; 107,104-request decision soak).
+- **Digest-pinned manifests**: model, IR/blob, tokenizer, fixture hashes
+  recorded per run — caught the v1/v2 attribution error and the fixture-writer
+  bug.
+- **Watchdog + replug recovery**: wide/memory-heavy graphs get their own
+  physical slot with a parent watchdog; load-hangs can wedge the USB path
+  (`reset_device.ps1` / `recover_f63b.ps1` patterns).
