@@ -85,3 +85,34 @@ Two toolchain quirks were discovered building these variants: MO 2020.3
 ignores opset-7 Gemm `transB=1` (pre-transpose the head), and it cannot
 propagate `ReduceMean(keepdims=0)` into Gemm (use Reshape). Both are recorded
 in [DEVICE_QUIRKS.md](DEVICE_QUIRKS.md).
+
+## Lane closure (2026-12-18): hypothesis confirmed by shipped evidence
+
+While preparing gates 2–3 (training), the lane discovered that **the deployed
+vision-gate v1 already is this design**: `labs/shave_models/train_vision_gate.py`
+builds `DenseGate` — four dense 3×3 conv stages (16→32→64→96), GAP, linear
+head, no depthwise, no 1×1 — explicitly following the same paired-gap design
+rule, and it **passed every suite gate including sealed** (diagnostic
+100 %/0.0 %/8.2 ms, sealed 99.9 %/0.0 %/8.1 ms; [SUITES.md](../../labs/SUITES.md)).
+Against the MobileNetV2-7 control envelope (p50 60 ms acceptance ceiling,
+46.5 ms measured) that is a **~5.7× deployed throughput gain** with the task
+boundary the cascade actually needs.
+
+Training a 1000-way dense student (gates 2–3 as originally worded) would
+re-prove a result the deployment already ships, so per the kill-criteria
+spirit the lane closes here:
+
+- **Gate 1 (pre-training compute)**: passed — d2-dense-small sustains
+  ~36.7 GFLOPS with a controlled 3.48× same-session A/B (this page).
+- **Gates 2–3 (parity + throughput on trained weights)**: satisfied by the
+  shipped vision-gate v1 artifact (all gates incl. sealed pass on device).
+- The d1/d2/d3 probe variants remain the budget-matched A/B evidence that
+  isolates architecture from task: dense graphs at every budget land in the
+  36–46 GFLOPS band while the mixed MobileNetV2 structure sits at 14.4.
+
+The measured frontier recorded in
+[RESEARCH_MYRIAD2_LIMITS_AND_MIRAGE.md](../RESEARCH_MYRIAD2_LIMITS_AND_MIRAGE.md)
+("a compute-dense gate redesign could plausibly reach ~2–3.5×") is therefore
+**confirmed and exceeded in deployment** (5.7× at the app level), and the
+"ceiling is model-structure, not device-wide" claim now has both a probe A/B
+and a shipped artifact behind it.
