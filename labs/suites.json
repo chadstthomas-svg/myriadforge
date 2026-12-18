@@ -86,9 +86,9 @@
       "capability": "voice activity + audio events (always-on podcast gate)",
       "reference": "silero-vad / pyannote segmentation",
       "artifact": "tiny conv on log-mel windows (voicetools pipeline reuse)",
-      "status": "device-evaluated-gates-pass",
-      "evidence": "ALL GATES PASS (paired-gap method, single session, 600 windows): accuracy 96.75% >= 95, speech recall 98.2% >= 98 (threshold 0.9), false wakes 0.0/h <= 1, absolute p95 3.89 ms <= 12, paired ratio 1.59x <= 2.0 (gap floor 2.45 ms same-session - confirms the session-variance finding: same bundle measured 9.8 ms in worse sessions); LiteRT artifact converted (model.tflite 8,216 B, IO [1,1,40,200]->[1,3], 40 real windows runtime-verified through XNNPACK)",
-      "gates": "planned: >=95% frame accuracy @ <=1 ms p95 window, false-wake <=1/hour equivalent on held-out noise",
+      "status": "continuous-annotated-device-diagnostic",
+      "evidence": "On 22 VoxConverse test recordings, windowed v7 detects 1,138/1,236 annotated speech events with 71 false-wake candidates. The corrected 512 ms stream detects 1,130 with 63 false wakes and takes 6.79 ms PCM-to-posterior p95 per block. CPU Silero detects 1,144 with 44 false wakes in matched windows. On 464 strongly annotated DESED indoor clips, the native stream detects 411/561 annotated speech events with 93 false wakes versus 474/561 and 51 for continuous CPU Silero. The 145-weight Mini-4 prototype carries four native state values and detects 528/561 on the same clips with 384 false wakes. A 165-weight adaptive recurrence passed NCS1 parity and failed the indoor development quality screen. A 113,729-weight acoustic-state prototype restores all 2,112 one-block frame decisions with a fixed-slice scan, and peak recurrent-state error reaches 0.174 on rolling development audio.",
+      "gates": "Both native candidates miss annotated speech and exceed the sustained false-wake gate. See vad_spec.py.",
       "lanes": {
         "ncs1": "measured",
         "cpu": "measured",
@@ -102,10 +102,10 @@
       "id": "retrieval",
       "capability": "embeddings + kNN search on-stick",
       "reference": "nomic-embed / HNSW (host)",
-      "artifact": "encoder student -> kNN-as-MatMul engine (285 qps @ 10k rows measured)",
-      "status": "trained-v2-encoder-evaluated",
-      "evidence": "learned encoder beats the hashed-gram baseline +23 pts (0.68 vs 0.45 Recall@10, same metric); group-aware batching + 60 epochs plateaued at 0.63-0.68 - the 0.90 absolute gate needs richer inputs/capacity/corpus; on-stick: ~1 MB FP16 encoder + the measured 285 qps engine",
-      "gates": "planned: Recall@10 within 2 pts of host encoder at <=64ms p95 per batch"
+      "artifact": "Linear encoder and static normalized document table in one graph",
+      "status": "source-ranked-public-support-device-diagnostic",
+      "evidence": "The 10,280-parameter additive pooling NCS1 hybrid finds 45/56 authored targets. Its scorer returns 10,000 scores and selects the top 100 in 3.52 ms p95 from text with packed FP16 I/O and token width selection. Lexical search and fusion are outside this timing. The additive and earlier compact hybrids each find 10/15 accepted support guides versus 9/15 for CPU lexical search. A second native reranking stage reaches 46/56 authored and 9/15 support targets, at 18.56 ms full-workflow p95 versus 12.56 ms for the baseline. On 17 official OSHA topics the base hybrid finds 11 linked standards and the two-stage graph finds 13. An abbreviation regression test raises these outcomes to 14 and 16. The native reranker found 664/746 cited campaigns on public owner reports versus 643/746 on CPU lexical. The exact-vehicle workflow returned all 746 targets for both workflows. Unrestricted sparse reranking took 50.34 ms p95. A campaign-disjoint dealership adapter reaches 675/746 in the top ten and 405/746 first. Literal vehicle-prefix routing reproduces all 1,194 paired target ranks and ordered top tens, with 21.37 ms owner-report p95.",
+      "gates": "Full-size corpus diagnostic verified. Authored coverage, free-text relevance, and full hybrid timing remain open. See retrieval_spec.py."
     },
     {
       "id": "vision-gate",
