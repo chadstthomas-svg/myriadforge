@@ -1,0 +1,43 @@
+{
+  "schema": "myriadforge.routing-prereg-result/1",
+  "date": "2026-12-18",
+  "prereg": "docs/shave/ROUTING_HEAD_PREREG.md (amendment 1, same day)",
+  "split_sha256": {
+    "packs.json": "3fcd69716163f1082e6303abb55d3650f328e1c31d7ca1541a7fd48f2dc0e365",
+    "fit.json": "66c2cd9d779e7cd5673d53d85813f7761bc537e246f5213d079883cec331f72a",
+    "selection.json": "2cd3bd37c3a9ef08f413c49b9e518c933e9bef0fac57aef06984e812ba162cc0",
+    "evaluation.json": "e5d2670db62820f591c209daeebd6a88466aba4c1bccce88e10247bef2e735d4"
+  },
+  "baseline_arm": {
+    "decisions_match": 40,
+    "eligible": 33,
+    "correct_proposals": 7,
+    "abstentions": 50,
+    "all_sources_in_top3": 58
+  },
+  "candidate_arm": {
+    "decisions_match": 56,
+    "eligible": 33,
+    "correct_proposals": 23,
+    "abstentions": 0,
+    "all_sources_in_top3": 58
+  },
+  "selection": {
+    "rule": "Keep learned routing or reranking only on a strict selection-fold gain, or on a tie with fewer abstentions \u2014 an abstention guarantees no proposal. Use frozen cases once for reporting.",
+    "cases": 22,
+    "rules_route": 22,
+    "learned_route": 22,
+    "rules_abstained": 2,
+    "learned_abstained": 0,
+    "lexical_top3": 20,
+    "fitted_top3": 22,
+    "selected_route": "learned",
+    "selected_rank": "fitted"
+  },
+  "changes": [
+    "learned-router abstention fallback (ranker-scored target vote)",
+    "abstention-aware selection tie-break (selection+fit folds)"
+  ],
+  "gained": 17,
+  "lost": 1
+}

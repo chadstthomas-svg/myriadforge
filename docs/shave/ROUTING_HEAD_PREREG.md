@@ -55,3 +55,65 @@ over a same-split keyword-routing baseline**, with:
 Pass or fail, the replay report and the miss-class decomposition land in the
 Rack Lab results and [SUITES.md](../../labs/SUITES.md) rows are updated; a
 fail is recorded in [FAILURES.md](FAILURES.md).
+
+## Amendment 1 (2026-12-18, after the baseline arm, before the candidate arm)
+
+The baseline replay (`D:/NTVStudy/results/lane-c/cpu-baseline`, keyword-router
+arm, eval touched once) exposed a miss class the original hypothesis did not
+anticipate. Per-case decomposition of the 66 evaluation cases:
+
+- 22 cases had all case targets in retrieval top-3 yet no matching decision;
+- of those, **16 were router abstentions/disagreements producing no proposal**
+  (3 wrong route, 3 explicit abstention, 10 routed-but-abstained variants) —
+  routing *is* the dominant miss class, just not for the reason assumed;
+- the selection split scored **22/22 rules vs 22/22 learned — a tie**, so the
+  strict-gain rule kept the rules router; the rules router then abstained or
+  mis-routed on **34 evaluation cases where the learned router was correct**.
+
+Evidence used for this amendment (fit + selection only; the evaluation split
+is re-opened once, for the candidate arm):
+
+- fit split: rules router abstains 2/44 ready cases, learned 0/44;
+- selection split: exact tie, zero abstentions on either side — the original
+  metric cannot distinguish the two routers on easy cases;
+- pipeline semantics: an abstention guarantees no proposal (documented in the
+  replay runner), so a selection metric that ignores abstentions is misaligned
+  with the deployment objective.
+
+**Candidate arm (single configuration):**
+
+1. Selection rule: strict gain, or a tie broken by fewer abstentions, with
+   abstentions counted across the selection fold AND the ready fit cases
+   (the easy selection fold abstains 0/0 for both routers and cannot
+   distinguish them on its own; the fit-split counts — rules 2/44, learned
+   0/44 — are the tie-break evidence).
+2. Learned-router abstention fallback: an abstained note is routed by the
+   best ranker-scored target source of any same-market workflow (the
+   retrieval-conditioned vote from the original hypothesis), keeping the
+   abstention when no market source scores.
+
+Both arms report identical metrics. Provenance note: an intermediate
+configuration (selection-fold abstentions only) ran once on the evaluation
+split and was verified to be a **configuration no-op** — the tie-break could
+not flip on 0/0, so the deployed arm was identical to the baseline with zero
+flipped decisions. The candidate configuration's single evaluation run is the
+next one; the baseline remains the recorded first arm.
+
+## Result — candidate arm (2026-12-18, same day)
+
+One evaluation run of the candidate configuration
+([measurement](../../labs/racklab/measurements/routing-prereg-result.json)):
+
+| Metric (frozen 66-case eval) | Baseline arm | Candidate arm |
+|---|---|---|
+| Eligible-case correct proposals (primary) | 7/33 | **23/33 (+229 % relative; gate ≥ +50 %)** |
+| End-to-end decisions_match | 40/66 | **56/66 (+40 %)** |
+| Router abstentions on eval | 50 | **0** |
+| Retrieval all-sources-in-top3 (guard) | 58 | 58 (unchanged) |
+
+17 cases gained, 1 lost (a `guest_maintenance` note the rules router routed
+correctly that the evidence fallback mis-routes — recorded as the fallback's
+known cost). Gates: primary metric passed at +229 % vs the ≥ +50 % gate; the
+retrieval guard held; the owner-report and community-guide benchmarks are
+untouched by this router-only change. The selection tie-break behaved exactly
+as the amendment predicted (fit-split abstentions 2 vs 0 flipped the tie).

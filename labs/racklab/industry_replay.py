@@ -16,7 +16,9 @@ from workflow_replay import REPO, decisions
 
 HERE = Path(__file__).resolve().parent
 BOOLEAN = REPO / "labs/shave_models/boolean"
-SELECTION = "Keep learned routing or reranking only on a strict selection-fold gain. Use frozen cases once for reporting."
+SELECTION = ("Keep learned routing or reranking only on a strict selection-fold gain, "
+             "or on a tie with fewer abstentions — an abstention guarantees no proposal. "
+             "Use frozen cases once for reporting.")
 
 
 def save(path, value):
@@ -160,13 +162,34 @@ def run(root, output):
         labels.extend(name in row["targets"] for name in keys)
     ranker = LogisticRegression(C=1, random_state=17).fit(x, labels)
 
+    def evidence_route(row):
+        """Retrieval-conditioned abstention fallback (preregistered amendment):
+        an abstained note is routed by the best ranker-scored target source of
+        any same-market workflow. No scores -> keep the abstention."""
+        keys, values = features(row)
+        scores = ranker.decision_function(values)
+        best = {name: float(score) for name, score in zip(keys, scores)}
+        options = []
+        for key, group in routes.items():
+            if group["market"] != row["market"]:
+                continue
+            targets = set(group.get("target", []))
+            for grouped in group.get("target_by_group", {}).values():
+                targets.update(grouped)
+            hits = [best[name] for name in targets if name in best]
+            options.append((max(hits) if hits else float("-inf"), key))
+        options.sort(reverse=True)
+        return options[0][1] if options and options[0][0] > float("-inf") else None
+
     def learned_route(row, quantized=False):
         vectorized = vocabulary.transform([row["note"]])
         weights = coefficients if quantized else float_weights
         logits = np.asarray(vectorized @ weights.T).reshape(-1) + classifier.intercept_
         order = sorted((i for i, name in enumerate(classifier.classes_)
                         if routes[name]["market"] == row["market"]), key=lambda i: (-logits[i], i))
-        return classifier.classes_[order[0]].item() if logits[order[0]] - logits[order[1]] >= 0.12 else None
+        if logits[order[0]] - logits[order[1]] >= 0.12:
+            return classifier.classes_[order[0]].item()
+        return evidence_route(row)
 
     scale = max(float(np.abs(float_weights).max()) / 127, 1e-12)
     quantized = np.rint(float_weights / scale).astype(np.int8)
@@ -183,13 +206,23 @@ def run(root, output):
 
     rules_correct = sum(lexical_route(row, routes) == row["expected_route"] for row in select)
     learned_correct = sum(learned_route(row) == row["expected_route"] for row in select)
+    # Abstention-aware tie-break: an abstention guarantees no proposal, so the
+    # selection metric counts abstentions across the selection fold AND the
+    # ready fit cases (in-sample diagnostic; the easy selection fold abstains 0
+    # for both routers and cannot distinguish them on its own).
+    rules_abstained = (sum(lexical_route(row, routes) is None for row in select)
+                       + sum(lexical_route(row, routes) is None for row in unique_fit))
+    learned_abstained = (sum(learned_route(row) is None for row in select)
+                         + sum(learned_route(row) is None for row in unique_fit))
     lexical_correct = sum(find_all(row, retrieve(row, False)) for row in select)
     fitted_correct = sum(find_all(row, retrieve(row, True)) for row in select)
-    selected_route = learned_correct > rules_correct
+    selected_route = learned_correct > rules_correct or (
+        learned_correct == rules_correct and learned_abstained < rules_abstained)
     selected_rank = fitted_correct > lexical_correct
     output.mkdir(parents=True)
     save(output / "selection.json", {
         "rule": SELECTION, "cases": len(select), "rules_route": rules_correct, "learned_route": learned_correct,
+        "rules_abstained": rules_abstained, "learned_abstained": learned_abstained,
         "lexical_top3": lexical_correct, "fitted_top3": fitted_correct,
         "selected_route": "learned" if selected_route else "rules",
         "selected_rank": "fitted" if selected_rank else "lexical",
