@@ -59,3 +59,29 @@ gap.
 Results land as a SUITES.md row update (v8-class stream or a documented
 frontier); a fail is recorded in [FAILURES.md](FAILURES.md) with the same
 numbers as a pass.
+
+## Result — KILLED per preregistered criteria (2026-12-18)
+
+The preregistered kill path fired before the frozen evaluation was touched:
+
+1. **Calibration/recall trade on development** (recorded in SUITES):
+   further development on 130 disjoint recordings reduced false wakes 21→7
+   at an eight-event recall cost — a real trade, within the loss tolerance,
+   but the operating point that gets false wakes near CPU Silero costs
+   events the speech-event gate does not allow.
+2. **Negative-focused training** (the `annotated-v8` branch: original dev
+   windows + a separately downloaded, file-disjoint VoxConverse dev shard
+   with RTTM frame targets, same compact temporal architecture as v7)
+   **failed the speech-event gate** on the dev validation — the recorded
+   outcome in SUITES.md. The frozen test shard was kept outside training and
+   selection per protocol and was therefore **never evaluated** — the kill
+   fires on dev evidence, which is what the discipline is for.
+
+**Recorded frontier:** the native false-wake gap to CPU Silero (63 vs 44–51
+on the frozen shard) is a **model-capacity limit at this weight budget, not
+a calibration problem**. Neither threshold calibration, nor RTTM-annotated
+negative training, nor any of the three architecture departures (adaptive
+recurrence, Mini-4, annotated v8) closed it without failing the event gate.
+Closing it requires capacity the 12-SHAVE budget does not hold — or the
+CPU-side comparator taking the always-on role while the native stream keeps
+the low-power wake role it already fills.

@@ -41,6 +41,7 @@ evaluations*.
 | **BreakShot adaptive head — device-blocker** | The adaptive recurrence variant passed CPU parity but produced **512 false wakes vs v7's 98** on source-disjoint indoor clips. Root cause: Myriad **grouped-scan miscompiles** (probes fail in silero-mini and acoustic-state graphs). | v7 stays the device lane; adaptive head remains a CPU/host experiment. |
 | Mini-4 standalone prototype | 145-weight graph carrying four recurrent values between requests detected 528/561 events but produced **384 false wakes**. | An architecture + hardware result; **specificity remains open** — not shipped. |
 | CPU Silero wins indoors | Continuous CPU Silero: 474/561 events / 51 false wakes vs native stream 411/561 / 93 on DESED clips. | Recorded honestly; the native graph's win is placement (always-on at ~1 W), not raw quality. |
+| Annotated-v8 negative training | RTTM-annotated file-disjoint VoxConverse dev training (same compact architecture as v7) **failed the speech-event gate** on dev validation; the frozen test shard was never touched. | Preregistered kill fired on dev evidence — recorded in the [specificity prereg](BREAKSHOT_SPECIFICITY_PREREG.md): the false-wake gap to CPU Silero is a model-capacity limit at this weight budget, not a calibration problem. |
 
 ## BankShot — retrieval
 
