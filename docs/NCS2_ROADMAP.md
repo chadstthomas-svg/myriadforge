@@ -8,6 +8,10 @@ arrives**, against a two-layer simulator.
 Scoped 2026-11-16. Extends [SCOPE.md](../SCOPE.md) (NCS2 moves from
 *out of scope* to a **Phase 5 adapter lane**, same treatment as Coral).
 
+**Physical NCS2 installed (2026-11-24).** OpenVINO 2022.3.1 selected the Myriad X while the original NCS1 was attached. MagicEightBall passed all 128 support-policy assignments. Both BreakShot learned stages ran from ONNX and matched the CPU wake labels on all 33 authored industry clips. [Physical replay and room-audio results](NCS2_AUDIO_REPLAY.md)
+
+**Full pilot replay (2026-11-24).** MobileNetV2, the 100,000-vector kNN pilot, the cascade gate, and footage triage ran on the physical NCS2. Podcast triage ran on CPU. The gated cascade command also reached the host caption stage with the threshold lowered, and reported that Mirage was unavailable. [Rack Lab comparison charts](hardware/benchmarks/index.html) · [Recorded data](hardware/benchmarks/data.json)
+
 **Delivery status (2026-11-16, wrapper-app build):** WS3 delivered as
 `src/myriadforge/devices/sim_myriad.py` (envelope gates + CALIBRATION latency
 model); WS4 delivered as `src/myriadforge/devices/ncs2.py` +
@@ -49,7 +53,7 @@ pending), WS1 (op matrix), WS2 (shim), SHAVE sweep + MYRIAD.SIM calibration
 | Fact | Value | Consequence for code |
 |---|---|---|
 | Chip | Movidius Myriad X MA2485, 16 SHAVE VLIW vector DSPs + NCE conv engine | latency models scale with SHAVE count |
-| Memory | 4 GB LPDDR4, **~1 GB usable** for graph+weights | hard budget gate in simulator and adapter |
+| Memory | ~1 GiB application planning budget | Actual graph residency depends on the compiler and operator; see [physical probes](NCS2_SHAVE_TUNING.md). |
 | Precision | **FP16 only** (int64 auto-downcast to int32) | shim must emit FP16-clean IR |
 | Shapes | **static only** — no dynamic shapes | shim pins shapes at convert time |
 | Transport | USB3; ~ms per host↔stick round trip | one big inference per transaction; batch queries |
@@ -58,8 +62,8 @@ pending), WS1 (op matrix), WS2 (shim), SHAVE sweep + MYRIAD.SIM calibration
 
 Workload class that fits: **static-shape, FP16-tolerant, linear-algebra or
 stencil-dominant** — CNNs (2D *and* 1D), MLPs, kNN-as-GEMM, DSP filters,
-decision-model heads. Does not fit: autoregressive LLM/VLM decoding,
-ASR, dynamic shapes, pointer-chasing (HNSW), int-heavy sequential work.
+decision-model heads. Static decoder experiments and the host/device split
+are tracked in the [SHAVE tuning and memory report](NCS2_SHAVE_TUNING.md).
 
 ---
 

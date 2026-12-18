@@ -28,6 +28,13 @@ in-flight async requests — not faster math (the firmware bounds single-inferen
 latency). Model batching does *not* help on Myriad 2; async pipelining does. See
 [docs/NCS1_ROADMAP.md](docs/NCS1_ROADMAP.md) for the full evidence.
 
+## Rack Lab industry workflows
+
+Use [Rack Lab Fine-Tuning](docs/RACKLAB_FINE_TUNING.md) to fit a compact CPU
+router or source reranker from labeled business notes. The
+[industry expansion plan](docs/RACKLAB_INDUSTRY_PLAN.md) covers the primary
+model builds, the older-hardware variants, and the public workflow demos.
+
 ## Why this exists
 
 The Myriad 2 is a 12-SHAVE VLIW vector DSP USB accelerator that Intel abandoned.
@@ -61,7 +68,11 @@ on either the NCS1 (Myriad 2) or an NCS2 (Myriad X).
 
 ## Quickstart
 
+[Rack Lab automotive CPU preview](docs/RACKLAB_AUTOMOTIVE.md) runs the cited recall and bulletin intake demo, with durable approval, retry, and hold events.
+
 Four custom FP16 models now have physical NCS1 evaluation records covering speech commands, text intent routing, desktop control localization and browser target ranking. The model lab also includes a locally fine-tuned Cactus Needle UI adapter. [Model bundles, measurements and reproduction instructions](labs/shave_models/README.md)
+
+Unsloth Studio can call evaluated NCS1/NCS2 workloads through a local MCP bridge. [Setup, supported tools and placement limits](docs/UNSLOTH_MYRIAD_MCP.md)
 
 [MagicEightBall](labs/shave_models/boolean/README.md) is a 131,072-token Boolean decision model that returns a yes/no answer, a category and a tool proposal in one pass. Its **480-byte** compact native build passed replay on the physical NCS1. [Physical size comparison](labs/shave_models/boolean/measurements/compact-gather-physical-ncs1.json) · [Release and CPU comparisons](labs/shave_models/boolean/RELEASE-NCS1.md) · [Industry starter packs](labs/shave_models/boolean/industries/frontline/README.md)
 
@@ -129,7 +140,8 @@ fall back to the host CPU automatically — a graph pure MYRIAD rejects runs on
 - [docs/NCS1_ROADMAP.md](docs/NCS1_ROADMAP.md) — the Myriad 2 revival: hardware reality,
   bring-up gotchas, measured envelope, throughput shim, what fits/doesn't.
 - [docs/NCS2_ROADMAP.md](docs/NCS2_ROADMAP.md) — the Myriad X lane (workstreams WS0–WS6).
-- [Project site](https://chadstthomas-svg.github.io/myriadforge/) — the dynamic GitHub Pages site.
+- [Rack Lab Break Room](https://chadstthomas-svg.github.io/myriadforge/) — the model lineup, live demos, and industry examples.
+- [MyriadForge hardware site](https://chadstthomas-svg.github.io/myriadforge/hardware/) — architecture, benchmarks, and stick setup.
 
 ## Development
 
