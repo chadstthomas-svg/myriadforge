@@ -41,7 +41,8 @@ SLOT_ENUMS = {
     "level": sorted(LEVELS),
     "seconds": sorted(s for s, _ in DURATIONS),
 }
-HEADS = {"tool": len(TOOLS_SORTED) + 1, "room": len(SLOT_ENUMS["room"]) + 1,
+HEADS = {"tool": len(TOOLS_SORTED) + 1, "command": 2,
+         "room": len(SLOT_ENUMS["room"]) + 1,
          "device": len(SLOT_ENUMS["device"]) + 1, "scene": len(SLOT_ENUMS["scene"]) + 1,
          "level": len(SLOT_ENUMS["level"]) + 1, "seconds": len(SLOT_ENUMS["seconds"]) + 1}
 NONE_IDX = {name: count - 1 for name, count in HEADS.items()}
@@ -187,6 +188,7 @@ def build_examples(fixtures: Path, extra_neg=()):
                 continue
             X.append(logmel(seg)[None])  # [1, 40, 200] -> stacked to [N, 1, 40, 200]
             Y.append({
+                "command": 0 if call is None else 1,
                 "tool": NONE_IDX["tool"] if call is None else TOOL_IDX[call["tool"]],
                 **{h: (NONE_IDX[h] if call is None or h not in call else slot_index(h, call.get(h)))
                    for h in ("room", "device", "scene", "level", "seconds")},
@@ -209,6 +211,8 @@ def main():
                          "all-none windows (vad + the OOD corpus)")
     ap.add_argument("--reject-weight", type=float, default=3.0,
                     help="multiplier on the tool head's reject-class weight")
+    ap.add_argument("--oversample-positives", type=int, default=1,
+                    help="duplicate positive train windows N-1 times (balance vs negatives)")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "bundles" / "voicetools")
     args = ap.parse_args()
 
@@ -224,6 +228,13 @@ def main():
     idx = rng.permutation(n)
     n_valid = int(0.08 * n)
     valid_idx, train_idx = idx[:n_valid], idx[n_valid:]
+    if args.oversample_positives > 1:
+        pos = [i for i in train_idx if Y[i]["command"] == 1]
+        dup = [i for _ in range(args.oversample_positives - 1) for i in pos]
+        train_idx = np.concatenate([train_idx, dup])
+        rng.shuffle(train_idx)
+        print(f"oversampled positives x{args.oversample_positives}: "
+              f"train now {len(train_idx)} ({len(pos)} positives duplicated)", flush=True)
     print(f"windows: {n} (train {len(train_idx)}, valid {n_valid})", flush=True)
 
     # Per-head class weights (inverse-sqrt frequency): fights the none-dominated

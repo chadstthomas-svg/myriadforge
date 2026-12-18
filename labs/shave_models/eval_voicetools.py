@@ -109,7 +109,7 @@ def decide(window_out, info):
     return tool, call, conf
 
 
-def decide_utterance(window_outs, info, threshold, slot_threshold=None):
+def decide_utterance(window_outs, info, threshold, slot_threshold=None, command_threshold=None):
     """Utterance-level rule: a tool fires at its BEST window (max tool confidence
     across the utterance, above the frozen threshold); calls are ordered by the
     window position of that best confidence, capped at 2 (the spec's max).
@@ -120,6 +120,10 @@ def decide_utterance(window_outs, info, threshold, slot_threshold=None):
     labels = info["labels"]
     best = {}
     for wi, out in enumerate(window_outs):
+        if command_threshold is not None:
+            cmd = softmax(out["command"])
+            if float(cmd[1]) < command_threshold:
+                continue  # two-stage gate: not confidently a command window
         probs = softmax(out["tool"])
         tool_idx = int(np.argmax(probs))
         if tool_idx == labels["none_idx"]["tool"]:
@@ -184,6 +188,10 @@ def main():
                     help="min slot confidence per fired slot (utterance rule)")
     ap.add_argument("--slot-sweep", action="store_true",
                     help="slot-threshold calibration sweep on this split (no freeze)")
+    ap.add_argument("--command-threshold", type=float, default=None,
+                    help="min command-head confidence (two-stage reject gate)")
+    ap.add_argument("--command-sweep", action="store_true",
+                    help="command-threshold calibration sweep on this split (no freeze)")
     args = ap.parse_args()
 
     sys.path.insert(0, str(args.toolchain.resolve()))
@@ -234,7 +242,7 @@ def main():
             feats = logmel(seg)
             outs = executable.infer({input_name: feats})
             # MO renames blobs to /<head>/Gemm - canonicalize by head substring
-            heads = ("tool", "room", "device", "scene", "level", "seconds")
+            heads = ("tool", "command", "room", "device", "scene", "level", "seconds")
             window_out = {}
             for name, tensor in outs.items():
                 match = next((h for h in heads if f"/{h}/" in name or name == h), None)
@@ -254,11 +262,12 @@ def main():
     negatives = sum(1 for row, _ in zip(rows, results) if row["kind"].startswith("neg"))
     positives = len(rows) - negatives
 
-    def score(threshold, slot_threshold=None):
+    def score(threshold, slot_threshold=None, command_threshold=None):
         hits = false_on_neg = 0
         scored = []
         for row, res in zip(rows, results):
-            got_calls = (decide_utterance(res["window_outs"], info, threshold, slot_threshold)
+            got_calls = (decide_utterance(res["window_outs"], info, threshold,
+                                          slot_threshold, command_threshold)
                          if args.rule == "utterance"
                          else [c for c in _window_rule_calls(res["window_outs"], info)])
             got = [normalize(c) for c in got_calls]
@@ -270,6 +279,7 @@ def main():
             scored.append({"id": row["id"], "kind": row["kind"], "got": got,
                            "want": res["want"], "exact": exact})
         m = {"rule": args.rule, "threshold": threshold, "slot_threshold": slot_threshold,
+             "command_threshold": command_threshold,
              "exact_match": round(hits / max(1, positives), 4),
              "exact_hits": hits, "positives": positives,
              "false_action_rate": round(false_on_neg / max(1, negatives), 4),
@@ -316,6 +326,22 @@ def main():
                           encoding="utf-8")
         print(f"written -> {report}")
         return
+    if args.command_sweep:
+        sweep = []
+        base_t = args.threshold if args.threshold is not None else FIRE_THRESHOLD
+        slot_t = args.slot_threshold
+        if slot_t is None and hasattr(SPEC_MOD, "SLOT_FIRE_THRESHOLD"):
+            slot_t = SPEC_MOD.SLOT_FIRE_THRESHOLD
+        for ct in (None, 0.5, 0.6, 0.7, 0.8, 0.9):
+            m, _ = score(base_t, slot_t, ct)
+            sweep.append({k: m[k] for k in ("command_threshold", "exact_match",
+                                            "false_action_rate", "p95_end_to_end_ms")})
+            print(sweep[-1], flush=True)
+        report = run_dir / f"command-calibration-{args.device}-{args.split}.json"
+        report.write_text(json.dumps({"rule": args.rule, "command_sweep": sweep}, indent=2) + "\n",
+                          encoding="utf-8")
+        print(f"written -> {report}")
+        return
     if args.slot_sweep:
         sweep = []
         base_t = args.threshold if args.threshold is not None else FIRE_THRESHOLD
@@ -332,7 +358,11 @@ def main():
     slot_t = args.slot_threshold
     if slot_t is None and hasattr(SPEC_MOD, "SLOT_FIRE_THRESHOLD"):
         slot_t = SPEC_MOD.SLOT_FIRE_THRESHOLD
-    m, scored = score(args.threshold if args.threshold is not None else FIRE_THRESHOLD, slot_t)
+    cmd_t = args.command_threshold
+    if cmd_t is None and hasattr(SPEC_MOD, "COMMAND_FIRE_THRESHOLD"):
+        cmd_t = SPEC_MOD.COMMAND_FIRE_THRESHOLD
+    m, scored = score(args.threshold if args.threshold is not None else FIRE_THRESHOLD,
+                      slot_t, cmd_t)
     report = run_dir / f"device-evaluation-{args.device}-{args.rule}.json"
     report.write_text(json.dumps({"metrics": m, "results": scored}, indent=2) + "\n",
                       encoding="utf-8")

@@ -1,0 +1,1018 @@
+{
+  "status": "experimental-duration-control",
+  "candidate_matched_graph": "883c0d954fd2fb2d40e7cea523bb09e4c1c0cc59335ab4525f9fbd24c705c6d8",
+  "new_windows": 2346,
+  "new_train_windows": 1836,
+  "new_validation_windows": 510,
+  "evaluation": "Frozen diagnostic cohorts previously used on v2. Final 100% release check requires a new untouched cohort.",
+  "duration_mean_pool": {
+    "external-ncs1": {
+      "manifest_sha256": "7de09a1a669a76bffc572cff42ac212b76ae8a2f183b8a1939314aada979e357",
+      "speech_threshold": 0.9,
+      "speech_recall_target": 0.98,
+      "backend": "myriad",
+      "runtime": "OpenVINO 2020.3.2 MYRIAD",
+      "cold_usb_id": "03E7:2150",
+      "onnx_sha256": "883c0d954fd2fb2d40e7cea523bb09e4c1c0cc59335ab4525f9fbd24c705c6d8",
+      "xml_sha256": "5692de7182ae1e230ece6e31b6414eed220f27217545893d068f81abec19738a",
+      "bin_sha256": "4398145b761b3bf0cc216ac1fe28931dd16c73a076e23bdffb909fcd048b637c",
+      "setup_ms": 2922.445,
+      "frontend_with_wav_io_and_checksum": {
+        "p50_ms": 3.0235,
+        "p95_ms": 4.5292
+      },
+      "backend_infer_after_five_warmups": {
+        "p50_ms": 2.7256,
+        "p95_ms": 3.2005
+      },
+      "cohorts": {
+        "ambient": {
+          "windows": 320,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.725,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 87,
+              "noise": 232,
+              "silence": 1
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 18,
+          "non_speech_windows": 320,
+          "non_speech_audio_s": 644.8
+        },
+        "clean": {
+          "windows": 200,
+          "speech_windows": 200,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 200,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 200,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "snr10db": {
+          "windows": 199,
+          "speech_windows": 199,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 199,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 198,
+          "speech_recall": 0.9949748743718593,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "snr0db": {
+          "windows": 199,
+          "speech_windows": 199,
+          "argmax_accuracy": 0.9748743718592965,
+          "confusion": {
+            "speech": {
+              "speech": 194,
+              "noise": 5,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 149,
+          "speech_recall": 0.7487437185929648,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "digital-zero": {
+          "windows": 1,
+          "speech_windows": 0,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 1
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 0,
+          "non_speech_windows": 1,
+          "non_speech_audio_s": 2.015
+        }
+      }
+    },
+    "frontline-ncs1": {
+      "manifest_sha256": "53a5857326ea7923e0793a88b9c5e7e693f2da2111531bda8374592269f4b37c",
+      "speech_threshold": 0.9,
+      "speech_recall_target": 0.98,
+      "backend": "myriad",
+      "runtime": "OpenVINO 2020.3.2 MYRIAD",
+      "cold_usb_id": "03E7:2150",
+      "onnx_sha256": "883c0d954fd2fb2d40e7cea523bb09e4c1c0cc59335ab4525f9fbd24c705c6d8",
+      "xml_sha256": "5692de7182ae1e230ece6e31b6414eed220f27217545893d068f81abec19738a",
+      "bin_sha256": "4398145b761b3bf0cc216ac1fe28931dd16c73a076e23bdffb909fcd048b637c",
+      "setup_ms": 3597.783,
+      "frontend_with_wav_io_and_checksum": {
+        "p50_ms": 3.1181,
+        "p95_ms": 4.1402
+      },
+      "backend_infer_after_five_warmups": {
+        "p50_ms": 2.5931,
+        "p95_ms": 2.9447
+      },
+      "cohorts": {
+        "dealership/ambient": {
+          "windows": 8,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.625,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 3,
+              "noise": 5,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 0,
+          "non_speech_windows": 8,
+          "non_speech_audio_s": 16.12
+        },
+        "dealership/clean": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "dealership/snr10db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "dealership/snr0db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "manufacturing/ambient": {
+          "windows": 8,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.625,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 3,
+              "noise": 5,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 1,
+          "non_speech_windows": 8,
+          "non_speech_audio_s": 16.12
+        },
+        "manufacturing/clean": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "manufacturing/snr10db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "manufacturing/snr0db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "store_security/ambient": {
+          "windows": 8,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.75,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 2,
+              "noise": 6,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 1,
+          "non_speech_windows": 8,
+          "non_speech_audio_s": 16.12
+        },
+        "store_security/clean": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "store_security/snr10db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "store_security/snr0db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 7,
+          "speech_recall": 0.875,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        }
+      }
+    }
+  },
+  "duration_max_pool": {
+    "external-ncs1": {
+      "manifest_sha256": "7de09a1a669a76bffc572cff42ac212b76ae8a2f183b8a1939314aada979e357",
+      "speech_threshold": 0.9,
+      "speech_recall_target": 0.98,
+      "backend": "myriad",
+      "runtime": "OpenVINO 2020.3.2 MYRIAD",
+      "cold_usb_id": "03E7:2150",
+      "onnx_sha256": "34d230483f41ef642036951a35cbf617141d7b29c865ca96b6ff8156927526a0",
+      "xml_sha256": "144ae9ca10bc6696d74b4c6b07da1e17623d72862555bd9251523ecc56b86a2a",
+      "bin_sha256": "94ba45e6ec434b9f7bd7212a57e4a0c239b01faf5eab95b828d582f4eceefd24",
+      "setup_ms": 2756.792,
+      "frontend_with_wav_io_and_checksum": {
+        "p50_ms": 2.7414,
+        "p95_ms": 4.0818
+      },
+      "backend_infer_after_five_warmups": {
+        "p50_ms": 2.8193,
+        "p95_ms": 3.3355
+      },
+      "cohorts": {
+        "ambient": {
+          "windows": 320,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.753125,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 72,
+              "noise": 241,
+              "silence": 7
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 23,
+          "non_speech_windows": 320,
+          "non_speech_audio_s": 644.8
+        },
+        "clean": {
+          "windows": 200,
+          "speech_windows": 200,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 200,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 196,
+          "speech_recall": 0.98,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "snr10db": {
+          "windows": 199,
+          "speech_windows": 199,
+          "argmax_accuracy": 0.9949748743718593,
+          "confusion": {
+            "speech": {
+              "speech": 198,
+              "noise": 1,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 189,
+          "speech_recall": 0.949748743718593,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "snr0db": {
+          "windows": 199,
+          "speech_windows": 199,
+          "argmax_accuracy": 0.949748743718593,
+          "confusion": {
+            "speech": {
+              "speech": 189,
+              "noise": 10,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 150,
+          "speech_recall": 0.7537688442211056,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "digital-zero": {
+          "windows": 1,
+          "speech_windows": 0,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 1
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 0,
+          "non_speech_windows": 1,
+          "non_speech_audio_s": 2.015
+        }
+      }
+    },
+    "frontline-ncs1": {
+      "manifest_sha256": "53a5857326ea7923e0793a88b9c5e7e693f2da2111531bda8374592269f4b37c",
+      "speech_threshold": 0.9,
+      "speech_recall_target": 0.98,
+      "backend": "myriad",
+      "runtime": "OpenVINO 2020.3.2 MYRIAD",
+      "cold_usb_id": "03E7:2150",
+      "onnx_sha256": "34d230483f41ef642036951a35cbf617141d7b29c865ca96b6ff8156927526a0",
+      "xml_sha256": "144ae9ca10bc6696d74b4c6b07da1e17623d72862555bd9251523ecc56b86a2a",
+      "bin_sha256": "94ba45e6ec434b9f7bd7212a57e4a0c239b01faf5eab95b828d582f4eceefd24",
+      "setup_ms": 2892.524,
+      "frontend_with_wav_io_and_checksum": {
+        "p50_ms": 2.9516,
+        "p95_ms": 3.7612
+      },
+      "backend_infer_after_five_warmups": {
+        "p50_ms": 2.7393,
+        "p95_ms": 3.1107
+      },
+      "cohorts": {
+        "dealership/ambient": {
+          "windows": 8,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.75,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 2,
+              "noise": 6,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 0,
+          "non_speech_windows": 8,
+          "non_speech_audio_s": 16.12
+        },
+        "dealership/clean": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "dealership/snr10db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "dealership/snr0db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "manufacturing/ambient": {
+          "windows": 8,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.375,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 5,
+              "noise": 3,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 2,
+          "non_speech_windows": 8,
+          "non_speech_audio_s": 16.12
+        },
+        "manufacturing/clean": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "manufacturing/snr10db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "manufacturing/snr0db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "store_security/ambient": {
+          "windows": 8,
+          "speech_windows": 0,
+          "argmax_accuracy": 0.75,
+          "confusion": {
+            "speech": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 2,
+              "noise": 6,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 0,
+          "speech_recall": null,
+          "false_fires": 1,
+          "non_speech_windows": 8,
+          "non_speech_audio_s": 16.12
+        },
+        "store_security/clean": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "store_security/snr10db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        },
+        "store_security/snr0db": {
+          "windows": 8,
+          "speech_windows": 8,
+          "argmax_accuracy": 1.0,
+          "confusion": {
+            "speech": {
+              "speech": 8,
+              "noise": 0,
+              "silence": 0
+            },
+            "noise": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            },
+            "silence": {
+              "speech": 0,
+              "noise": 0,
+              "silence": 0
+            }
+          },
+          "speech_fires": 8,
+          "speech_recall": 1.0,
+          "false_fires": 0,
+          "non_speech_windows": 0,
+          "non_speech_audio_s": 0.0
+        }
+      }
+    }
+  }
+}

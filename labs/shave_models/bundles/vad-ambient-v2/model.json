@@ -1,0 +1,187 @@
+{
+  "model": "breakshot-experimental",
+  "architecture": "band-aware",
+  "spec_version": "vad/1",
+  "classes": [
+    "speech",
+    "noise",
+    "silence"
+  ],
+  "input_shape": [
+    1,
+    1,
+    40,
+    200
+  ],
+  "train_count": 3312,
+  "validation_count": 888,
+  "parameter_count": 1779,
+  "torch": "2.7.1+cu126",
+  "training_device": "cuda",
+  "onnx_sha256": "5d69574437faf99af820602bd3266df7371c79a84cc7d6885410a31732df117a",
+  "seed": 714,
+  "threshold": 0.9,
+  "selection": "Maximum equal-weight speech recall and ambient specificity at locked 0.9 threshold",
+  "validation_history": [
+    {
+      "argmax_accuracy": 0.6756756901741028,
+      "speech_recall": 0.0,
+      "ambient_fire_rate": 0.0,
+      "selection_score": 0.5,
+      "epoch": 1,
+      "loss": 1.003362830710296
+    },
+    {
+      "argmax_accuracy": 0.8355855941772461,
+      "speech_recall": 0.0,
+      "ambient_fire_rate": 0.0,
+      "selection_score": 0.5,
+      "epoch": 2,
+      "loss": 0.7989272702719279
+    },
+    {
+      "argmax_accuracy": 0.8344594836235046,
+      "speech_recall": 0.09000000357627869,
+      "ambient_fire_rate": 0.0625,
+      "selection_score": 0.5137500017881393,
+      "epoch": 3,
+      "loss": 0.5486844196411722
+    },
+    {
+      "argmax_accuracy": 0.8423423767089844,
+      "speech_recall": 0.24833333492279053,
+      "ambient_fire_rate": 0.09166666865348816,
+      "selection_score": 0.5783333331346512,
+      "epoch": 4,
+      "loss": 0.4302738945265323
+    },
+    {
+      "argmax_accuracy": 0.8412162661552429,
+      "speech_recall": 0.33000001311302185,
+      "ambient_fire_rate": 0.08750000596046448,
+      "selection_score": 0.6212500035762787,
+      "epoch": 5,
+      "loss": 0.38391190680904663
+    },
+    {
+      "argmax_accuracy": 0.8581081032752991,
+      "speech_recall": 0.3816666901111603,
+      "ambient_fire_rate": 0.09166666865348816,
+      "selection_score": 0.6450000107288361,
+      "epoch": 6,
+      "loss": 0.3562355225788798
+    },
+    {
+      "argmax_accuracy": 0.8592342734336853,
+      "speech_recall": 0.3583333492279053,
+      "ambient_fire_rate": 0.07916667312383652,
+      "selection_score": 0.6395833380520344,
+      "epoch": 7,
+      "loss": 0.33200449183367303
+    },
+    {
+      "argmax_accuracy": 0.8536036014556885,
+      "speech_recall": 0.3516666889190674,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.6425000093877316,
+      "epoch": 8,
+      "loss": 0.3149298331587787
+    },
+    {
+      "argmax_accuracy": 0.8637387752532959,
+      "speech_recall": 0.41333335638046265,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.6733333431184292,
+      "epoch": 9,
+      "loss": 0.2951514386900381
+    },
+    {
+      "argmax_accuracy": 0.8254504799842834,
+      "speech_recall": 0.19833333790302277,
+      "ambient_fire_rate": 0.0416666679084301,
+      "selection_score": 0.5783333349972963,
+      "epoch": 10,
+      "loss": 0.2793909155804178
+    },
+    {
+      "argmax_accuracy": 0.8659909963607788,
+      "speech_recall": 0.67166668176651,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.8025000058114529,
+      "epoch": 11,
+      "loss": 0.283245547382152
+    },
+    {
+      "argmax_accuracy": 0.8637387752532959,
+      "speech_recall": 0.6349999904632568,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.7841666601598263,
+      "epoch": 12,
+      "loss": 0.2587138558355507
+    },
+    {
+      "argmax_accuracy": 0.8727477788925171,
+      "speech_recall": 0.6650000214576721,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.7991666756570339,
+      "epoch": 13,
+      "loss": 0.25397373512747207
+    },
+    {
+      "argmax_accuracy": 0.8547297716140747,
+      "speech_recall": 0.375,
+      "ambient_fire_rate": 0.0416666679084301,
+      "selection_score": 0.666666666045785,
+      "epoch": 14,
+      "loss": 0.23475400030900892
+    },
+    {
+      "argmax_accuracy": 0.8873873949050903,
+      "speech_recall": 0.5366666913032532,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.7350000105798244,
+      "epoch": 15,
+      "loss": 0.23213077858450332
+    },
+    {
+      "argmax_accuracy": 0.8918918967247009,
+      "speech_recall": 0.5600000023841858,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.7466666661202908,
+      "epoch": 16,
+      "loss": 0.2180950699221109
+    },
+    {
+      "argmax_accuracy": 0.8941441774368286,
+      "speech_recall": 0.5733333230018616,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.7533333264291286,
+      "epoch": 17,
+      "loss": 0.21061677057386022
+    },
+    {
+      "argmax_accuracy": 0.9020270705223083,
+      "speech_recall": 0.6183333396911621,
+      "ambient_fire_rate": 0.05416667088866234,
+      "selection_score": 0.7820833344012499,
+      "epoch": 18,
+      "loss": 0.20000959018578277
+    },
+    {
+      "argmax_accuracy": 0.9110360741615295,
+      "speech_recall": 0.6949999928474426,
+      "ambient_fire_rate": 0.06666667014360428,
+      "selection_score": 0.8141666613519192,
+      "epoch": 19,
+      "loss": 0.19165621402758906
+    },
+    {
+      "argmax_accuracy": 0.9076576828956604,
+      "speech_recall": 0.7433333396911621,
+      "ambient_fire_rate": 0.05416667088866234,
+      "selection_score": 0.8445833344012499,
+      "epoch": 20,
+      "loss": 0.18644347628533553
+    }
+  ]
+}

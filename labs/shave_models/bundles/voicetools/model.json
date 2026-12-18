@@ -60,6 +60,7 @@
     },
     "none_idx": {
       "tool": 12,
+      "command": 1,
       "room": 5,
       "device": 5,
       "scene": 4,
@@ -84,254 +85,254 @@
   "history": [
     {
       "epoch": 0,
-      "train_loss": 2.1452,
-      "valid_tool_acc_pos_windows": 0.25,
+      "train_loss": 2.2704,
+      "valid_tool_acc_pos_windows": 0.2796,
       "valid_slot_acc": {
-        "room": 0.15,
+        "room": 0.212,
         "device": 0.0,
-        "scene": 0.0,
-        "level": 0.014,
+        "scene": 0.074,
+        "level": 0.041,
         "seconds": 0.0
       }
     },
     {
       "epoch": 1,
-      "train_loss": 1.7266,
-      "valid_tool_acc_pos_windows": 0.5362,
+      "train_loss": 1.7154,
+      "valid_tool_acc_pos_windows": 0.5526,
       "valid_slot_acc": {
-        "room": 0.283,
-        "device": 0.286,
-        "scene": 0.111,
-        "level": 0.176,
-        "seconds": 0.136
+        "room": 0.363,
+        "device": 0.393,
+        "scene": 0.185,
+        "level": 0.122,
+        "seconds": 0.091
       }
     },
     {
       "epoch": 2,
-      "train_loss": 1.3285,
-      "valid_tool_acc_pos_windows": 0.6316,
+      "train_loss": 1.3032,
+      "valid_tool_acc_pos_windows": 0.6645,
       "valid_slot_acc": {
-        "room": 0.398,
-        "device": 0.464,
-        "scene": 0.407,
-        "level": 0.189,
-        "seconds": 0.182
+        "room": 0.434,
+        "device": 0.393,
+        "scene": 0.481,
+        "level": 0.216,
+        "seconds": 0.636
       }
     },
     {
       "epoch": 3,
-      "train_loss": 0.995,
-      "valid_tool_acc_pos_windows": 0.6283,
+      "train_loss": 1.002,
+      "valid_tool_acc_pos_windows": 0.6513,
       "valid_slot_acc": {
-        "room": 0.496,
-        "device": 0.536,
-        "scene": 0.444,
-        "level": 0.27,
-        "seconds": 0.5
-      }
-    },
-    {
-      "epoch": 4,
-      "train_loss": 0.7475,
-      "valid_tool_acc_pos_windows": 0.7007,
-      "valid_slot_acc": {
-        "room": 0.496,
+        "room": 0.46,
         "device": 0.429,
-        "scene": 0.519,
-        "level": 0.338,
+        "scene": 0.444,
+        "level": 0.297,
         "seconds": 0.545
       }
     },
     {
-      "epoch": 5,
-      "train_loss": 0.5685,
-      "valid_tool_acc_pos_windows": 0.6974,
+      "epoch": 4,
+      "train_loss": 0.7783,
+      "valid_tool_acc_pos_windows": 0.6809,
       "valid_slot_acc": {
-        "room": 0.54,
-        "device": 0.429,
-        "scene": 0.519,
-        "level": 0.378,
-        "seconds": 0.727
+        "room": 0.434,
+        "device": 0.393,
+        "scene": 0.481,
+        "level": 0.297,
+        "seconds": 0.591
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6221,
+      "valid_tool_acc_pos_windows": 0.6711,
+      "valid_slot_acc": {
+        "room": 0.504,
+        "device": 0.5,
+        "scene": 0.407,
+        "level": 0.351,
+        "seconds": 0.591
       }
     },
     {
       "epoch": 6,
-      "train_loss": 0.4462,
-      "valid_tool_acc_pos_windows": 0.6908,
-      "valid_slot_acc": {
-        "room": 0.504,
-        "device": 0.429,
-        "scene": 0.481,
-        "level": 0.351,
-        "seconds": 0.773
-      }
-    },
-    {
-      "epoch": 7,
-      "train_loss": 0.3551,
-      "valid_tool_acc_pos_windows": 0.6842,
-      "valid_slot_acc": {
-        "room": 0.522,
-        "device": 0.393,
-        "scene": 0.407,
-        "level": 0.351,
-        "seconds": 0.636
-      }
-    },
-    {
-      "epoch": 8,
-      "train_loss": 0.2857,
-      "valid_tool_acc_pos_windows": 0.6875,
-      "valid_slot_acc": {
-        "room": 0.522,
-        "device": 0.429,
-        "scene": 0.407,
-        "level": 0.365,
-        "seconds": 0.818
-      }
-    },
-    {
-      "epoch": 9,
-      "train_loss": 0.2351,
-      "valid_tool_acc_pos_windows": 0.7039,
-      "valid_slot_acc": {
-        "room": 0.575,
-        "device": 0.393,
-        "scene": 0.556,
-        "level": 0.365,
-        "seconds": 0.773
-      }
-    },
-    {
-      "epoch": 10,
-      "train_loss": 0.201,
-      "valid_tool_acc_pos_windows": 0.6447,
-      "valid_slot_acc": {
-        "room": 0.549,
-        "device": 0.393,
-        "scene": 0.556,
-        "level": 0.297,
-        "seconds": 0.636
-      }
-    },
-    {
-      "epoch": 11,
-      "train_loss": 0.1886,
+      "train_loss": 0.5068,
       "valid_tool_acc_pos_windows": 0.6776,
       "valid_slot_acc": {
-        "room": 0.513,
-        "device": 0.429,
-        "scene": 0.481,
-        "level": 0.446,
+        "room": 0.469,
+        "device": 0.5,
+        "scene": 0.444,
+        "level": 0.378,
         "seconds": 0.682
       }
     },
     {
-      "epoch": 12,
-      "train_loss": 0.1682,
-      "valid_tool_acc_pos_windows": 0.6743,
+      "epoch": 7,
+      "train_loss": 0.4182,
+      "valid_tool_acc_pos_windows": 0.6645,
       "valid_slot_acc": {
-        "room": 0.549,
-        "device": 0.429,
-        "scene": 0.407,
-        "level": 0.351,
-        "seconds": 0.636
-      }
-    },
-    {
-      "epoch": 13,
-      "train_loss": 0.1431,
-      "valid_tool_acc_pos_windows": 0.6908,
-      "valid_slot_acc": {
-        "room": 0.487,
-        "device": 0.464,
-        "scene": 0.333,
-        "level": 0.351,
-        "seconds": 0.636
-      }
-    },
-    {
-      "epoch": 14,
-      "train_loss": 0.1376,
-      "valid_tool_acc_pos_windows": 0.6941,
-      "valid_slot_acc": {
-        "room": 0.54,
-        "device": 0.429,
+        "room": 0.513,
+        "device": 0.393,
         "scene": 0.444,
-        "level": 0.419,
+        "level": 0.351,
+        "seconds": 0.682
+      }
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.3521,
+      "valid_tool_acc_pos_windows": 0.6842,
+      "valid_slot_acc": {
+        "room": 0.531,
+        "device": 0.429,
+        "scene": 0.37,
+        "level": 0.378,
+        "seconds": 0.682
+      }
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.3047,
+      "valid_tool_acc_pos_windows": 0.6711,
+      "valid_slot_acc": {
+        "room": 0.513,
+        "device": 0.393,
+        "scene": 0.481,
+        "level": 0.351,
         "seconds": 0.636
       }
     },
     {
-      "epoch": 15,
-      "train_loss": 0.1216,
-      "valid_tool_acc_pos_windows": 0.6875,
+      "epoch": 10,
+      "train_loss": 0.2658,
+      "valid_tool_acc_pos_windows": 0.6974,
+      "valid_slot_acc": {
+        "room": 0.496,
+        "device": 0.5,
+        "scene": 0.481,
+        "level": 0.392,
+        "seconds": 0.591
+      }
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.2336,
+      "valid_tool_acc_pos_windows": 0.6908,
       "valid_slot_acc": {
         "room": 0.531,
         "device": 0.429,
         "scene": 0.407,
-        "level": 0.324,
+        "level": 0.365,
+        "seconds": 0.636
+      }
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.2134,
+      "valid_tool_acc_pos_windows": 0.7007,
+      "valid_slot_acc": {
+        "room": 0.487,
+        "device": 0.5,
+        "scene": 0.37,
+        "level": 0.392,
+        "seconds": 0.591
+      }
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.1976,
+      "valid_tool_acc_pos_windows": 0.6809,
+      "valid_slot_acc": {
+        "room": 0.442,
+        "device": 0.393,
+        "scene": 0.407,
+        "level": 0.351,
+        "seconds": 0.591
+      }
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.1768,
+      "valid_tool_acc_pos_windows": 0.6974,
+      "valid_slot_acc": {
+        "room": 0.54,
+        "device": 0.393,
+        "scene": 0.444,
+        "level": 0.392,
+        "seconds": 0.591
+      }
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.1602,
+      "valid_tool_acc_pos_windows": 0.6809,
+      "valid_slot_acc": {
+        "room": 0.522,
+        "device": 0.429,
+        "scene": 0.407,
+        "level": 0.365,
         "seconds": 0.636
       }
     },
     {
       "epoch": 16,
-      "train_loss": 0.1108,
-      "valid_tool_acc_pos_windows": 0.6678,
+      "train_loss": 0.1492,
+      "valid_tool_acc_pos_windows": 0.6645,
       "valid_slot_acc": {
-        "room": 0.549,
-        "device": 0.429,
-        "scene": 0.296,
-        "level": 0.338,
-        "seconds": 0.636
+        "room": 0.522,
+        "device": 0.393,
+        "scene": 0.407,
+        "level": 0.378,
+        "seconds": 0.591
       }
     },
     {
       "epoch": 17,
-      "train_loss": 0.1083,
-      "valid_tool_acc_pos_windows": 0.6776,
+      "train_loss": 0.1493,
+      "valid_tool_acc_pos_windows": 0.6875,
       "valid_slot_acc": {
-        "room": 0.549,
-        "device": 0.393,
+        "room": 0.469,
+        "device": 0.429,
         "scene": 0.407,
-        "level": 0.351,
-        "seconds": 0.727
+        "level": 0.405,
+        "seconds": 0.682
       }
     },
     {
       "epoch": 18,
-      "train_loss": 0.1027,
-      "valid_tool_acc_pos_windows": 0.6875,
+      "train_loss": 0.1364,
+      "valid_tool_acc_pos_windows": 0.6579,
       "valid_slot_acc": {
-        "room": 0.504,
+        "room": 0.487,
         "device": 0.429,
-        "scene": 0.222,
-        "level": 0.365,
-        "seconds": 0.682
+        "scene": 0.407,
+        "level": 0.378,
+        "seconds": 0.636
       }
     },
     {
       "epoch": 19,
-      "train_loss": 0.0979,
+      "train_loss": 0.1281,
       "valid_tool_acc_pos_windows": 0.6875,
       "valid_slot_acc": {
-        "room": 0.522,
-        "device": 0.429,
-        "scene": 0.444,
+        "room": 0.504,
+        "device": 0.5,
+        "scene": 0.481,
         "level": 0.351,
-        "seconds": 0.682
+        "seconds": 0.591
       }
     },
     {
       "epoch": 20,
-      "train_loss": 0.1033,
-      "valid_tool_acc_pos_windows": 0.6645,
+      "train_loss": 0.1344,
+      "valid_tool_acc_pos_windows": 0.6678,
       "valid_slot_acc": {
-        "room": 0.504,
-        "device": 0.464,
-        "scene": 0.407,
-        "level": 0.378,
-        "seconds": 0.682
+        "room": 0.478,
+        "device": 0.357,
+        "scene": 0.444,
+        "level": 0.365,
+        "seconds": 0.636
       }
     }
   ],
@@ -342,5 +343,5 @@
     "p95_ms_max": 300,
     "min_negatives": 300
   },
-  "onnx_sha256": "c980223f5cf668f6c98000f34aad344b5418ccc4178782e4ead4064d0268c1fe"
+  "onnx_sha256": "56dab606c53d98e8221923b041173eb22a36c4b3c0a75098369a3fd142decaa6"
 }
