@@ -35,7 +35,9 @@ according to documentation has repeatedly not meant "works".
 | FP16 is integer storage | The legacy runtime **exposes FP16 tensors as integer storage** — broke the voice-to-voice waveform contract. | Convert explicitly at the boundary; document the contract in bundles. |
 | Legacy compiler corrupts scalar scaling | (Seen on the shared legacy path) a scalar scaling op produced wrong values. | **Explicit per-channel weights** restore >0.999999 cosine agreement. |
 | Native high token IDs | High token IDs in a Gather graph produced **incorrect vectors on hardware** (NCS2 static embedder investigation). | **Token-histogram formulation** — shipped in the static embedder. |
+| MO 2020.3 ignores opset-7 Gemm `transB=1` | Gemm with the default transposed-B weight `[out,in]` fails MO shape inference (MatMul COL_INDEX_DIM mismatch). | Store classifier weights **pre-transposed `[in,out]`** on the transB=0 path (how the zoo MobileNetV2-7 control stores it). |
 | HETERO partitioning | Pure MYRIAD rejects Conv→HardSigmoid; `HETERO:MYRIAD,CPU` runs it. HETERO ≈ MYRIAD speed on fully-supported models. | Use HETERO as the predictive fallback (hetero_plan.py). |
+| MULTI across mixed generations | `MULTI:MYRIAD.1.1-ma2450,MYRIAD.1.2-ma2480` works mechanically, but naive round-robin (slow device first, depth 4) = 46.2 inf/s — **worse than the fast stick alone** (66.5). | **Fast-device-first** at depth 4 = 74.2 inf/s (+12 %); or depth ≥ 8 regardless of order (67.8). [Measurements](../../tools/ncs1/measurements/multi-stick-probe.json). |
 
 ### Runtime & transport
 
@@ -57,6 +59,8 @@ according to documentation has repeatedly not meant "works".
 | Quirk | Detail | Workaround |
 |---|---|---|
 | Runtime pin | The MYRIAD plugin is **removed in OpenVINO 2023.0**; PyPI wheels ship no MYRIAD plugin DLL. | Pin the 2022.3.1 LTS archive ([tools/ncs2/setup_env.ps1](../../tools/ncs2/setup_env.ps1)); Python ≤3.10. |
+| Op matrix contrast | Myriad X + 2022.3 is **dramatically cleaner than Myriad 2 + 2020.3**: 60 OK / 4 REJECT / 3 MO_FAIL / 1 CHECK_FAIL of 68 ops, **zero hangs, zero device wedges** (Myriad 2: 42 OK, 7 REJECT, 15 MO_FAIL, 3 wedges). `Where`, `Clip`, `ReduceMean` compile+infer here. | Full table: [NCS2_OPS](../NCS2_OPS.md). |
+| No FORCE_RESET | `VPU_MYRIAD_FORCE_RESET` **does not exist in 2022.3.1** — the plugin rejects it (lists valid keys). The 2020.3 per-op reset trick is unavailable. | Isolation = subprocess-per-op + settle pauses + transient requeue (the op-matrix method). |
 | SHAVE/CMX config | Plugin **rejects CMX slices < SHAVE count**; the shared bridge supplied only the SHAVE count → config rejected. | Always set both, explicitly. |
 | Tuning knob | MobileNetV2: **4 SHAVE / 8 CMX / 2 streams = 70.35 inf/s vs 47.71 stock (+47%)**. Tiny decision kernels saw no gain. | Tune per graph; small graphs don't benefit. |
 | Best decode profile | TinyStories-260K best: **1 SHAVE / 1 CMX / 1 stream** — 41.31 → 31.11 ms p95 (+25%), 32.9 tok/s, 10-min soak passed. | Counter-intuitive but measured: fewer SHAVEs won for the tiny decode loop. |

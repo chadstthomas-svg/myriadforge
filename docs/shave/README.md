@@ -88,7 +88,13 @@ commands, Forms, Grounding).
 - **2026-11-30/12-02** — Unsloth MCP bridge (5 tools, verified end-to-end in
   Unsloth Studio) and the dual-encoder prototypes.
 - **2026-12-18** — this consolidation: racklab launch workbench, RailShot
-  runtime, SUITES evidence refresh, failure and quirk catalogs published.
+  runtime, SUITES evidence refresh, failure and quirk catalogs published. Same
+  day, with both sticks attached: the NCS2 op matrix completed empirically
+  (60/68 OK, zero wedges — [NCS2_OPS](../NCS2_OPS.md)), the mixed-generation
+  MULTI rules measured (fast-first +12 %; [quirks](DEVICE_QUIRKS.md)), and the
+  preregistered dense-conv gate hypothesis **passed its pre-training gate**
+  (d2-dense-small: 3.48× the MobileNetV2-7 control at half the FLOPs —
+  [prereg result](DENSE_CONV_GATE_PREREG.md)).
 
 ## What the program concluded
 

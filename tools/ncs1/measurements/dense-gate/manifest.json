@@ -1,0 +1,92 @@
+{
+  "registered": "2026-12-18 (preregistered, see MyriadForge docs/shave/DENSE_CONV_GATE_PREREG.md)",
+  "seed": 20261218,
+  "control": "mobilenetv2-7 (0.6 GFLOP, 3.5M params, 41.7 ms compute)",
+  "weight_budget_mb": 6.7,
+  "variants": {
+    "d2-dense-small": {
+      "params": 743704,
+      "weights_fp16_mb": 1.487,
+      "gflops_224": 0.342,
+      "layers": [
+        [
+          24,
+          2
+        ],
+        [
+          48,
+          2
+        ],
+        [
+          96,
+          2
+        ],
+        [
+          192,
+          2
+        ],
+        [
+          192,
+          1
+        ]
+      ],
+      "within_budget": true
+    },
+    "d1-dense-mid": {
+      "params": 692136,
+      "weights_fp16_mb": 1.384,
+      "gflops_224": 1.756,
+      "layers": [
+        [
+          32,
+          2
+        ],
+        [
+          64,
+          1
+        ],
+        [
+          64,
+          2
+        ],
+        [
+          128,
+          1
+        ],
+        [
+          128,
+          2
+        ],
+        [
+          192,
+          1
+        ]
+      ],
+      "within_budget": true
+    },
+    "d3-dense-shallow": {
+      "params": 1111432,
+      "weights_fp16_mb": 2.223,
+      "gflops_224": 1.565,
+      "layers": [
+        [
+          48,
+          2
+        ],
+        [
+          96,
+          2
+        ],
+        [
+          256,
+          2
+        ],
+        [
+          256,
+          1
+        ]
+      ],
+      "within_budget": true
+    }
+  }
+}

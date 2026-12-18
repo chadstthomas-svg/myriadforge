@@ -1,0 +1,429 @@
+{
+  "schema": "myriadx.op-support/1",
+  "chip": "ma2480 (Myriad X, NCS2-class)",
+  "runtime": "OpenVINO 2022.3.1 LTS",
+  "opset": 11,
+  "device": "MYRIAD.1.2-ma2480",
+  "config": {
+    "shaves": 8,
+    "cmx_slices": 8
+  },
+  "date": "2026-12-18",
+  "method": "minimal per-op ONNX graph (same builders as NCS1) -> MO 2022 -> MYRIAD load+infer, one subprocess per op, chunked with settle pauses; transient NC_ERROR retried once. No per-op FORCE_RESET on 2022.3 (key removed upstream) \u2014 isolation is subprocess + settle + requeue",
+  "summary": {
+    "OK": 60,
+    "CHECK_FAIL": 1,
+    "REJECT": 4,
+    "MO_FAIL": 3
+  },
+  "results": [
+    {
+      "op": "Conv",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Relu",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Sigmoid",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Tanh",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "LeakyRelu",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Prelu",
+      "family": "activation",
+      "status": "CHECK_FAIL",
+      "error": "No Op registered for Prelu with domain_version of 11\n\n==> Context: Bad node spec for node. Name:  OpType: Prelu"
+    },
+    {
+      "op": "Elu",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Selu",
+      "family": "activation",
+      "status": "REJECT",
+      "error": "[ GENERAL_ERROR ] \nC:\\Jenkins\\workspace\\private-ci\\ie\\build-windows-vs2019\\b\\repos\\openvino\\src\\plugins\\intel_myriad\\graph_transformer\\src\\f"
+    },
+    {
+      "op": "HardSigmoid",
+      "family": "activation",
+      "status": "REJECT",
+      "error": "[ GENERAL_ERROR ] \nC:\\Jenkins\\workspace\\private-ci\\ie\\build-windows-vs2019\\b\\repos\\openvino\\src\\plugins\\intel_myriad\\graph_transformer\\src\\f"
+    },
+    {
+      "op": "Softplus",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Softsign",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Softmax",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "LogSoftmax",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Erf",
+      "family": "activation",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Sign",
+      "family": "activation",
+      "status": "REJECT",
+      "error": "[ GENERAL_ERROR ] \nC:\\Jenkins\\workspace\\private-ci\\ie\\build-windows-vs2019\\b\\repos\\openvino\\src\\plugins\\intel_myriad\\graph_transformer\\src\\f"
+    },
+    {
+      "op": "Add",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Mul",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Sub",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Div",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Pow",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Exp",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Log",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Sqrt",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Abs",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Neg",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Floor",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Round",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "MatMul",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Gemm",
+      "family": "math",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Transpose",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Reshape",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Flatten",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Squeeze",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Unsqueeze",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Concat",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Slice11",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Cast",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Gather",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Tile11",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Expand8",
+      "family": "tensor",
+      "status": "MO_FAIL",
+      "error": "While validating ONNX node '<Node(Expand): output>':\nCheck 'DimType::broadcast_merge(result_shape[i], arg_shape_vec[i], target_input_shape[i"
+    },
+    {
+      "op": "Shape",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Pad11",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Transpose4d",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "MaxPool",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "AveragePool",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "GlobalAveragePool",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "GlobalMaxPool",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ConvTranspose",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "DepthToSpace",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "SpaceToDepth",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "LpNormalization",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "LRN",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "BatchNormalization",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Resize11",
+      "family": "conv/pool",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ReduceMean",
+      "family": "reduction",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ReduceSum",
+      "family": "reduction",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ReduceMax",
+      "family": "reduction",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ArgMax",
+      "family": "reduction",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ArgMin",
+      "family": "reduction",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "TopK10",
+      "family": "data-dependent",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "CumSum",
+      "family": "data-dependent",
+      "status": "REJECT",
+      "error": "[ GENERAL_ERROR ] \nC:\\Jenkins\\workspace\\private-ci\\ie\\build-windows-vs2019\\b\\repos\\openvino\\src\\plugins\\intel_myriad\\graph_transformer\\src\\f"
+    },
+    {
+      "op": "NonZero",
+      "family": "data-dependent",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Where",
+      "family": "data-dependent",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "ScatterND",
+      "family": "data-dependent",
+      "status": "MO_FAIL",
+      "error": "While validating ONNX node '<Node(ScatterND): output>':\nCheck 'updates_shape.size() == expected_updates_rank || expected_updates_rank == 0' "
+    },
+    {
+      "op": "Clip_afterConv",
+      "family": "data-dependent",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Expand_afterConv",
+      "family": "tensor",
+      "status": "MO_FAIL",
+      "error": "While validating ONNX node '<Node(Reshape): r>':\nCheck 'backward_compatible_check || in_out_elements_equal' failed at C:\\Jenkins\\workspace\\p"
+    },
+    {
+      "op": "Shape_afterConv",
+      "family": "tensor",
+      "status": "OK",
+      "error": ""
+    },
+    {
+      "op": "Clip11",
+      "family": "data-dependent",
+      "status": "OK",
+      "error": ""
+    }
+  ]
+}

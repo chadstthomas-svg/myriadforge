@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-18 14:53",
+  "device": "MYRIAD.1.1-ma2450",
+  "conditions": {
+    "gap_floor_p50_ms": 4.04,
+    "mobilenetv2-7": {
+      "net_p50_ms": 46.54,
+      "compute_p50_ms": 42.5
+    },
+    "d2-dense-small": {
+      "net_p50_ms": 13.37,
+      "compute_p50_ms": 9.33
+    },
+    "d1-dense-mid": {
+      "net_p50_ms": 46.35,
+      "compute_p50_ms": 42.31
+    },
+    "d3-dense-shallow": {
+      "net_p50_ms": 37.97,
+      "compute_p50_ms": 33.93
+    }
+  }
+}

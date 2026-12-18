@@ -186,12 +186,12 @@ report. On hardware arrival, the same script runs unchanged with
 
 ## Explicitly blocked on hardware
 
-- USB driver (inf) install + device enumeration/firmware contact
-- True latencies, thermal throttling behavior, USB bandwidth reality
-- Ground-truth validation of the op matrix (WS1 confidence levels)
-- The real `MYRIAD_NUMBER_OF_SHAVES` 1→16 sweep (replaces synthetic curve)
-- Multi-stick `MULTI` device scaling
-- FP16 accuracy audits on real silicon
+- USB driver (inf) install + device enumeration/firmware contact — **DONE 2026-11-24** (enumeration + canary)
+- True latencies, thermal throttling behavior, USB bandwidth reality — **latencies measured 2026-12-18** (control model p50 28.24 ms sync / 66.5 inf/s async-2; thermal metering still unavailable on this runtime)
+- Ground-truth validation of the op matrix (WS1 confidence levels) — **DONE 2026-12-18**: [NCS2_OPS.md](NCS2_OPS.md) now empirical — 60 OK / 4 REJECT / 3 MO_FAIL / 1 CHECK_FAIL of 68 ops on ma2480, **zero hangs, zero device wedges** (vs Myriad 2's 42 OK / 7 REJECT / 15 MO_FAIL / 3 DEVICE_WEDGE); `Where`, `Clip`, `ReduceMean` all compile+infer on the X where the 2020.3 path rejects or wedges
+- The real `MYRIAD_NUMBER_OF_SHAVES` 1→16 sweep (replaces synthetic curve) — partially done by the tuner (4/8/2-streams = +47 %; TinyStories best at 1/1/1); full sweep still open
+- Multi-stick `MULTI` device scaling — **DONE 2026-12-18** ([measurements](../tools/ncs1/measurements/multi-stick-probe.json)): across mixed generations MULTI works, but naive round-robin (slow device first, depth 4) runs at 46.2 inf/s — *worse than the fast stick alone* (66.5). Fast-device-first at depth 4: **74.2 inf/s (+12 %)**; depth 8 recovers regardless of order (67.8). Rule: with mixed Myriad 2 + X, order the device list fast-first or run depth ≥ 8.
+- FP16 accuracy audits on real silicon — open
 
 ---
 
