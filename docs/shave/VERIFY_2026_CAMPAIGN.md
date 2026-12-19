@@ -73,3 +73,10 @@ Rows update as verdicts land; every verdict links its JSON.
   study, NCE transport-bound finding, 2022.3.1 quirk list, MULTI ordering
   rules, the whisper encoder datapoint).
   https://github.com/ZeroMips/aiy-myriad/pull/1
+- **2026-12-19**: Mirage `.cact` stays BLOCKED-EXTERNAL(format) — the cached
+  runtime wheel is a bare native DLL, no Python API; wave-3 requires
+  container reverse-engineering. Micro-sweep funnel added a TFLite→ONNX
+  bridge (tensorflow-cpu + tf2onnx) — first candidate
+  `nxp/keyword-spotting-dscnn-imx` (sub-1M-param DS-CNN, ideal NCS1 shape).
+  SmolLM2 requeued at ctx=64 under a 40-min hard timeout (the hang class
+  now has an enforced ceiling everywhere).
