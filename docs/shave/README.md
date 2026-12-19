@@ -21,6 +21,10 @@ Companion pages:
 
 Open preregistrations (registered 2026-12-18, before any experiment ran):
 
+- [2026 models on the sticks](2026_MODELS_ON_THE_STICKS.md) — the December
+  2026 landscape screened against the measured envelopes: three functioning
+  lanes (micro-sweep, 2026 teachers → students, five direct-function
+  attempts the new fixes unlock) and what stays dead.
 - [Dense-conv gate redesign](DENSE_CONV_GATE_PREREG.md) — the measured
   ~2–3.5× headroom claim, with pre-training compute gates and kill criteria.
 - [Routing head for industry workflows](ROUTING_HEAD_PREREG.md) — closing the
