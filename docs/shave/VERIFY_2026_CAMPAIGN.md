@@ -136,3 +136,24 @@ Rows update as verdicts land; every verdict links its JSON.
   (identical arch) inherits the same verdict without spending stick time.
 - **SLM4ALL-v1: DISQUALIFIED-MEMORY (inherited)** — identical 30-layer
   architecture to SmolLM2-135M; the measured allocation OOM applies directly.
+- **2026-12-19 closing pass — the last open rows:**
+  - **bge-small final**: the HETERO rung executed on the fixed graph
+    (`dynamic_to_static_shape_reshape` GENERAL_ERROR) — ladder exhausted
+    (8/8 hang, default hang, HETERO error); final **FAILED-OPEN**, requeue =
+    eliminating the dynamic attention-head Reshapes before HETERO;
+    deprioritized (the static-embedder student covers the role).
+  - **pollen-robotics wake-word detector** (0.1M params, real TFLite):
+    **FAILED-OPEN (compile)** — the INT8 de-quant pipeline is 8/12 built
+    (weight-DQ folding, activation Q/DQ roundtrip elimination with
+    graph-output redirect, dead pruning, 8 of 12 int8 constants dequantized
+    offline); the last 4 constants' scale/zp pairs come from
+    differently-named DQ folds. Requeue: finish those 4, then recompile —
+    the rest of the graph is clean float ops. The pipeline converts ANY
+    static-quantized candidate for the FP16-only sticks once complete.
+  - **MobileNet-V5-300M (Gemma 3n vision tower): DISQUALIFIED-MEMORY**
+    from the downloaded config — 2048-hidden tower ≈ 600 MB FP16, 2.7× the
+    envelope; sliced multi-graph variant is the requeue lane.
+  - **whisper-tiny encoder NCS2 steady-state timing pass**: p50 **348.1 ms**,
+    p95 **352.0 ms** per 15-s window over 40 warm runs → **RTF 0.023
+    sustained** (the single-shot 350 ms claim confirmed; tight p95/p50 = no
+    thermal signature at this duty).
