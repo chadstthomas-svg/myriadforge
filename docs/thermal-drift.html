@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MyriadForge — thermal drift under sustained load</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7cf6'/%3E%3Cstop offset='.5' stop-color='%232bbd8e'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f6f4ff; --bg2:#eefbf4;
+    --ink:#37324f; --muted:#6c6685; --faint:#9a93b3;
+    --lav:#c4b5fd; --mint:#a7f3d0; --pink:#fbcfe8; --peach:#fde68a; --sky:#bae6fd;
+    --accent:#8b7cf6; --accent2:#2bbd8e; --accent3:#f472b6;
+    --card:rgba(255,255,255,.62); --card-brd:rgba(255,255,255,.85);
+    --shadow:0 20px 60px -20px rgba(90,70,160,.28);
+    --r:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:'Space Grotesk','Inter',sans-serif;line-height:1.15}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 55%,#fdf2f8 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+  .b1{width:520px;height:520px;background:var(--lav);top:-140px;left:-120px}
+  .b2{width:460px;height:460px;background:var(--mint);top:18%;right:-140px}
+  .b3{width:420px;height:420px;background:var(--pink);bottom:-120px;left:22%}
+  header{padding:56px 0 8px}
+  header .kicker{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:rgba(139,124,246,.12);border:1px solid rgba(139,124,246,.25);padding:6px 14px;border-radius:999px;margin-bottom:16px}
+  header h1{font-size:clamp(30px,4.6vw,44px);letter-spacing:-.02em;max-width:900px}
+  header p.lead{color:var(--muted);max-width:820px;margin-top:12px;font-size:16.5px}
+  .card{background:var(--card);border:1px solid var(--card-brd);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(12px);padding:26px 28px;margin:22px 0}
+  .card h2{font-size:21px;letter-spacing:-.01em}
+  .card h3{font-size:14px;color:var(--muted);margin:18px 0 8px;font-weight:600}
+  .msub{color:var(--muted);font-size:14px;margin-top:2px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .tile{background:rgba(255,255,255,.55);border:1px solid var(--card-brd);border-radius:16px;padding:12px 14px}
+  .tl{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+  .tv{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;margin-top:2px}
+  .ts{font-size:11.5px;color:var(--muted)}
+  .chartbox{background:rgba(255,255,255,.5);border:1px solid var(--card-brd);border-radius:16px;padding:10px}
+  .chartbox svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;margin-top:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .legend i.dot{width:9px;height:9px;border-radius:50%}
+  .pending .soaking{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14.5px;padding:34px 0 10px}
+  .pulse{width:11px;height:11px;border-radius:50%;background:var(--accent2);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  .note{background:rgba(253,230,138,.25);border:1px solid rgba(253,230,138,.5);border-radius:16px;padding:14px 18px;font-size:14px;color:var(--ink)}
+  footer{padding:34px 0 46px;color:var(--faint);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header>
+    <span class="kicker">thermal behavior · sustained load</span>
+    <h1>Does the Myriad firmware throttle under sustained all-SHAVE load?</h1>
+    <p class="lead">The runtime exposes no thermal sensor (<code>MYRIAD_DEVICE_THERMAL_LEVEL</code> is NOT_IMPLEMENTED),
+    so we measured the observable signature: per-minute latency and throughput drift under a sustained
+    max-compute soak, with a zero-compute <strong>gap-floor control</strong> that cancels transfer and dispatch.
+    If latency climbs while the gap floor stays flat, SHAVE/memory clocks are being thermal-managed; if the
+    gap floor drifts too, the transport side is affected.</p>
+  </header>
+  <section class="card"><h2>NCS1 · Myriad 2 (MA2450) — max-dense graph</h2><p class="msub">36.7 GFLOPS sustained, all-SHAVE utilization; 20-minute soak</p>
+  <div class="tiles">
+    <div class="tile"><div class="tl">cold net p50</div><div class="tv" style="color:#8b7cf6">13.4 ms</div><div class="ts">batch-1, session start</div></div>
+    <div class="tile"><div class="tl">steady p50</div><div class="tv" style="color:#8b7cf6">9.98 ms</div><div class="ts">median, first 9 min</div></div>
+    <div class="tile"><div class="tl">late p95</div><div class="tv" style="color:#f472b6">21.40 ms</div><div class="ts">post-onset median</div></div>
+    <div class="tile"><div class="tl">duty onset</div><div class="tv" style="color:#f472b6">min 10</div><div class="ts">first p95 > 1.3× steady</div></div>
+    <div class="tile"><div class="tl">throughput</div><div class="tv" style="color:#2bbd8e">-24%</div><div class="ts">first → last minute</div></div>
+    <div class="tile"><div class="tl">recovery</div><div class="tv" style="color:#8b7cf6">13.59 ms</div><div class="ts">after 5-min idle</div></div>
+  </div>
+  <h3>Latency under sustained load — p50 / p95 / gap floor</h3>
+  <div class="chartbox"><svg viewBox="0 0 980 340" role="img" font-family="Inter,sans-serif">
+  <line x1="58" y1="296.0" x2="960" y2="296.0" stroke="rgba(140,120,200,.14)" stroke-width="1"/><text x="50" y="300.0" text-anchor="end" font-size="11" fill="#6c6685">0</text><line x1="58" y1="238.3" x2="960" y2="238.3" stroke="rgba(140,120,200,.14)" stroke-width="1"/><text x="50" y="242.3" text-anchor="end" font-size="11" fill="#6c6685">5</text><line x1="58" y1="180.6" x2="960" y2="180.6" stroke="rgba(140,120,200,.14)" stroke-width="1"/><text x="50" y="184.6" text-anchor="end" font-size="11" fill="#6c6685">10</text><line x1="58" y1="122.9" x2="960" y2="122.9" stroke="rgba(140,120,200,.14)" stroke-width="1"/><text x="50" y="126.9" text-anchor="end" font-size="11" fill="#6c6685">15</text><line x1="58" y1="65.2" x2="960" y2="65.2" stroke="rgba(140,120,200,.14)" stroke-width="1"/><text x="50" y="69.2" text-anchor="end" font-size="11" fill="#6c6685">20</text>
+  <polygon points="58.0,176.5 105.5,174.8 152.9,175.3 200.4,175.3 247.9,175.5 295.4,175.8 342.8,175.7 390.3,176.5 437.8,175.5 485.3,173.4 532.7,52.1 580.2,49.6 627.7,46.5 675.2,46.0 722.6,49.8 770.1,50.2 817.6,49.8 865.1,48.0 912.5,48.4 960.0,47.2 960.0,179.4 912.5,179.5 865.1,179.4 817.6,180.0 770.1,179.9 722.6,180.0 675.2,179.7 627.7,180.2 580.2,180.6 532.7,180.5 485.3,180.3 437.8,180.8 390.3,181.3 342.8,181.0 295.4,180.9 247.9,180.8 200.4,180.7 152.9,180.7 105.5,180.8 58.0,181.4" fill="#8b7cf6" opacity=".10"/>
+  <polyline points="58.0,176.5 105.5,174.8 152.9,175.3 200.4,175.3 247.9,175.5 295.4,175.8 342.8,175.7 390.3,176.5 437.8,175.5 485.3,173.4 532.7,52.1 580.2,49.6 627.7,46.5 675.2,46.0 722.6,49.8 770.1,50.2 817.6,49.8 865.1,48.0 912.5,48.4 960.0,47.2" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="58.0,181.4 105.5,180.8 152.9,180.7 200.4,180.7 247.9,180.8 295.4,180.9 342.8,181.0 390.3,181.3 437.8,180.8 485.3,180.3 532.7,180.5 580.2,180.6 627.7,180.2 675.2,179.7 722.6,180.0 770.1,179.9 817.6,180.0 865.1,179.4 912.5,179.5 960.0,179.4" fill="none" stroke="#8b7cf6" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="152.9" cy="252.3" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.79 ms @ t+2.0 min</title></circle><circle cx="247.9" cy="252.6" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.76 ms @ t+4.0 min</title></circle><circle cx="343.3" cy="252.8" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.74 ms @ t+6.01 min</title></circle><circle cx="438.3" cy="252.8" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.74 ms @ t+8.01 min</title></circle><circle cx="533.2" cy="252.8" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.74 ms @ t+10.01 min</title></circle><circle cx="628.2" cy="252.7" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.75 ms @ t+12.01 min</title></circle><circle cx="723.6" cy="214.7" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 7.04 ms @ t+14.02 min</title></circle><circle cx="818.5" cy="249.9" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.99 ms @ t+16.02 min</title></circle><circle cx="913.5" cy="251.1" r="4.5" fill="#2bbd8e" stroke="#fff" stroke-width="1.6"><title>gap floor 3.89 ms @ t+18.02 min</title></circle><circle cx="58.0" cy="181.4" r="2.6" fill="#8b7cf6"><title>min 0: p50 9.93 ms (n=5942)</title></circle><circle cx="105.5" cy="180.8" r="2.6" fill="#8b7cf6"><title>min 1: p50 9.98 ms (n=5945)</title></circle><circle cx="152.9" cy="180.7" r="2.6" fill="#8b7cf6"><title>min 2: p50 9.99 ms (n=5929)</title></circle><circle cx="200.4" cy="180.7" r="2.6" fill="#8b7cf6"><title>min 3: p50 9.99 ms (n=5945)</title></circle><circle cx="247.9" cy="180.8" r="2.6" fill="#8b7cf6"><title>min 4: p50 9.98 ms (n=5938)</title></circle><circle cx="295.4" cy="180.9" r="2.6" fill="#8b7cf6"><title>min 5: p50 9.97 ms (n=5961)</title></circle><circle cx="342.8" cy="181.0" r="2.6" fill="#8b7cf6"><title>min 6: p50 9.96 ms (n=5950)</title></circle><circle cx="390.3" cy="181.3" r="2.6" fill="#8b7cf6"><title>min 7: p50 9.94 ms (n=5985)</title></circle><circle cx="437.8" cy="180.8" r="2.6" fill="#8b7cf6"><title>min 8: p50 9.98 ms (n=5934)</title></circle><circle cx="485.3" cy="180.3" r="2.6" fill="#8b7cf6"><title>min 9: p50 10.02 ms (n=5774)</title></circle><circle cx="532.7" cy="180.5" r="2.6" fill="#8b7cf6"><title>min 10: p50 10.01 ms (n=5352)</title></circle><circle cx="580.2" cy="180.6" r="2.6" fill="#8b7cf6"><title>min 11: p50 10.0 ms (n=5135)</title></circle><circle cx="627.7" cy="180.2" r="2.6" fill="#8b7cf6"><title>min 12: p50 10.03 ms (n=4869)</title></circle><circle cx="675.2" cy="179.7" r="2.6" fill="#8b7cf6"><title>min 13: p50 10.08 ms (n=4788)</title></circle><circle cx="722.6" cy="180.0" r="2.6" fill="#8b7cf6"><title>min 14: p50 10.05 ms (n=4784)</title></circle><circle cx="770.1" cy="179.9" r="2.6" fill="#8b7cf6"><title>min 15: p50 10.06 ms (n=4766)</title></circle><circle cx="817.6" cy="180.0" r="2.6" fill="#8b7cf6"><title>min 16: p50 10.05 ms (n=4683)</title></circle><circle cx="865.1" cy="179.4" r="2.6" fill="#8b7cf6"><title>min 17: p50 10.1 ms (n=4622)</title></circle><circle cx="912.5" cy="179.5" r="2.6" fill="#8b7cf6"><title>min 18: p50 10.09 ms (n=4577)</title></circle><circle cx="960.0" cy="179.4" r="2.6" fill="#8b7cf6"><title>min 19: p50 10.1 ms (n=4503)</title></circle><circle cx="58.0" cy="176.5" r="2.6" fill="#f472b6"><title>min 0: p95 10.35 ms</title></circle><circle cx="105.5" cy="174.8" r="2.6" fill="#f472b6"><title>min 1: p95 10.5 ms</title></circle><circle cx="152.9" cy="175.3" r="2.6" fill="#f472b6"><title>min 2: p95 10.46 ms</title></circle><circle cx="200.4" cy="175.3" r="2.6" fill="#f472b6"><title>min 3: p95 10.46 ms</title></circle><circle cx="247.9" cy="175.5" r="2.6" fill="#f472b6"><title>min 4: p95 10.44 ms</title></circle><circle cx="295.4" cy="175.8" r="2.6" fill="#f472b6"><title>min 5: p95 10.41 ms</title></circle><circle cx="342.8" cy="175.7" r="2.6" fill="#f472b6"><title>min 6: p95 10.42 ms</title></circle><circle cx="390.3" cy="176.5" r="2.6" fill="#f472b6"><title>min 7: p95 10.35 ms</title></circle><circle cx="437.8" cy="175.5" r="2.6" fill="#f472b6"><title>min 8: p95 10.44 ms</title></circle><circle cx="485.3" cy="173.4" r="2.6" fill="#f472b6"><title>min 9: p95 10.62 ms</title></circle><circle cx="532.7" cy="52.1" r="2.6" fill="#f472b6"><title>min 10: p95 21.13 ms</title></circle><circle cx="580.2" cy="49.6" r="2.6" fill="#f472b6"><title>min 11: p95 21.35 ms</title></circle><circle cx="627.7" cy="46.5" r="2.6" fill="#f472b6"><title>min 12: p95 21.62 ms</title></circle><circle cx="675.2" cy="46.0" r="2.6" fill="#f472b6"><title>min 13: p95 21.66 ms</title></circle><circle cx="722.6" cy="49.8" r="2.6" fill="#f472b6"><title>min 14: p95 21.33 ms</title></circle><circle cx="770.1" cy="50.2" r="2.6" fill="#f472b6"><title>min 15: p95 21.3 ms</title></circle><circle cx="817.6" cy="49.8" r="2.6" fill="#f472b6"><title>min 16: p95 21.33 ms</title></circle><circle cx="865.1" cy="48.0" r="2.6" fill="#f472b6"><title>min 17: p95 21.49 ms</title></circle><circle cx="912.5" cy="48.4" r="2.6" fill="#f472b6"><title>min 18: p95 21.45 ms</title></circle><circle cx="960.0" cy="47.2" r="2.6" fill="#f472b6"><title>min 19: p95 21.56 ms</title></circle><line x1="532.7" y1="16" x2="532.7" y2="296" stroke="#f472b6" stroke-width="1.2" stroke-dasharray="5 4" opacity=".7"/><text x="538.7" y="30" font-size="11.5" fill="#f472b6" font-weight="600">duty-cycle onset ≈ min 10</text>
+  <text x="50" y="13" text-anchor="end" font-size="11" fill="#6c6685">ms</text>
+  <text x="58.0" y="314" text-anchor="middle" font-size="11" fill="#6c6685">0</text><text x="152.9" y="314" text-anchor="middle" font-size="11" fill="#6c6685">2</text><text x="247.9" y="314" text-anchor="middle" font-size="11" fill="#6c6685">4</text><text x="342.8" y="314" text-anchor="middle" font-size="11" fill="#6c6685">6</text><text x="437.8" y="314" text-anchor="middle" font-size="11" fill="#6c6685">8</text><text x="532.7" y="314" text-anchor="middle" font-size="11" fill="#6c6685">10</text><text x="627.7" y="314" text-anchor="middle" font-size="11" fill="#6c6685">12</text><text x="722.6" y="314" text-anchor="middle" font-size="11" fill="#6c6685">14</text><text x="817.6" y="314" text-anchor="middle" font-size="11" fill="#6c6685">16</text><text x="912.5" y="314" text-anchor="middle" font-size="11" fill="#6c6685">18</text>
+  <text x="509" y="334" text-anchor="middle" font-size="11.5" fill="#6c6685">soak minute</text>
+</svg></div>
+  <div class="legend"><span><i style="background:#8b7cf6"></i>p50</span><span><i style="background:#f472b6"></i>p95</span><span><i class="dot" style="background:#2bbd8e"></i>gap floor (zero-compute control)</span></div>
+  <h3>Throughput per minute</h3>
+  <div class="chartbox"><svg viewBox="0 0 980 250" role="img" font-family="Inter,sans-serif">
+  <line x1="58" y1="206.0" x2="960" y2="206.0" stroke="rgba(140,120,200,.14)"/><text x="50" y="210.0" text-anchor="end" font-size="11" fill="#6c6685">0</text><line x1="58" y1="177.7" x2="960" y2="177.7" stroke="rgba(140,120,200,.14)"/><text x="50" y="181.7" text-anchor="end" font-size="11" fill="#6c6685">1000</text><line x1="58" y1="149.3" x2="960" y2="149.3" stroke="rgba(140,120,200,.14)"/><text x="50" y="153.3" text-anchor="end" font-size="11" fill="#6c6685">2000</text><line x1="58" y1="121.0" x2="960" y2="121.0" stroke="rgba(140,120,200,.14)"/><text x="50" y="125.0" text-anchor="end" font-size="11" fill="#6c6685">3000</text><line x1="58" y1="92.6" x2="960" y2="92.6" stroke="rgba(140,120,200,.14)"/><text x="50" y="96.6" text-anchor="end" font-size="11" fill="#6c6685">4000</text><line x1="58" y1="64.3" x2="960" y2="64.3" stroke="rgba(140,120,200,.14)"/><text x="50" y="68.3" text-anchor="end" font-size="11" fill="#6c6685">5000</text><line x1="58" y1="35.9" x2="960" y2="35.9" stroke="rgba(140,120,200,.14)"/><text x="50" y="39.9" text-anchor="end" font-size="11" fill="#6c6685">6000</text>
+  <polygon points="58.0,37.6 105.5,37.5 152.9,37.9 200.4,37.5 247.9,37.7 295.4,37.0 342.8,37.3 390.3,36.4 437.8,37.8 485.3,42.3 532.7,54.3 580.2,60.5 627.7,68.0 675.2,70.3 722.6,70.4 770.1,70.9 817.6,73.3 865.1,75.0 912.5,76.3 960.0,78.4 960.0,206.0 58.0,206.0" fill="#2bbd8e" opacity=".16"/>
+  <polyline points="58.0,37.6 105.5,37.5 152.9,37.9 200.4,37.5 247.9,37.7 295.4,37.0 342.8,37.3 390.3,36.4 437.8,37.8 485.3,42.3 532.7,54.3 580.2,60.5 627.7,68.0 675.2,70.3 722.6,70.4 770.1,70.9 817.6,73.3 865.1,75.0 912.5,76.3 960.0,78.4" fill="none" stroke="#2bbd8e" stroke-width="2.4"/>
+  <circle cx="58.0" cy="37.6" r="2.6" fill="#2bbd8e"><title>min 0: 5942 inferences</title></circle><circle cx="105.5" cy="37.5" r="2.6" fill="#2bbd8e"><title>min 1: 5945 inferences</title></circle><circle cx="152.9" cy="37.9" r="2.6" fill="#2bbd8e"><title>min 2: 5929 inferences</title></circle><circle cx="200.4" cy="37.5" r="2.6" fill="#2bbd8e"><title>min 3: 5945 inferences</title></circle><circle cx="247.9" cy="37.7" r="2.6" fill="#2bbd8e"><title>min 4: 5938 inferences</title></circle><circle cx="295.4" cy="37.0" r="2.6" fill="#2bbd8e"><title>min 5: 5961 inferences</title></circle><circle cx="342.8" cy="37.3" r="2.6" fill="#2bbd8e"><title>min 6: 5950 inferences</title></circle><circle cx="390.3" cy="36.4" r="2.6" fill="#2bbd8e"><title>min 7: 5985 inferences</title></circle><circle cx="437.8" cy="37.8" r="2.6" fill="#2bbd8e"><title>min 8: 5934 inferences</title></circle><circle cx="485.3" cy="42.3" r="2.6" fill="#2bbd8e"><title>min 9: 5774 inferences</title></circle><circle cx="532.7" cy="54.3" r="2.6" fill="#2bbd8e"><title>min 10: 5352 inferences</title></circle><circle cx="580.2" cy="60.5" r="2.6" fill="#2bbd8e"><title>min 11: 5135 inferences</title></circle><circle cx="627.7" cy="68.0" r="2.6" fill="#2bbd8e"><title>min 12: 4869 inferences</title></circle><circle cx="675.2" cy="70.3" r="2.6" fill="#2bbd8e"><title>min 13: 4788 inferences</title></circle><circle cx="722.6" cy="70.4" r="2.6" fill="#2bbd8e"><title>min 14: 4784 inferences</title></circle><circle cx="770.1" cy="70.9" r="2.6" fill="#2bbd8e"><title>min 15: 4766 inferences</title></circle><circle cx="817.6" cy="73.3" r="2.6" fill="#2bbd8e"><title>min 16: 4683 inferences</title></circle><circle cx="865.1" cy="75.0" r="2.6" fill="#2bbd8e"><title>min 17: 4622 inferences</title></circle><circle cx="912.5" cy="76.3" r="2.6" fill="#2bbd8e"><title>min 18: 4577 inferences</title></circle><circle cx="960.0" cy="78.4" r="2.6" fill="#2bbd8e"><title>min 19: 4503 inferences</title></circle><text x="956" y="30" text-anchor="end" font-size="12" fill="#f472b6" font-weight="600">throughput -24% at onset</text>
+  <text x="509" y="244" text-anchor="middle" font-size="11.5" fill="#6c6685">soak minute</text>
+</svg></div>
+</section>
+<section class="card pending"><h2>NCS1 · Myriad 2 (MA2450) — MobileNetV2-7</h2><p class="msub">14.4 GFLOPS mixed depthwise/1×1 structure; 15-minute soak</p>
+        <div class="soaking"><span class="pulse"></span> soak in progress — this card fills in when the condition lands</div></section>
+<section class="card pending"><h2>NCS2 · Myriad X (MA2480) — max-dense graph</h2><p class="msub">same d2-dense-small graph on the second generation; 20-minute soak</p>
+        <div class="soaking"><span class="pulse"></span> soak in progress — this card fills in when the condition lands</div></section>
+  <div class="note"><strong>Reading the charts.</strong> A thermal duty cycle shows as the p95 line separating
+  from a flat p50 — the device alternates between full speed and a reduced mode, so the median is untouched
+  while the tail doubles and per-minute throughput drops. Single run at room temperature, no watt-meter:
+  this is the firmware-behavior baseline, not a bonnet-enclosure characterization.</div>
+  <footer>MyriadForge · thermal drift study · 2026-12-18 19:00 · <a href="index.html" style="text-decoration:underline">myriadforge.dev</a></footer>
+</div>
+</body>
+</html>
