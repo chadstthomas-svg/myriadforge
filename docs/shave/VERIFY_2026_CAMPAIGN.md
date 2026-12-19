@@ -91,3 +91,13 @@ Rows update as verdicts land; every verdict links its JSON.
   tflite is a broken git symlink. Landscape lesson recorded: 2026
   micro-models on HF ship vendor-compiled containers more often than
   portable weights; the funnel prefers torch/safetensors candidates.
+- **SmolLM2-135M via the NATIVE graph path (2026-12-19): the compile wall is
+  path-specific and solved** — the native OpenVINO-ops graph (split-RoPE port,
+  `tools/ncs2/verify_hf_llama.py`) compiled on the MYRIAD in **114 s** vs the
+  40+ min HF-export hang. Parity ran end-to-end: **6/192 (3.1%)** device-vs-CPU
+  on the identical graph → **FAILED-OPEN(numeric)**. Because both sides execute
+  the same graph, the divergence is device FP16 arithmetic — catastrophic, not
+  drift (Nov TinyStories-110M reached 97% here) — suspected FP16 saturation in
+  the gated FFN over 30 layers; the published per-channel-scaling fix class is
+  the next workaround. SLM4ALL-v1 (identical arch) checkpoint converted and
+  staged for the same runner.
