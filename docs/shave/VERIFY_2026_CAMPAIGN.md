@@ -216,3 +216,14 @@ Rows update as verdicts land; every verdict links its JSON.
   remaining gap is numerics research (per-channel scaling, FP32 checkpoint
   points), not topology. Verdict: FAILED-OPEN(numeric) with the topology
   validated; s/token and parity recorded.
+- **Mirage describe WORKS on the host CPU (2026-12-19) — the golden reference
+  exists.** Direct ctypes harness ([tools/mirage_describe.py](../../tools/mirage_describe.py)):
+  libcactus.dll (4.1.1) + cactus_load on the mirage.cact + cactus_describe →
+  full structured JSON (scene / objects with bbox+score+mask / regions / text /
+  relations / events / reasoning). The main-branch agent's strict bind fails on
+  the 4.1.1 engine only because `cactus_render` is absent (added after 4.1.1);
+  the describe path needs nothing it doesn't have. This unblocks: (a) the
+  Mirage describe use case on CPU today, (b) the golden reference for the NCS2
+  vision-tower port (parity = end-to-end describe agreement), (c) the Cactus
+  model ecosystem beyond Mirage (the same reader + harness pattern applies to
+  Needle 3 / Whistle archives).
