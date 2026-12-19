@@ -134,3 +134,5 @@ Rows update as verdicts land; every verdict links its JSON.
   x²-overflow theory (the /128 result falsified it). Requeue only via
   multi-graph sharding (the documented decode-split pattern). SLM4ALL-v1
   (identical arch) inherits the same verdict without spending stick time.
+- **SLM4ALL-v1: DISQUALIFIED-MEMORY (inherited)** — identical 30-layer
+  architecture to SmolLM2-135M; the measured allocation OOM applies directly.
