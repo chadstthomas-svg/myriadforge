@@ -44,9 +44,9 @@ compile envelope exceeding the measured limits).
 
 | Candidate | Params | FP16 MB | NCS1 (≤25.6 MB) | NCS2 (≤224 MiB) | Verdicts | Evidence |
 |---|---|---|---|---|---|---|
-| whisper-tiny encoder | **8.2M** (measured; review's ~30M estimate corrected) | **16.4** (FP32 export 32.9) | fits — verify re-queued after a host-USB wedge (transient, not a verdict) | **FAILED-OPEN (numeric)**: compiles 8/8, infers, cosine 0.9975 vs 0.999 bar on same-IR device-vs-CPU — **932 ms per 30-s window = RTF ≈ 0.031 (~32× real-time)**; workarounds queued (short-window export, FP32-stash LN) | in progress | `verify-2026/verdicts/whisper-tiny-encoder.ncs2.json` |
-| SmolLM2-135M decoder | 135M | ~263 | memory-DQ (expected) | attempt — weights downloaded, single-shot parity export done | pending | — |
-| SLM4ALL-v1 | 134.5M | ~263 | memory-DQ (expected) | attempt — same Llama arch as SmolLM2 (derivative), one recipe | pending | — |
+| whisper-tiny encoder | **8.2M** (measured; review's ~30M estimate corrected) | **16.4** (IR bin measured) | **requeued** — MO convert ✓, IR 16.4 MB fits ✓, infer died on NC_ERROR FIFO read (device transient during NCS2-concurrent compile; per rules a transient is requeued, not a verdict) | **FAILED-OPEN (numeric)**: compiles 8/8, infers, cosine 0.9975 vs 0.999 bar on same-IR device-vs-CPU — **932 ms per 30-s window = RTF ≈ 0.031 (~32× real-time)**; workarounds queued (short-window export, FP32-stash LN) | in progress | `verify-2026/verdicts/whisper-tiny-encoder.ncs{1,2}.json` |
+| SmolLM2-135M decoder | 135M | ~269 | memory-DQ (expected) | **FAILED-OPEN (convert-timeout)** — MO convert exceeded 6 h wall with no IR; killed per ceiling; requeue: ctx 256→64 + subprocess-isolated timeout, else port the repo's own tiny-decoder graph path (the Nov-24 record loaded 110M/135M via that route, not HF export) | requeued | `verify-2026/verdicts/SmolLM2-135M.ncs2.json` |
+| SLM4ALL-v1 | 134.5M | ~269 | memory-DQ (expected) | exported (identical Llama arch to SmolLM2); verify deferred until the SmolLM2 requeue strategy proves out — same convert wall expected | queued | — |
 | bge-small-en-v1.5 | 33.6M | ~67 | memory-DQ (expected) | attempt — ladder so far: LN-lowering ✓ → GatherElements folded ✓ → BOOL eliminated via eager+constant-mask+dead-prune ✓ → compile running (617-node graph, slow) | pending | — |
 | TinyStories-110M decoder | 110M | ~214 | memory-DQ | attempt queued (after wave-2 recipe proves on SmolLM2) | pending | — |
 | Mirage vision tower (safetensors cached) | ? | ≤103 | memory-DQ | attempt queued | pending | — |
