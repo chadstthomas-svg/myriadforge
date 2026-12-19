@@ -64,3 +64,12 @@ Rows update as verdicts land; every verdict links its JSON.
 - `fold_gatherelements.py` — constant-folds GatherElements/Where/IsNaN when inputs are initializers + dead-node pruning (kills BOOL tensors the 2022.3 plugin rejects).
 - Export recipes: whisper encoder static-shape; bge with eager attention + constant-mask buffer (kills the IsNaN/Where/bool chains transformers-5 emits); decoder last-token slicing (wide-output hang class).
 - Verifier discipline fix: memory gates run on the **converted IR bin size** (FP16), not FP32 source bytes.
+
+## Upstream
+
+- **PR #1 to ZeroMips/aiy-myriad** (2026-12-19): the drift detector
+  (`kit/t_drift.py`, automating the p95/p50 duty-cycle read in Dirk's
+  harness conventions) + the NCS2 reference data doc (thermal duty-cycle
+  study, NCE transport-bound finding, 2022.3.1 quirk list, MULTI ordering
+  rules, the whisper encoder datapoint).
+  https://github.com/ZeroMips/aiy-myriad/pull/1
