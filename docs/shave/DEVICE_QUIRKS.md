@@ -52,7 +52,7 @@ according to documentation has repeatedly not meant "works".
 | IECore config values | Must be **strings**, not Python ints/bools. | Stringify everything in the shim. |
 | IECore stdout noise | The 2020.3.2 runtime prints banners on stdout — breaks naive JSON parsing. | Marker-framing around worker JSON. |
 | Provisioning | No PyPI wheel for OV 2020.3 (dev-archive zip only); Intel C++ redist DLLs (`libmmd.dll`, `svml_dispmd.dll`) missing from the archive (source from the `intel-cmplr-lib-rt` pip wheel); numpy must be 1.19.5 (ABI); WinUSB via WCID; scripts in [tools/ncs1/setup_env.ps1](../../tools/ncs1/setup_env.ps1). | Fully scripted; never hand-provision. |
-| Device identity | Generic `MYRIAD` target picks the wrong stick when both generations are attached. | Pin **`MYRIAD.1.2-ma2450`** (NCS1) vs `ma2480`-class (NCS2); record cold USB identity (`03E7:2150` / `03E7:2485`). |
+| Device identity | The `MYRIAD.N` **index order flips across rescans** (observed live twice on 2026-12-18: ma2480 held `1.2` in one session, `1.1` in the next — the first boot after a rescan reassigns indices). A hardcoded `MYRIAD.1.1-ma2450` pin crashes with "device not found" after a flip. | Resolve by **chip suffix** (`-ma2450` / `-ma2480`) from `available_devices` at session start; record cold USB identity (`03E7:2150` / `03E7:2485`) for provenance. |
 
 ## NCS2 — Myriad X (MA2485), OpenVINO 2022.3.1 LTS, Python 3.10
 
@@ -69,6 +69,37 @@ according to documentation has repeatedly not meant "works".
 | Memory envelope | 224 MiB FP16 dense probe works; **256 MiB times out**. EmbeddingGemma-2 full model ~517 MiB doesn't fit. | Design to ~224 MiB weights; output-projection-only offload for big embedders. |
 | Device identity | Reports as `1.1-ma2480` / Movidius Myriad X. | Pin explicitly when both sticks coexist. |
 | Benign shutdown noise | XLink semaphore cleanup errors print at process shutdown **after** successful inference. | Ignore in logs; don't fail the run on them. |
+
+## External corroboration (ZeroMips/aiy-myriad, 2026-12-18)
+
+Dirk Wright's bare-metal AIY Vision Bonnet work (same MA2450 silicon, own
+LEON monitor + hand-written SHAVE kernels) independently hit facts that match
+and extend this catalog — quoted with permission from correspondence:
+
+- **The vector MAC accumulator is three interleaved FP16 chains**, not one
+  running sum (term *t* → chain *t* mod 3, combined on write-out; fully
+  deterministic and bit-exactly host-modelable). This is the metal-side
+  explanation behind our "FP16 accumulator saturation on raw N(0,1)
+  inits" row — and it comes with a bonus: three short chains pick up
+  **less rounding error than one long one**, matching the better-than-FP32-
+  reference accuracy they measured.
+- **The compiler never emits the vector multiply-accumulate instructions at
+  all**; after a MAC write-out the next MAC needs 7 cycles while the
+  assembler only enforces 5 (5–6 cycles → wrong sums on the chip). One more
+  "the software stack is the constraint" datapoint, from underneath the
+  firmware where OpenVINO-side probing cannot see.
+- **No single-unit 128-bit loads on MA2450** (Myriad X only) — every vector
+  load ties up both load units.
+- Their YOLOX-Tiny big 3×3 layers sustain **~34 GFLOPS on 11 SHAVEs** with
+  Intel firmware — inside our measured 31–50.6 dense-conv band on 12.
+
+Open joint item: whether sustained all-SHAVE load triggers thermal clock
+throttling on Myriad 2 — the runtime exposes no thermal metric
+(`MYRIAD_DEVICE_THERMAL_LEVEL` NOT_IMPLEMENTED on 2020.3.2), so we measure
+the observable signature with a drift probe ([tools/ncs1/thermal_drift_probe.py](../../tools/ncs1/thermal_drift_probe.py),
+[measurement](../ncs1/measurements/thermal-drift.json)) and localize any
+slowdown with the paired-gap split (compute growing while the gap floor
+stays flat = clock throttling; gap floor drifting too = transport-side).
 
 ## Cross-cutting practices
 
