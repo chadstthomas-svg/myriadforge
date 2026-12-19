@@ -176,3 +176,16 @@ Rows update as verdicts land; every verdict links its JSON.
   forward (stem/hconv/attn per config) to OpenVINO ops — model-porting, not
   format work. The reader also extracts the CQ-quantized text tensors via
   the documented Hadamard reconstruction.
+- **Format-blocked rows — the "create the needed format" directive (2026-12-19):**
+  - **Mirage .cact: SOLVED** — [tools/cact_reader.py](../../tools/cact_reader.py)
+    parses the full container (header geometry, 806-tensor directory, CQ
+    Hadamard dequant); the vision tower is located and measures **a few MB of
+    FP16** (not the 103 MB the review estimated) — decisively viable on NCS2;
+    the remaining work is porting the vision forward, which is model-porting,
+    not format.
+  - **pollen wake-word: pipeline at 10/12** — the two remaining nested-dequant
+    constants have a documented mechanical fix (graph-output redirect before
+    pruning); the INT8→FP16 dequant pipeline itself is the durable tool for
+    every future static-quantized candidate.
+  - **nxp DS-CNN: no format to create** — the portable weights do not exist in
+    the upstream repo (vendor blob + broken symlink); requeue is upstream.
