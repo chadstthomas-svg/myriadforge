@@ -101,3 +101,14 @@ Rows update as verdicts land; every verdict links its JSON.
   the gated FFN over 30 layers; the published per-channel-scaling fix class is
   the next workaround. SLM4ALL-v1 (identical arch) checkpoint converted and
   staged for the same runner.
+- **Root-cause diagnostic for the 3.1% parity (2026-12-19): FP16 residual
+  precision, not saturation.** A numpy FP32 forward through all 30 layers
+  (seeded contexts) shows nothing exceeds the FP16 range (max |activation|
+  19,205 ≪ 65,504) — but the **residual stream stabilizes at |x| ≈ 19,000
+  from layer 11 onward** (the small-LLM outlier-channel phenomenon). At that
+  magnitude FP16's ulp is 16: every layer's ~10–100-magnitude contribution
+  quantizes to multiples of 16 when added, and 30 layers of that collapses
+  device-vs-CPU parity. Workaround applied: **divide the residual by 64 at
+  the embedding** — a power of two is exact in FP16 and RMSNorm is
+  scale-invariant, so every block computes identically while the residual
+  accumulates at magnitude ~300 (ulp 0.25). Parity gate re-running.
