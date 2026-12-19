@@ -1,0 +1,66 @@
+# 2026 verification campaign — rules and matrix
+
+Registered 2026-12-18, before the first verification ran. Goal: attempt every
+2026-vintage candidate from [2026_MODELS_ON_THE_STICKS.md](2026_MODELS_ON_THE_STICKS.md)
+on the physical sticks, **working around every failure we can** and recording
+the workaround; the only disqualification is memory (weights, activations or
+compile envelope exceeding the measured limits).
+
+## Verdict vocabulary (preregistered)
+
+- **PASS** — compiled + inferred on the physical stick, numerics match the
+  CPU reference (top-k / cosine per task type), no workaround needed.
+- **PASS-RUNAROUND** — passed after a documented workaround (opset lowering,
+  op substitution, per-channel scaling weights, token-histogram inputs,
+  graph surgery, HETERO partitioning). The workaround is recorded in the
+  row and added to [DEVICE_QUIRKS.md](DEVICE_QUIRKS.md) if new.
+- **SLOW-PASS** — runs correctly but misses the latency gate; the measured
+  frontier is the result.
+- **DISQUALIFIED-MEMORY** — weights / activations / compile envelope exceed
+  the measured limits. **The only disqualification.**
+- **BLOCKED-EXTERNAL** — weights unobtainable (license gate, format).
+  Not a model failure; retried if access changes.
+- **FAILED-OPEN** — failed for non-memory reasons with the root cause
+  recorded and the workaround list attached. Never silently dropped;
+  retried after each new quirk discovery.
+
+## Rules
+
+1. Every attempt is logged per candidate + per stick: one JSON verdict each
+   (`tools/ncs2/measurements/verify-2026/*.json` and the NCS1 twin), rows
+   collected in the matrix below.
+2. A non-memory failure triggers the workaround ladder before any verdict:
+   opset lowering → known quirk fixes (per-channel weights, token-histogram,
+   direct-ONNX path, HETERO) → graph surgery. Only then FAILED-OPEN.
+3. Memory math is recorded explicitly (params × 2 B vs envelope) so a
+   DISQUALIFIED-MEMORY is checkable, not asserted.
+4. Parallelism: host-side downloads/exports/conversions run concurrently;
+   the two sticks verify concurrently (pass/fail is timing-insensitive;
+   precise latency numbers are only trusted from single-stick sessions).
+5. Latency gates (RTF ≤ 1 etc.) apply only where the source review set them;
+   SLOW-PASS keeps the candidate alive for student/distill lanes.
+
+## Matrix
+
+| Candidate | Params | FP16 MB | NCS1 (≤25.6 MB) | NCS2 (≤224 MiB) | Verdicts | Evidence |
+|---|---|---|---|---|---|---|
+| whisper-tiny encoder | **8.2M** (measured; review's ~30M estimate corrected) | **16.4** (FP32 export 32.9) | fits — verify re-queued after a host-USB wedge (transient, not a verdict) | **FAILED-OPEN (numeric)**: compiles 8/8, infers, cosine 0.9975 vs 0.999 bar on same-IR device-vs-CPU — **932 ms per 30-s window = RTF ≈ 0.031 (~32× real-time)**; workarounds queued (short-window export, FP32-stash LN) | in progress | `verify-2026/verdicts/whisper-tiny-encoder.ncs2.json` |
+| SmolLM2-135M decoder | 135M | ~263 | memory-DQ (expected) | attempt — weights downloaded, single-shot parity export done | pending | — |
+| SLM4ALL-v1 | 134.5M | ~263 | memory-DQ (expected) | attempt — same Llama arch as SmolLM2 (derivative), one recipe | pending | — |
+| bge-small-en-v1.5 | 33.6M | ~67 | memory-DQ (expected) | attempt — ladder so far: LN-lowering ✓ → GatherElements folded ✓ → BOOL eliminated via eager+constant-mask+dead-prune ✓ → compile running (617-node graph, slow) | pending | — |
+| TinyStories-110M decoder | 110M | ~214 | memory-DQ | attempt queued (after wave-2 recipe proves on SmolLM2) | pending | — |
+| Mirage vision tower (safetensors cached) | ? | ≤103 | memory-DQ | attempt queued | pending | — |
+| functiongemma-270m | 270M | 540 | memory-DQ | memory-DQ | teacher-lane only | — |
+| MobileNet-V5-300M (Gemma 3n slice) | 300M | 600 | memory-DQ | slice required | pending | — |
+| Needle 3 | 121M | 242 | memory-DQ | over envelope | teacher-lane only | — |
+| Whistle | ? | ? | student-teacher | student-teacher | teacher-lane | cached |
+| 2026 micro-sweep (≤12M NCS1 / ≤110M NCS2) | various | various | funnel built (HF API) | funnel built | pending | — |
+
+Rows update as verdicts land; every verdict links its JSON.
+
+## Workaround tooling built by the campaign so far
+
+- `lower_layernorm.py` — LayerNormalization→primitives (opset-17 segfault fix; `--axes_attr` variant for the MO-2020.3/opset-11 ceiling).
+- `fold_gatherelements.py` — constant-folds GatherElements/Where/IsNaN when inputs are initializers + dead-node pruning (kills BOOL tensors the 2022.3 plugin rejects).
+- Export recipes: whisper encoder static-shape; bge with eager attention + constant-mask buffer (kills the IsNaN/Where/bool chains transformers-5 emits); decoder last-token slicing (wide-output hang class).
+- Verifier discipline fix: memory gates run on the **converted IR bin size** (FP16), not FP32 source bytes.
