@@ -112,3 +112,14 @@ Rows update as verdicts land; every verdict links its JSON.
   the embedding** — a power of two is exact in FP16 and RMSNorm is
   scale-invariant, so every block computes identically while the residual
   accumulates at magnitude ~300 (ulp 0.25). Parity gate re-running.
+- **The silent-zero root cause is RMSNorm squaring (2026-12-19, diagnostic
+  chain closed):** explicit `MYRIAD.1.1-ma2480` still returned all-zero
+  logits (wrong-stick theory dead). The real mechanism: RMSNorm computes
+  `x²` — with the residual at |x| ≈ 19,000, x² = 3.6e8 **overflows FP16's
+  65,504 → Inf → the norm collapses to 0 → every downstream value zero**.
+  Evidence locks together: unscaled (|x|=19k → Inf) ≈ 0% parity; the /64
+  attempt (|x|≈300 → x² = 90k, still > 65,504) → 0/192; the fix is /128
+  (|x| ≈ 150 → x² ≈ 22.5k, safe; power of two = bit-exact; RMSNorm
+  scale-invariance leaves the function unchanged). **New quirk rule: on
+  Myriad FP16, RMSNorm inputs must stay under |x| ≈ 256 — scale any
+  residual that drifts higher by a power of two at the boundary.**
