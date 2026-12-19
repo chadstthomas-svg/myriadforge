@@ -29,6 +29,7 @@ boolean-tests = [
 myriadforge = "myriadforge.cli:main"
 racklab-tune = "myriadforge.racklab_tuning:main"
 myriadforge-unsloth-mcp = "myriadforge.unsloth_mcp:main"
+myriadforge-serve = "myriadforge.stick_service:main"
 
 [build-system]
 requires = ["hatchling"]

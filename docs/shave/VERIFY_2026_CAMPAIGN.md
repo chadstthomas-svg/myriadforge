@@ -189,3 +189,20 @@ Rows update as verdicts land; every verdict links its JSON.
     every future static-quantized candidate.
   - **nxp DS-CNN: no format to create** — the portable weights do not exist in
     the upstream repo (vendor blob + broken symlink); requeue is upstream.
+- **NEW OPS QUIRK (2026-12-19): repeated graph-allocation OOM cycles can wedge
+  the NCS2 off the USB bus entirely** — after the two-graph + hybrid runs (each
+  compiled successfully, several returned silent zeros), the ma2480 stopped
+  enumerating (PnP shows only the MA2X5X); `pnputil /restart-device` finds no
+  instance to restart. Recovery = physical replug / hub power-cycle. Combined
+  with the silent-zeros manifestation of allocation failure, the ops rule is:
+  **after any allocation-OOM run, verify the stick still enumerates AND
+  answers (a ping compile) before trusting any subsequent result — and prefer
+  sizing graphs inside the budget over probing the ceiling repeatedly.**
+- **Unified stick service BUILT** (src/myriadforge/stick_service.py +
+  `myriadforge-serve`): stdlib HTTP daemon, per-lane persistent workers over
+  framed stdio, strict-concurrency 409 option, placement-honest responses.
+  Live-verified: /devices resolves worker venvs via env/fallback (the venvs
+  live in the research workspace, not the repo), /whisper-encode passes the
+  mel through to the worker (daemon stays stdlib-only). Endpoints /gate /knn
+  /decide /railshot return 501 in this build with deploy pointers — the
+  whisper-encode lane is live end-to-end pending the NCS2 replug.
