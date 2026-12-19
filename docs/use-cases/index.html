@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MyriadForge use-case guide — MyriadForge use cases</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7cf6'/%3E%3Cstop offset='.5' stop-color='%232bbd8e'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f6f4ff; --bg2:#eefbf4;
+    --ink:#37324f; --muted:#6c6685; --faint:#9a93b3;
+    --lav:#c4b5fd; --mint:#a7f3d0; --pink:#fbcfe8; --peach:#fde68a; --sky:#bae6fd;
+    --accent:#8b7cf6; --accent2:#2bbd8e; --accent3:#f472b6;
+    --card:rgba(255,255,255,.62); --card-brd:rgba(255,255,255,.85);
+    --shadow:0 20px 60px -20px rgba(90,70,160,.28); --r:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:'Space Grotesk','Inter',sans-serif;line-height:1.15}
+  a{color:inherit;text-decoration:none}
+  code,pre{font-family:'Cascadia Code','Consolas',monospace}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 55%,#fdf2f8 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+  .b1{width:520px;height:520px;background:var(--lav);top:-140px;left:-120px}
+  .b2{width:460px;height:460px;background:var(--mint);top:18%;right:-140px}
+  .b3{width:420px;height:420px;background:var(--pink);bottom:-120px;left:22%}
+  header{padding:52px 0 10px}
+  .kicker{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:rgba(139,124,246,.12);border:1px solid rgba(139,124,246,.25);padding:6px 14px;border-radius:999px;margin-bottom:14px}
+  header h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.02em;max-width:920px}
+  header p.lead{color:var(--muted);max-width:860px;margin-top:12px;font-size:16.5px}
+  .card{background:var(--card);border:1px solid var(--card-brd);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(12px);padding:24px 26px;margin:20px 0}
+  .card h2{font-size:21px}
+  .card h3{font-size:14px;color:var(--muted);margin:18px 0 8px;font-weight:600}
+  .msub{color:var(--muted);font-size:14px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:18px 0}
+  .ucard{background:var(--card);border:1px solid var(--card-brd);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px;display:block;transition:transform .15s ease}
+  .ucard:hover{transform:translateY(-2px)}
+  .ucard h3{font-size:17px;margin:8px 0 4px;color:var(--ink)}
+  .ucard p{font-size:13.5px;color:var(--muted)}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:999px}
+  .b-verified{background:rgba(43,189,142,.16);color:#1c7c57;border:1px solid rgba(43,189,142,.4)}
+  .b-experimental{background:rgba(139,124,246,.14);color:#5b4bc4;border:1px solid rgba(139,124,246,.4)}
+  .b-roadmap{background:rgba(242,199,142,.2);color:#8a6d1f;border:1px solid rgba(242,199,142,.55)}
+  .b-ncs1{background:rgba(244,114,182,.14);color:#b0327f;border:1px solid rgba(244,114,182,.4)}
+  .b-ncs2{background:rgba(43,189,142,.14);color:#1c7c57;border:1px solid rgba(43,189,142,.4)}
+  .b-both{background:rgba(186,230,253,.3);color:#1e6a8a;border:1px solid rgba(96,165,250,.45)}
+  pre{background:#241f33;color:#f1ecff;border-radius:14px;padding:14px 16px;font-size:12.8px;line-height:1.55;overflow-x:auto;margin:10px 0;white-space:pre}
+  pre .c{color:#9a8fc7}
+  code.inline{background:rgba(139,124,246,.12);border:1px solid rgba(139,124,246,.22);border-radius:6px;padding:1px 6px;font-size:.9em}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;background:rgba(255,255,255,.5);border-radius:14px;overflow:hidden}
+  th{background:rgba(139,124,246,.14);text-align:left;padding:10px 12px;font-weight:600}
+  td{padding:9px 12px;border-top:1px solid rgba(140,120,200,.14)}
+  .note{background:rgba(253,230,138,.22);border:1px solid rgba(253,230,138,.5);border-radius:16px;padding:13px 17px;font-size:14px;margin:16px 0}
+  .ok{background:rgba(167,243,208,.2);border:1px solid rgba(43,189,142,.4)}
+  .num{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--accent2)}
+  footer{padding:30px 0 44px;color:var(--faint);font-size:13px;text-align:center}
+  footer a{text-decoration:underline}
+  .steps{counter-reset:st;margin:10px 0}
+  .steps li{margin:0 0 12px 22px;padding-left:8px}
+  .steps li::marker{color:var(--accent);font-weight:700}
+  .ev{font-size:12.5px;color:var(--faint);margin-top:12px}
+  .ev a{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header>
+    <span class="kicker">use cases · both sticks</span>
+    <h1>What the discontinued sticks can do for you today</h1>
+    <p>Every use case below runs on real Intel Movidius silicon — the NCS1 (Myriad 2, 12 SHAVEs, ~1 W) and the NCS2 (Myriad X, 16 SHAVEs + NCE). Each page gives the exact setup, the exact commands, the measured numbers, and the honest limits. Badges: <span class='badge b-verified'>VERIFIED</span> reproduced with measured evidence · <span class='badge b-experimental'>EXPERIMENTAL</span> runs, numbers still settling · <span class='badge b-roadmap'>ROADMAP</span> designed, not yet demonstrated.</p>
+  </header>
+  
+<div class="card"><h2>Prerequisites — once per machine</h2>
+<h3>1 · Hardware</h3>
+<p>Intel Neural Compute Stick 1 or 2 on a USB port with ~500 mA available
+(windows enumerates them as <code class="inline">Movidius MA2X5X</code> /
+<code class="inline">Movidius MyriadX</code>, USB IDs
+<code class="inline">03E7:2150</code> / <code class="inline">03E7:2485</code>).
+A powered hub is recommended when both are attached.</p>
+<h3>2 · Driver (self-elevating, once)</h3>
+<p>The WinUSB driver INF covers both generations:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File tools\ncs2\install_driver.ps1</code></pre>
+<p>Verify: Windows device manager shows the stick under the USBDevice class with status OK.</p>
+<h3>3 · Runtimes (one per stick generation)</h3>
+<p>Each lane pins the last OpenVINO that supports its silicon — NCS1 on
+<b>2020.3.2</b> (Python 3.7), NCS2 on <b>2022.3.1 LTS</b> (Python 3.10). Both
+scripts are idempotent and extract the MYRIAD plugin + firmware that the PyPI
+wheels do not ship:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File tools\ncs1\setup_env.ps1
+powershell -ExecutionPolicy Bypass -File tools\ncs2\setup_env.ps1</code></pre>
+<h3>4 · The modern environment</h3>
+<pre><code>uv sync</code></pre>
+<p>Smoke-test the whole chain:</p>
+<pre><code>uv run myriadforge devices
+uv run myriadforge bench onnx-models/mobilenetv2-7 --device ncs1-myriad
+tools\ncs2\.venv\Scripts\python.exe tools\ncs2\demo_mvp.py --lane ncs1 --device myriad --full</code></pre>
+<p class="msub">Expected: <span class="num">ncs1-myriad</span> and
+<span class="num">ncs2-myriad</span> among the reported devices, and the MVP
+summary printing MobileNetV2 gate timings, a kNN batch, and footage/podcast
+gating counts.</p>
+</div>
+<div class="card"><h2>The use cases</h2>
+<div class="grid">
+  <a class="ucard" href="vision-gate/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>Always-on vision gate</h3><p>Classify video frames on the stick at ~1 W; the CPU only wakes for interesting frames. Gate + cascade + 48%-throughput pipelining.</p></a>
+  <a class="ucard" href="podcast-vad/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-ncs1">NCS1</span></span><h3>Podcast / audio VAD gate</h3><p>Windowed speech gating on device — the always-on audio front-end with measured false-wake rates.</p></a>
+  <a class="ucard" href="vector-search/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-ncs1">NCS1</span></span><h3>kNN vector search</h3><p>kNN-as-MatMul with a resident FP16 table — 10k×256 queries at ~285 qps, plus the capacity calculator.</p></a>
+  <a class="ucard" href="voice-to-tool/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-ncs1">NCS1</span></span><h3>Voice-to-tool commands</h3><p>Trained student turns speech into typed tool calls — beats its own host reference on exactness, false actions AND latency.</p></a>
+  <a class="ucard" href="tts/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-ncs1">NCS1</span></span><h3>On-stick speech synthesis</h3><p>CueBall v0.2: three learned stages on the stick, 55 ms per utterance, byte-identical audio with 2 USB requests.</p></a>
+  <a class="ucard" href="decisions/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>Typed decisions + durable streams</h3><p>MagicEightBall (480-byte compiled decision model, 131,072-token context) behind RailShot's restartable JSONL sessions.</p></a>
+  <a class="ucard" href="mcp-integration/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>MCP / agent integration</h3><p>Expose decision, intent, voice and embedding models to desktop agents (Unsloth Studio, any MCP client) over loopback HTTP.</p></a>
+  <a class="ucard" href="audio-encoder/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>Whisper audio encoder</h3><p>An 8.2M-param transformer encoder at <span class="num">43× real-time</span> on the NCS2 — feature extraction for dictation and audio search lanes.</p></a>
+  <a class="ucard" href="hybrid-decode/"><span class="badges"><span class="badge b-experimental">EXPERIMENTAL</span><span class="badge b-ncs2">NCS2</span></span><h3>Hybrid LLM decode</h3><p>A 135M Llama decoder split across two resident device graphs + CPU layers — the resident-memory wall, measured and worked around.</p></a>
+  <a class="ucard" href="thermal-reliability/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>Thermal & reliability testing</h3><p>The drift-probe + soak methodology: find the firmware's thermal duty cycle before your deployment does.</p></a>
+</div></div>
+
+<div class="card"><h2>Which stick for what</h2>
+<table>
+<tr><th></th><th>NCS1 · Myriad 2</th><th>NCS2 · Myriad X</th></tr>
+<tr><td><b>Best at</b></td><td>Dense 3×3 convs (31–50.6 GFLOPS), always-on gates, tiny decision graphs (480-byte compiled)</td><td>NCE-accelerated convs (transport-bound ≈ compute-free), transformer encoders (43× RT), decode loops up to ~16 resident layers</td></tr>
+<tr><td><b>Watch out</b></td><td>depthwise/1×1 runs at 2.5–3.2 GFLOPS; RMSNorm-family inputs must stay |x| &lt; 256 (FP16 square overflow); thermal duty cycle at ~10 min full-SHAVE load (−24%)</td><td>graph allocation ≈ 224 MiB <i>total across all resident graphs</i>; INT8 graphs need the de-quant pipeline; 2022.3.1 LTS pin (plugin removed later)</td></tr>
+<tr><td><b>Runtime</b></td><td>OpenVINO 2020.3.2 · Python 3.7</td><td>OpenVINO 2022.3.1 LTS · Python 3.10</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>Roadmap — designed, not yet demonstrated</h2>
+<table>
+<tr><th>Use case</th><th>Status</th><th>What closes it</th></tr>
+<tr><td>Mirage vision features (describe / OCR-lite)</td><td><span class="badge b-experimental">EXPERIMENTAL</span> format decoded</td><td>Vision-forward port to OpenVINO ops (tower extracted, ~few MB FP16)</td></tr>
+<tr><td>Keyword spotting (pollen-robotics)</td><td><span class="badge b-experimental">EXPERIMENTAL</span> INT8 pipeline 10/12</td><td>Last 2 nested-dequant constants</td></tr>
+<tr><td>BGE embeddings on NCS2</td><td><span class="badge b-roadmap">ROADMAP</span></td><td>Dynamic-Reshape surgery on the attention heads</td></tr>
+<tr><td>Dictation student (asr suite)</td><td><span class="badge b-roadmap">ROADMAP</span></td><td>Train the spec'd CTC student against the Whistle teacher</td></tr>
+<tr><td>functiongemma teacher → tool-call student v3</td><td><span class="badge b-roadmap">ROADMAP</span></td><td>Training run (weights downloaded; teacher 3.9× over envelope as direct run — student lane as planned)</td></tr>
+<tr><td>Multi-stick pool (fast-first MULTI)</td><td><span class="badge b-verified">VERIFIED</span> at probe level</td><td>Serving integration (+12% throughput measured: fast-device-first, depth 4)</td></tr>
+</table>
+</div>
+
+<div class="ev">Evidence: <a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/VERIFY_2026_CAMPAIGN.md"> VERIFY-2026 campaign</a> · <a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/DEVICE_QUIRKS.md"> measured limits (quirks)</a></div>
+  <footer>MyriadForge use-case guide · <a href="index.html">all use cases</a> · <a href="https://chadstthomas-svg.github.io/myriadforge/">myriadforge.dev</a> · every number measured on real silicon</footer>
+</div>
+</body>
+</html>
