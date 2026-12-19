@@ -72,7 +72,7 @@ according to documentation has repeatedly not meant "works".
 
 ## External corroboration (ZeroMips/aiy-myriad, 2026-12-18)
 
-Dirk Wright's bare-metal AIY Vision Bonnet work (same MA2450 silicon, own
+Dirk Eibach's bare-metal AIY Vision Bonnet work (same MA2450 silicon, own
 LEON monitor + hand-written SHAVE kernels) independently hit facts that match
 and extend this catalog — quoted with permission from correspondence:
 
@@ -81,17 +81,22 @@ and extend this catalog — quoted with permission from correspondence:
   deterministic and bit-exactly host-modelable). This is the metal-side
   explanation behind our "FP16 accumulator saturation on raw N(0,1)
   inits" row — and it comes with a bonus: three short chains pick up
-  **less rounding error than one long one**, matching the better-than-FP32-
-  reference accuracy they measured.
+  **less rounding error than one long one**. Their MAC-chain kernel is
+  **closer to the FP32 reference than their previous kernel** (mean
+  relative error per layer 1.3% vs 3.2%) — closer, not better than FP32.
 - **The compiler never emits the vector multiply-accumulate instructions at
   all**; after a MAC write-out the next MAC needs 7 cycles while the
   assembler only enforces 5 (5–6 cycles → wrong sums on the chip). One more
   "the software stack is the constraint" datapoint, from underneath the
-  firmware where OpenVINO-side probing cannot see.
+  firmware where OpenVINO-side probing cannot see. Details in their lab
+  notes ("Speed") at ZeroMips/aiy-myriad.
 - **No single-unit 128-bit loads on MA2450** (Myriad X only) — every vector
   load ties up both load units.
-- Their YOLOX-Tiny big 3×3 layers sustain **~34 GFLOPS on 11 SHAVEs** with
-  Intel firmware — inside our measured 31–50.6 dense-conv band on 12.
+- Their YOLOX-Tiny big 3×3 layers sustain **~34 GFLOPS on 11 SHAVEs on their
+  own stack** — own LEON monitor + hand-written kernels, *not* OpenVINO. Our
+  31–50.6 dense-conv band is the OpenVINO-measured counterpart, so the two
+  numbers are related but not the same kind of measurement; the agreement is
+  directional corroboration, not a like-for-like match.
 
 Open joint item: whether sustained all-SHAVE load triggers thermal clock
 throttling on Myriad 2 — **answered 2026-12-18** by the drift probe
@@ -124,6 +129,18 @@ Practical guidance for bare-bones Myriad 2 enclosures (no heatsink): budget
 ~10 minutes of full-utilization duty before the −24% steady-state kicks in;
 recovery is fast (minutes); detect it from per-frame timing as a p95/p50
 split rather than a median shift.
+
+**Cross-checked on the bonnet (2026-12-19, Dirk Eibach):** YOLOX-Tiny on
+camera frames for 20 minutes — 3,500 frames on 11 SHAVEs at 2.8 fps, SHAVEs
+busy ~65% of each frame, no heatsink, no on-die sensor — **no throttling
+signature**: median network time 231 ms (minute 1) → 233 ms (minute 20),
+p95 234 → 238 ms, no frame more than 1.3× slower than the median. His
+framing is the correct one: "not reached at this load", not "never".
+Combined with the stick result, the thermal-management threshold sits
+**between ~65%-duty sustained (clean at 20 min, bare enclosure) and
+full-dense sustained (onset ~10 min, stick enclosure)** — two enclosures,
+two duty cycles, one consistent picture of a bang-bang controller with a
+utilization-and-time-dependent charge.
 
 ## Cross-cutting practices
 
