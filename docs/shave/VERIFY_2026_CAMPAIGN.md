@@ -157,3 +157,22 @@ Rows update as verdicts land; every verdict links its JSON.
     p95 **352.0 ms** per 15-s window over 40 warm runs → **RTF 0.023
     sustained** (the single-shot 350 ms claim confirmed; tight p95/p50 = no
     thermal signature at this duty).
+- **The .cact format is DECODED (2026-12-19) — the Mirage row unblocks.**
+  The Cactus engine's open-source exporter
+  ([cactus-compute/cactus](https://github.com/cactus-compute/cactus)
+  `cactus/model/export.py`) documents the container completely: TAG
+  0x05E12A84, 196-byte geometry header (49 fields — the engram fields match
+  Mirage's config exactly), Lloyd-Max codebooks, a nameless 44-byte-record
+  tensor directory (806 tensors, dtype/shape/offset), 64-byte-aligned blobs
+  (FP16/FP32/CQ/RAW), a RAW SentencePiece tail. Parser:
+  [tools/cact_reader.py](../../tools/cact_reader.py) — the full mirage.cact
+  parses (geometry confirms d_model 512 / heads 8 / kv 2 / 8 text layers /
+  18432 engram slots / sites [3,7]).
+  **Vision tower located** (stem tensors 319–331, 16 body layers with
+  [512,65] hconv kernels + attention projections, ~tensors 319–540) — and
+  the C3 memory estimate was WRONG in our favor: the tower is **a few MB of
+  FP16** (Mirage's 51.3M params live in the text decoder + engram tables),
+  decisively inside the NCS2 envelope. Remaining work = porting the vision
+  forward (stem/hconv/attn per config) to OpenVINO ops — model-porting, not
+  format work. The reader also extracts the CQ-quantized text tensors via
+  the documented Hadamard reconstruction.
