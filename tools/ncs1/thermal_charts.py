@@ -43,14 +43,16 @@ def derived(cond: dict) -> dict:
         return {}
     steady = statistics.median(m["p50_ms"] for m in mins[:9])
     onset = next((m["minute"] for m in mins if m["p95_ms"] > 1.3 * steady), None)
-    late_p95 = statistics.median(m["p95_ms"] for m in mins if onset is not None and m["minute"] >= onset)
+    late_rows = [m["p95_ms"] for m in mins if onset is not None and m["minute"] >= onset]
+    late_p95 = statistics.median(late_rows) if late_rows else None
     first_n, last_n = mins[0]["n"], mins[-1]["n"]
     return {
         "steady_p50": steady,
         "late_p95": late_p95,
         "onset": onset,
         "throughput_delta": (last_n - first_n) / first_n,
-        "late_fraction": round((first_n / last_n - 1) * steady / max(late_p95 - steady, 1e-9), 2) if last_n < first_n else 0.0,
+        "late_fraction": round((first_n / last_n - 1) * steady / max(late_p95 - steady, 1e-9), 2)
+                         if late_p95 is not None and last_n < first_n else 0.0,
     }
 
 
@@ -148,7 +150,9 @@ def svg_tput_chart(cond: dict, W=980, H=250) -> str:
         f'<text x="{xs(m):.1f}" y="{H-B+18}" text-anchor="middle" font-size="11" fill="{MUTED}">{m}</text>'
         for m in range(0, xmax + 1, max(2, xmax // 10)))
     d = derived(cond)
-    note = f'<text x="{W-R-4}" y="{T+14}" text-anchor="end" font-size="12" fill="{ACCENT3}" font-weight="600">throughput {d["throughput_delta"]*100:+.0f}% at onset</text>' if d.get("throughput_delta") else ""
+    tput_label = f'throughput {d["throughput_delta"]*100:+.0f}% at onset' if d.get("onset") is not None \
+        else f'first→last minute {d["throughput_delta"]*100:+.0f}%'
+    note = f'<text x="{W-R-4}" y="{T+14}" text-anchor="end" font-size="12" fill="{ACCENT3}" font-weight="600">{tput_label}</text>'
     return f'''<svg viewBox="0 0 {W} {H}" role="img" font-family="Inter,sans-serif">
   {grid}
   <polygon points="{area}" fill="{ACCENT2}" opacity=".16"/>

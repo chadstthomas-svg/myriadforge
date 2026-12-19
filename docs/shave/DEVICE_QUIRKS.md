@@ -94,12 +94,36 @@ and extend this catalog — quoted with permission from correspondence:
   Intel firmware — inside our measured 31–50.6 dense-conv band on 12.
 
 Open joint item: whether sustained all-SHAVE load triggers thermal clock
-throttling on Myriad 2 — the runtime exposes no thermal metric
-(`MYRIAD_DEVICE_THERMAL_LEVEL` NOT_IMPLEMENTED on 2020.3.2), so we measure
-the observable signature with a drift probe ([tools/ncs1/thermal_drift_probe.py](../../tools/ncs1/thermal_drift_probe.py),
-[measurement](../ncs1/measurements/thermal-drift.json)) and localize any
-slowdown with the paired-gap split (compute growing while the gap floor
-stays flat = clock throttling; gap floor drifting too = transport-side).
+throttling on Myriad 2 — **answered 2026-12-18** by the drift probe
+([tools/ncs1/thermal_drift_probe.py](../../tools/ncs1/thermal_drift_probe.py),
+[measurement](../ncs1/measurements/thermal-drift.json),
+[visualization](../thermal-drift.html)). Three conditions, sequential:
+
+- **NCS1 + max-dense graph (36.7 GFLOPS): throttles.** A **thermal duty
+  cycle engages at ~minute 10** of sustained soak — p50 stays flat at
+  ~9.98 ms while p95 doubles to ~21.4 ms (bimodal: roughly half of requests
+  slowed to ~2.1×, interleaved), and per-minute throughput drops 24%
+  (5,942 → 4,503 inf/min). The gap floor stays flat through the transition
+  (transport unaffected → the slowdown is SHAVE/memory-clock-side), and
+  5 minutes of idle restores cold latency exactly (13.59 vs 13.4 ms).
+  Consistent with a bang-bang thermal controller with a ~10-minute charge
+  time at full SHAVE utilization in the stick enclosure.
+- **NCS1 + MobileNetV2 (14.4 GFLOPS mixed): no throttling in 15 min**
+  (p95 drift +1.3%, throughput −4%) — the lighter workload never crosses
+  the threshold, which retroactively explains the stable historical
+  30-minute soaks.
+- **NCS2 + the same dense graph: no throttling in 20 min** — and a bonus
+  finding: steady p50 is 3.58 ms against a ~3.5 ms gap floor, i.e. the
+  compute share is ~0.1–0.2 ms for 0.342 GFLOP (≈ 1.7 TFLOPS effective).
+  On Myriad X the **NCE absorbs essentially the entire dense-conv workload**
+  and the graph is transport-bound — the SHAVEs barely participate, so
+  nothing heats up. The thermal-management regime that limits Myriad 2
+  under all-SHAVE load does not engage when the NCE owns the math.
+
+Practical guidance for bare-bones Myriad 2 enclosures (no heatsink): budget
+~10 minutes of full-utilization duty before the −24% steady-state kicks in;
+recovery is fast (minutes); detect it from per-frame timing as a p95/p50
+split rather than a median shift.
 
 ## Cross-cutting practices
 
