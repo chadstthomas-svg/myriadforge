@@ -80,3 +80,14 @@ Rows update as verdicts land; every verdict links its JSON.
   `nxp/keyword-spotting-dscnn-imx` (sub-1M-param DS-CNN, ideal NCS1 shape).
   SmolLM2 requeued at ctx=64 under a 40-min hard timeout (the hang class
   now has an enforced ceiling everywhere).
+- **functiongemma-270m**: BLOCKED-EXTERNAL(license) lifted by the user
+  (Gemma terms accepted) → download succeeded → **DISQUALIFIED-MEMORY**
+  from explicit math: the export is 872 MB FP16 (3.9× the 224 MiB
+  envelope) because the 262144-vocab embedding dominates — the marketed
+  "270M" understates the true parameter count. No device time spent; the
+  function path is the preregistered teacher-student lane.
+- **nxp/keyword-spotting-dscnn-imx**: BLOCKED-EXTERNAL(format) — the repo
+  ships opaque NXP NeutronGraph/Vela single-op blobs; the portable int8
+  tflite is a broken git symlink. Landscape lesson recorded: 2026
+  micro-models on HF ship vendor-compiled containers more often than
+  portable weights; the funnel prefers torch/safetensors candidates.
