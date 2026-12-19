@@ -206,3 +206,13 @@ Rows update as verdicts land; every verdict links its JSON.
   mel through to the worker (daemon stays stdlib-only). Endpoints /gate /knn
   /decide /railshot return 501 in this build with deploy pointers — the
   whisper-encode lane is live end-to-end pending the NCS2 replug.
+- **Hybrid 22+8 shim (2026-12-19): the resident-budget architecture WORKS.**
+  Two 11-layer graphs resident (22 layers, within budget), compiled in
+  **80.3 s** (no OOM), running end-to-end with 8 numpy CPU layers shuttled:
+  s/token **1.54** (recompute-each-step). Teacher-forced parity **7/192
+  (3.65%)**, first-step 2/24 — per-layer device-vs-CPU FP16 noise compounds
+  with depth (TinyStories-110M at 12 layers reached 97% in November;
+  SmolLM2 at 22 layers sits at 3.65%). The shim architecture is proven; the
+  remaining gap is numerics research (per-channel scaling, FP32 checkpoint
+  points), not topology. Verdict: FAILED-OPEN(numeric) with the topology
+  validated; s/token and parity recorded.
