@@ -123,3 +123,14 @@ Rows update as verdicts land; every verdict links its JSON.
   scale-invariance leaves the function unchanged). **New quirk rule: on
   Myriad FP16, RMSNorm inputs must stay under |x| ≈ 256 — scale any
   residual that drifts higher by a power of two at the boundary.**
+- **SmolLM2-135M FINAL: DISQUALIFIED-MEMORY (graph allocation)** — the layer
+  bisection ([tools/ncs2/bisect_zero.py](../../tools/ncs2/bisect_zero.py))
+  measured it directly: 0–16-layer prefixes compile, infer, and hold parity
+  **cos 0.988–1.0 on device** (the native split-RoPE port is numerically
+  correct — a positive control); 24- and 30-layer prefixes fail at
+  allocation with `NC_OUT_OF_MEMORY`. The 30-layer single graph exceeds the
+  NCS2 graph-allocation limit, and the earlier silent-zero outputs were the
+  allocator failing at infer time — which also supersedes the RMSNorm
+  x²-overflow theory (the /128 result falsified it). Requeue only via
+  multi-graph sharding (the documented decode-split pattern). SLM4ALL-v1
+  (identical arch) inherits the same verdict without spending stick time.
