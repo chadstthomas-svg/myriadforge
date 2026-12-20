@@ -33,3 +33,7 @@ tools/ncs2/mvp_summary.json
 .env
 devices.toml
 report.html
+
+# Stick service runtime artifacts + campaign outputs (written at daemon/test time)
+stick_svc_ncs*.py
+vision/

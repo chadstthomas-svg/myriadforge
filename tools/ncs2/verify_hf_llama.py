@@ -117,7 +117,12 @@ def greedy(model, weights, prompt_ids, steps, context):
     history = list(prompt_ids)
     chosen = []
     for _ in range(steps):
-        embedded[: len(history)] = weights.embed[history]
+        # residual-magnitude scaling: SmolLM2 residual stabilizes at |x|~19k and
+        # RMSNorm squares it — x^2 = 3.6e8 overflows FP16 (max 65504) -> Inf -> the
+        # norm collapses to zero -> silent all-zero output. |x| must stay < 256.
+        # /128 = power of two (exact in FP16), |x| -> ~150, x^2 ~ 22.5k, and
+        # RMSNorm is scale-invariant so every block computes the same function.
+        embedded[: len(history)] = weights.embed[history] / 128.0
         select.fill(0)
         select[0, len(history) - 1] = 1
         logits = model({"embedded": embedded, "last_row": select})
