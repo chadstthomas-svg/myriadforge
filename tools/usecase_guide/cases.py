@@ -507,8 +507,8 @@ CASES: list[dict] = [
         "slug": "vector-search", "title": "kNN vector search", "role": "NCS1",
         "brand": "kNN-as-MatMul · FP16 table", "glyph": "dots",
         "status": "verified", "sticks": "NCS1",
-        "card": "kNN-as-MatMul with a resident FP16 table — 10k×256 queries at <b>~285 qps</b>, plus the "
-                "capacity calculator that sizes a table before you build it.",
+        "card": "kNN-as-MatMul with a resident FP16 table — 10k×256 queries at <b>~285 qps</b> on the NCS1, "
+                "with the measured ceilings that decide how large a table can get.",
         "h1": "kNN-as-MatMul — a resident vector table on the stick",
         "lead": "A 10,000×256 FP16 table lives in the graph; queries stream in at batch 32 and the stick "
                 "returns scores. The host merges shard scores and owns IDs.",
