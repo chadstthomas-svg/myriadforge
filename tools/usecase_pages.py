@@ -182,6 +182,7 @@ PAGES["index"] = {
   <a class="ucard" href="mcp-integration/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>MCP / agent integration</h3><p>Expose decision, intent, voice and embedding models to desktop agents (Unsloth Studio, any MCP client) over loopback HTTP.</p></a>
   <a class="ucard" href="audio-encoder/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>Whisper audio encoder</h3><p>An 8.2M-param transformer encoder at <span class="num">43× real-time</span> on the NCS2 — feature extraction for dictation and audio search lanes.</p></a>
   <a class="ucard" href="hybrid-decode/"><span class="badges"><span class="badge b-experimental">EXPERIMENTAL</span><span class="badge b-ncs2">NCS2</span></span><h3>Hybrid LLM decode</h3><p>A 135M Llama decoder split across two resident device graphs + CPU layers — the resident-memory wall, measured and worked around.</p></a>
+  <a class="ucard" href="object-detection/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-ncs2">NCS2</span></span><h3>Object detection (YOLOX)</h3><p>The full YOLOX-Tiny detector at 96 ms per 416×416 frame on the NCS2 — 2.8× the bare-metal bonnet number. Boxes decode on the host.</p></a>
   <a class="ucard" href="thermal-reliability/"><span class="badges"><span class="badge b-verified">VERIFIED</span><span class="badge b-both">NCS1 + NCS2</span></span><h3>Thermal & reliability testing</h3><p>The drift-probe + soak methodology: find the firmware's thermal duty cycle before your deployment does.</p></a>
 </div></div>
 
@@ -536,6 +537,15 @@ Sharded re-entry across compile/evict cycles is the documented next lane.</div>
 Windows-native; FP16 only; the greedy-parity gate is per-step teacher-forced —
 end-to-end text quality is a training-lane question, not a property of this
 artifact.</div>""",
+}
+
+
+PAGES["object-detection"] = {
+    "title": "Object detection (YOLOX)",
+    "kicker": "use case · verified on NCS2",
+    "h1": "Object detection — YOLOX-Tiny at 96 ms per frame on the NCS2",
+    "lead": "<p>The full YOLOX-Tiny detector (5M params) runs on the Myriad X at <span class='num'>96.24 ms</span> per 416×416 frame with cosine ≥ 0.999 vs the same-IR CPU reference — 2.8× faster than the bare-metal bonnet number for the same model family. Boxes and scores decode on the host (deterministic post-processing).</p>",
+    "body": "placeholder",
 }
 
 PAGES["thermal-reliability"] = {
