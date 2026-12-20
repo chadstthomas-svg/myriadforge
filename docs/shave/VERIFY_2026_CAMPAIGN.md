@@ -238,3 +238,14 @@ Rows update as verdicts land; every verdict links its JSON.
   stage 3 (218 blocks) is mechanically possible via the shim pattern but heavy.
   Structure: timm MobileNetV5 (conv_exp 3×3 expansion, conv_pwl 1×1, BN),
   hidden 2048 out, per the gemma3n_vision config.
+- **pollen-robotics wake-word detector: PASS ON BOTH STICKS (2026-12-19) — the
+  campaign's second and third PASS, and the micro-sweep funnel's first full
+  verification.** The final recipe collapsed the entire hand-surgery saga into
+  three steps: (1) `tf2onnx --dequantize` at opset 13 removes the INT8 Q/DQ
+  scheme in ONE flag (replacing 8 surgical attempts), (2) declare the graph
+  input float32 (the dequantizer leaves the input boundary int8 — the last
+  blocker, found via the element-type-merge error), (3) delete the residual
+  no-op input Cast. Results: NCS2 **8.8 ms** / NCS1 **3.73 ms** per inference,
+  cosine ≥ 0.999 vs same-IR CPU, 0.4 MB FP16 — fits both generations (NCS1 IR
+  0.2 MB). First 2026 external micro model verified on both sticks; the funnel
+  template is proven end-to-end.
