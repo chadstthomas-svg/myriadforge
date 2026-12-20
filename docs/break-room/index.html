@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#19111b">
+<meta name="description" content="Try Rack Lab's edge models and compare measured industry workloads on CPU, Intel NCS1, and Intel NCS2.">
+<title>The Break Room · Rack Lab</title>
+<link rel="icon" href="../assets/rack-lab-avatar.png" type="image/png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../group.css">
+<script defer src="../group.js"></script>
+</head>
+<body>
+<header class="wrap masthead rack-header">
+  <a class="brand" href="../index.html"><img src="../assets/rack-lab-avatar.png" alt="" width="35" height="35">Rack Lab</a>
+  <nav aria-label="Main"><a href="#models">Models</a><a href="#live">Live search</a><a href="../workflows/index.html">Industry examples</a><a href="../hardware/benchmarks/index.html">Stick benchmarks</a><a href="../index.html">Use cases</a></nav>
+</header>
+<main class="wrap">
+  <section class="lineup" aria-labelledby="title">
+    <h1 id="title">The Break Room</h1>
+    <p>Compact edge models for decisions, retrieval, speech, and streaming.</p>
+    <picture><source media="(prefers-reduced-motion: no-preference)" srcset="../assets/lineup-motion.webp"><img src="../assets/lineup.png" width="1914" height="822" alt="Five pool-ball characters gather around the Rack Lab workbench" fetchpriority="high"></picture>
+  </section>
+  <section class="launch" id="guide" aria-labelledby="guide-title">
+    <div class="launch-copy">
+      <div><p class="label">Field guide</p><h2 id="guide-title">The use-case guide</h2><p>Measured recipes for the Intel Neural Compute Sticks — the exact setup, the commands, the numbers and the limits — now open this site.</p></div>
+      <div class="actions"><a href="../index.html">Open the use-case guide</a><a href="../index.html#use-cases">Browse the use cases</a></div>
+    </div>
+  </section>
+  <section class="launch" id="live" aria-labelledby="live-title">
+    <div class="launch-copy">
+      <div><p class="label">Research preview</p><h2 id="live-title">BankShot Search</h2><p>Look up recalls, safety standards, and recorder guides from a short note. Choose a labeled example or write your own.</p></div>
+      <div class="actions"><a href="../bankshot/index.html">Open live search</a><a href="../bankshot/field-notes/index.html">Physical NCS1 Field Notes</a><a href="https://huggingface.co/racklab/BankShot-Search">Model package</a></div>
+    </div>
+    <iframe title="BankShot live browser search" src="../bankshot/index.html?embed=1" loading="lazy"></iframe>
+  </section>
+  <section class="launch" id="industry" aria-labelledby="industry-title">
+    <div class="launch-copy">
+      <div><h2 id="industry-title">Industry workflows</h2>
+      <p>Explore eleven workflows across automotive, facilities, and retail with labeled decisions, source references, and audio.</p></div>
+      <div class="actions"><a href="../workflows/index.html">Explore industry cases</a><a href="../RACKLAB_AUTOMOTIVE.html">Run the automotive CPU preview</a><a href="../RACKLAB_FINE_TUNING.html">Fine-tuning guide</a></div>
+    </div>
+  </section>
+  <section class="launch" id="hardware-results" aria-labelledby="hardware-title">
+    <div class="launch-copy">
+      <div><h2 id="hardware-title">Intel NCS1 and NCS2</h2><p>See which Rack Lab workloads ran on each physical stick, including 131,072-token decisions, restart recovery, and annotated room audio.</p></div>
+      <div class="actions"><a href="../hardware/benchmarks/index.html">Compare stick benchmarks</a><a href="../hardware/benchmarks/index.html#ncs2-research">NCS2 tuning and offload</a><a href="../hardware/index.html">Hardware and setup</a></div>
+    </div>
+  </section>
+  <section id="models" class="model-roster" aria-labelledby="models-title">
+    <h2 id="models-title">Model lineup</h2>
+    <div>
+      <article><h3><span>8</span> MagicEightBall</h3><p>Structured decisions</p><a href="../magiceightball/index.html">Examples and downloads</a></article>
+      <article><h3><span>6</span> BankShot Search</h3><p>Source retrieval</p><a href="../bankshot/index.html">Run a search</a></article>
+      <article><h3><span>1</span> BreakShot Listen</h3><p>Voice activity detection</p><a href="../breakshot/index.html">Inspect wake events</a></article>
+      <article><h3><span>●</span> CueBall Voice</h3><p>Compact speech</p><a href="../cueball/index.html">Compare voice samples</a></article>
+      <article><h3><span>10</span> RailShot Stream</h3><p>Restartable text streams</p><a href="../railshot/index.html">Replay a restart</a></article>
+    </div>
+  </section>
+</main>
+<footer class="wrap rack-footer">
+  <a href="https://huggingface.co/spaces/racklab/The-Break-Room">Hugging Face Space</a>
+  <a href="https://huggingface.co/collections/racklab/rack-lab-the-break-room-6b025f3111bad297ae9133b2">Model collection</a>
+  <a href="https://github.com/chadstthomas-svg/myriadforge">GitHub source</a>
+</footer>
+</body>
+</html>

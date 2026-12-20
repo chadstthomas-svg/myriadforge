@@ -1,6 +1,8 @@
-"""Generate the MyriadForge use-case guide (docs/use-cases/*.html).
+"""Generate the MyriadForge site: the use-case guide and its pages.
 
-Builds the guide home plus one self-contained page per use case, in the design
+The guide home is the site's landing page (docs/index.html); one self-contained
+page per use case lives under docs/use-cases/, and the old guide URL
+(docs/use-cases/index.html) forwards to the landing. Markup follows the design
 language of the laravel.com capture (21st.dev sections 01-12). Content lives in
 tools/usecase_guide/cases.py; markup, styles and artwork live beside it.
 
@@ -29,10 +31,12 @@ import charts  # noqa: E402
 import iso  # noqa: E402
 import render  # noqa: E402
 
-DEST = HERE.parent / "docs" / "use-cases"
+DOCS = HERE.parent / "docs"
+DEST = DOCS / "use-cases"
 GUIDE = HERE / "usecase_guide"
 THERMAL = HERE / "ncs1" / "measurements" / "thermal-drift.json"
 GH = render.GH
+SITE = "https://chadstthomas-svg.github.io/myriadforge/"
 esc = render.esc
 
 # ------------------------------------------------------------ home content --
@@ -143,9 +147,10 @@ def _read(name: str) -> str:
     return (GUIDE / name).read_text(encoding="utf-8")
 
 
-def search_index(prefix: str) -> list[dict]:
+def search_index(site: str) -> list[dict]:
+    """`site` is the path to the site root from the page being built."""
     return [{"title": case["title"], "text": case["text"], "group": case["group"],
-             "href": f"{prefix}{case['slug']}/", "keywords": case["keywords"]} for case in cases.CASES]
+             "href": f"{site}use-cases/{case['slug']}/", "keywords": case["keywords"]} for case in cases.CASES]
 
 
 # ------------------------------------------------------------------ home ----
@@ -221,9 +226,9 @@ def setup_section() -> str:
         anchor="setup")
 
 
-def cards_section() -> str:
+def cards_section(site: str) -> str:
     cards = "".join(
-        f'<a class="uc-card{" featured" if case.get("featured") else ""}" href="{case["slug"]}/">'f'<span class="top"><span class="brand">{esc(case["brand"])}</span>{render.pill(case["status"], case["status"])}</span>'
+        f'<a class="uc-card{" featured" if case.get("featured") else ""}" href="{site}use-cases/{case["slug"]}/">'f'<span class="top"><span class="brand">{esc(case["brand"])}</span>{render.pill(case["status"], case["status"])}</span>'
         f'<span class="quote">{case["card"]}</span>'
         f'<span class="foot"><span class="name">{esc(case["title"])}<span class="role">{esc(case["role"])}</span></span>'
         f'<span class="glyph">{render.glyph(case["glyph"])}</span></span></a>'
@@ -291,7 +296,7 @@ def bench_section() -> str:
     )
 
 
-def research_section() -> str:
+def research_section(site: str) -> str:
     facts = charts.thermal_facts(THERMAL)
     return (
         '<section class="research-section"><div class="intro-border"><div class="hero-block container">'
@@ -306,7 +311,7 @@ def research_section() -> str:
         + '<div class="panel-shade"><div class="panel-row"><div class="panel-details"><span class="panel-name">Thermal drift</span>'
         + f'<div class="panel-date"><span>NCS1</span><span class="muted">max-dense</span>'
           f'<span>{facts["minutes"]} min</span><span class="muted">soak</span></div></div>'
-        + render.button("Open the thermal study", "../thermal-drift.html", "primary", size="sm")
+        + render.button("Open the thermal study", f"{site}thermal-drift.html", "primary", size="sm")
         + "</div></div></div></div></section>"
     )
 
@@ -326,15 +331,33 @@ def cta_section() -> str:
     )
 
 
+_LEGACY = ["models", "live", "industry", "hardware-results"]  # Break Room sections the old root URL linked to
+_REDIRECT = ("(function(){var h=location.hash.slice(1);if(%s.indexOf(h)>=0)"
+             "location.replace('break-room/index.html#'+h);})();" % json.dumps(_LEGACY))
+
+
 def build_home(base: str, home: str, script: str) -> str:
-    body = "".join((hero(), strip(), statement(), features_section(), setup_section(), cards_section(),
-                    sticks_section(), bench_section(), research_section(), cta_section()))
+    body = "".join((hero(), strip(), statement(), features_section(), setup_section(), cards_section(""),
+                    sticks_section(), bench_section(), research_section(""), cta_section()))
     titles = [(case["title"], case["slug"]) for case in cases.CASES]
     return render.document(
         "MyriadForge — use-case guide for the Intel Neural Compute Sticks",
         f"{len(cases.CASES)} measured use cases for the Intel NCS1 and NCS2: exact setup, exact commands, "
         "measured numbers, honest limits.", body, render.nav("", "guide", search_index("")),
-        render.footer("", titles), [base, home], script)
+        render.footer("", titles), [base, home], _REDIRECT + "\n" + script)
+
+
+def redirect_page() -> str:
+    """The guide's old URL forwards to the landing and carries any #hash with it."""
+    return (
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+        f'<title>MyriadForge — use-case guide</title>\n<meta name="robots" content="noindex">\n'
+        f'<link rel="canonical" href="{SITE}">\n<meta http-equiv="refresh" content="0; url=../index.html">\n'
+        '<script>location.replace("../index.html" + location.hash);</script>\n</head>\n'
+        '<body><p>The use-case guide is now the site home: <a href="../index.html">open it here</a>.</p></body>\n'
+        '</html>\n'
+    )
 
 
 # ----------------------------------------------------------------- pages ----
@@ -391,8 +414,8 @@ def build_page(index: int, base: str, page_css: str, script: str) -> str:
     )
     titles = [(c["title"], c["slug"]) for c in cases.CASES]
     description = re.sub(r"<[^>]+>", "", case["lead"])
-    return render.document(case["h1"], description, body, render.nav("../", "guide", search_index("../")),
-                           render.footer("../", titles), [base, page_css], script)
+    return render.document(case["h1"], description, body, render.nav("../../", "guide", search_index("../../")),
+                           render.footer("../../", titles), [base, page_css], script)
 
 
 # --------------------------------------------------------------- checks -----
@@ -423,60 +446,69 @@ class _ClassUses(HTMLParser):
                 break
 
 
-def audit(label: str, page: str, css: str) -> tuple[list[str], set[str]]:
+def audit(dest: Path, page: str, css: str | None) -> tuple[list[str], set[str]]:
     """Undefined classes, dangling tab targets, broken relative links.
 
-    Returns the problems plus the set of styled classes the page never uses, so
-    main() can report a dead rule only when no page uses it.
+    `dest` is the file the page will be written to; links resolve from its
+    directory. Returns the problems plus the set of styled classes the page
+    never uses (empty when `css` is None — a page with no stylesheet of its own),
+    so main() can report a dead rule only when no page uses it.
     """
-    problems = []
-    defined = set(re.findall(r"\.([A-Za-z_][\w-]*)", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
-    used: set[str] = set()
-    for attr in re.findall(r'class="([^"]*)"', page):
-        used.update(attr.split())
-    undefined = sorted(c for c in used - defined if c not in _JS_ONLY and not c.startswith("tk-"))
-    if undefined:
-        problems.append(f"{label}: classes used but not styled: {undefined}")
-    parser = _ClassUses()
-    parser.feed(page)
-    for tag, classes, ancestors in parser.uses:
-        for name in classes:
-            if name in _GUARDED and not any(allowed in ancestors for allowed in _GUARDED[name]):
-                problems.append(f"{label}: class {name!r} used outside {' / '.join(_GUARDED[name])} on <{tag}>")
-    ids = set(re.findall(r'\bid="([^"]+)"', page))
-    dangling = sorted({t for t in re.findall(r'data-panel="([^"]+)"', page) if t not in ids})
-    if dangling:
-        problems.append(f"{label}: tabs point at missing panels: {dangling}")
-    if len(ids) != len(re.findall(r'\bid="([^"]+)"', page)):
-        problems.append(f"{label}: duplicate ids")
-    here = (DEST / label).parent
+    label = dest.relative_to(DOCS).as_posix()
+    problems: list[str] = []
+    if css is None:
+        defined: set[str] = set()
+    else:
+        defined = set(re.findall(r"\.([A-Za-z_][\w-]*)", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
+        used: set[str] = set()
+        for attr in re.findall(r'class="([^"]*)"', page):
+            used.update(attr.split())
+        undefined = sorted(c for c in used - defined if c not in _JS_ONLY and not c.startswith("tk-"))
+        if undefined:
+            problems.append(f"{label}: classes used but not styled: {undefined}")
+        parser = _ClassUses()
+        parser.feed(page)
+        for tag, classes, ancestors in parser.uses:
+            for name in classes:
+                if name in _GUARDED and not any(allowed in ancestors for allowed in _GUARDED[name]):
+                    problems.append(f"{label}: class {name!r} used outside {' / '.join(_GUARDED[name])} on <{tag}>")
+        ids = re.findall(r'\bid="([^"]+)"', page)
+        dangling = sorted({t for t in re.findall(r'data-panel="([^"]+)"', page) if t not in ids})
+        if dangling:
+            problems.append(f"{label}: tabs point at missing panels: {dangling}")
+        if len(ids) != len(set(ids)):
+            problems.append(f"{label}: duplicate ids")
+    here = dest.parent
     for href in re.findall(r'href="([^"]+)"', page):
         if href.startswith(("#", "http", "mailto:", "data:")):
             continue
         target = here / href.split("#")[0]
         if not target.exists():
             problems.append(f"{label}: broken link {href}")
-    return problems, defined - used
+    return problems, defined - used if css is not None else set()
 
 
 def main() -> int:
     base, home, page_css, script = (_read("base.css"), _read("home.css"), _read("page.css"), _read("guide.js"))
     DEST.mkdir(parents=True, exist_ok=True)
-    builds = [("index.html", build_home(base, home, script), base + home)]
-    builds += [(f"{case['slug']}/index.html", build_page(i, base, page_css, script), base + page_css)
+    # the guide home is the site's landing page; /use-cases/ forwards to it so earlier links keep working
+    builds: list[tuple[Path, str, str | None]] = [
+        (DOCS / "index.html", build_home(base, home, script), base + home),
+        (DEST / "index.html", redirect_page(), None)]
+    builds += [(DEST / f"{case['slug']}/index.html", build_page(i, base, page_css, script), base + page_css)
                for i, case in enumerate(cases.CASES)]
     problems: list[str] = []
-    unused: set[str] = set()
-    for rel, page, _ in builds:  # write everything before auditing links between pages
-        dest = DEST / rel
+    unused: set[str] | None = None
+    for dest, page, _ in builds:  # write everything before auditing links between pages
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page, encoding="utf-8")
-    for rel, page, css in builds:
-        found, never_used = audit(rel, page, css)
+    for dest, page, css in builds:
+        found, never_used = audit(dest, page, css)
         problems += found
-        unused = never_used if not unused else unused & never_used
-        print(f"wrote {rel}  ({len(page) // 1024} KB)")
-    dead = sorted(unused - _JS_ONLY)
+        if css is not None:  # the forwarding stub has no classes to compare against
+            unused = never_used if unused is None else unused & never_used
+        print(f"wrote {dest.relative_to(DOCS).as_posix()}  ({len(page) // 1024} KB)")
+    dead = sorted((unused or set()) - _JS_ONLY)
     if dead:
         problems.append(f"all pages: styled but never used: {dead}")
     for problem in problems:

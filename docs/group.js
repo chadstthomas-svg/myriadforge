@@ -1,7 +1,7 @@
 (() => {
   const hardwareSections = ["device", "ceiling", "architecture", "apps", "quickstart"];
   if (hardwareSections.includes(location.hash.slice(1))) {
-    location.replace(new URL("./hardware/index.html" + location.hash, location.href));
+    location.replace(new URL("../hardware/index.html" + location.hash, location.href));
     return;
   }
   const demo = document.querySelector(".launch iframe");

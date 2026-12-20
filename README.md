@@ -149,12 +149,12 @@ fall back to the host CPU automatically — a graph pure MYRIAD rejects runs on
 - [docs/NCS1_ROADMAP.md](docs/NCS1_ROADMAP.md) — the Myriad 2 revival: hardware reality,
   bring-up gotchas, measured envelope, throughput shim, what fits/doesn't.
 - [docs/NCS2_ROADMAP.md](docs/NCS2_ROADMAP.md) — the Myriad X lane (workstreams WS0–WS6).
-- [Rack Lab Break Room](https://chadstthomas-svg.github.io/myriadforge/) — the model lineup, live demos, and industry examples.
-- [MyriadForge hardware site](https://chadstthomas-svg.github.io/myriadforge/hardware/) — architecture, benchmarks, and stick setup.
-- [Use-case guide](https://chadstthomas-svg.github.io/myriadforge/use-cases/) — twelve measured use cases,
+- [Use-case guide](https://chadstthomas-svg.github.io/myriadforge/) — the site home: measured use cases,
   one page each with the exact setup, the exact commands, the measured numbers and the honest limits.
-  Generated into `docs/use-cases/` from `tools/usecase_guide/cases.py`; every number traces to a linked
-  verdict file or campaign note.
+  Generated into `docs/index.html` and `docs/use-cases/` from `tools/usecase_guide/cases.py`; every number
+  traces to a linked verdict file or campaign note.
+- [Rack Lab Break Room](https://chadstthomas-svg.github.io/myriadforge/break-room/) — the model lineup, live demos, and industry examples.
+- [MyriadForge hardware site](https://chadstthomas-svg.github.io/myriadforge/hardware/) — architecture, benchmarks, and stick setup.
 
 ## Development
 
