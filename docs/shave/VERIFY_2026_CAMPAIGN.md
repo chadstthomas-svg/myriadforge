@@ -249,3 +249,13 @@ Rows update as verdicts land; every verdict links its JSON.
   cosine ≥ 0.999 vs same-IR CPU, 0.4 MB FP16 — fits both generations (NCS1 IR
   0.2 MB). First 2026 external micro model verified on both sticks; the funnel
   template is proven end-to-end.
+- **shim-numerics: per-channel scaling FALSIFIED (2026-12-19).** The probe
+  found ZERO outlier channels (median |x| 7.17; max scaled 63.85) — the ~19k
+  residual magnitude is gradual accumulation across layers, not an outlier
+  channel's embedding. Parity unchanged at 3.65% (first-step 2/24). With the
+  global /128 also falsified, both magnitude hypotheses are dead: the parity
+  wall is compounding FP16 rounding noise across 22 device layers against
+  SmolLM2's tight logit margins. Remaining fix class: FP32 checkpoint points
+  inside the device graphs (more, smaller graphs with FP32 hidden handoffs).
+  The topology itself (22 resident layers, 80 s compile, hybrid CPU segment)
+  remains validated — this is a numerics research lane, not a shim bug.
