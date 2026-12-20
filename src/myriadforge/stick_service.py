@@ -63,23 +63,62 @@ NCS2_PY = _resolve_py("ncs2")
 MARKER = "STICK_SVC "
 
 WORKER_SRC_NCS1 = r'''
+"""NCS1 lane worker: MagicEightBall decide over the radix bundle via onnxruntime.
+
+Runs in the pinned Python 3.7 venv (onnxruntime 1.10.0 + sentencepiece 0.1.99).
+The radix bundle is served through the same feeding convention as the railshot
+CPU backend (labs/shave_models/boolean/portable_runtime.py): host-side
+policy.text_atoms -> radix gather address -> int32 features[128] -> packed
+FP16 radix word -> policy result. The engine loads lazily on the first decide
+request so lane startup stays instant and a missing bundle only fails decide.
+"""
 import json, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "labs"))
+
+MARKER = "STICK_SVC "
+LABS_BOOLEAN = Path("@@LABS_BOOLEAN@@")
+BUNDLE_ONNX = LABS_BOOLEAN / "bundles" / "magiceightball-radix" / "model.onnx"
 loaded = {}
+
 def emit(obj):
     sys.stdout.write(MARKER + json.dumps(obj) + "\n")
     sys.stdout.flush()
+
+def decide_engine():
+    if "engine" not in loaded:
+        # Sibling imports are the released-runner convention; railshot does
+        # the same sys.path insert before importing PortableRuntime. The
+        # bundle check (onnx sha256), tokenizer load and radix decode all
+        # come from the shared lab code, not from this worker.
+        sys.path.insert(0, str(LABS_BOOLEAN))
+        from portable_runtime import PortableRuntime
+        loaded["engine"] = PortableRuntime(BUNDLE_ONNX)
+    return loaded["engine"]
+
 for line in sys.stdin:
-    req = json.loads(line)
-    op = req.get("op")
     try:
+        req = json.loads(line)
+        op = req.get("op")
         if op == "decide":
-            from boolean.radix import RadixDecision  # noqa
-        emit({"ok": False, "error": "op routing set up per bundle in deploy; see guide"})
+            text = req.get("text")
+            if not isinstance(text, str) or not text:
+                raise ValueError("text required")
+            record = decide_engine().policy_view(req.get("bank")).decide(text)
+            emit({"ok": True, "placement": "ncs1", "engine": "onnxruntime",
+                  "decision": record})
+        elif op == "ping":
+            emit({"ok": True, "lane": "ncs1", "engine_ready": "engine" in loaded})
+        else:
+            emit({"ok": False, "error": "unknown op %r" % (op,)})
     except Exception as exc:
         emit({"ok": False, "error": str(exc)[:200]})
 '''
+
+# Bake the absolute boolean-lab path into the NCS1 worker source: the worker
+# file is written to the repo root, so the labs import path must not depend
+# on the worker's own __file__ depth.
+WORKER_SRC_NCS1 = WORKER_SRC_NCS1.replace(
+    "@@LABS_BOOLEAN@@", str(REPO / "labs" / "shave_models" / "boolean").replace("\\", "/"))
 
 WORKER_SRC_NCS2 = r'''
 import base64, json, sys
@@ -183,7 +222,9 @@ class StickService:
     def _ensure(self, name: str):
         if name in self._started:
             return
-        if name == "ncs2":
+        if name == "ncs1":
+            self.workers[name] = Worker("ncs1", NCS1_PY, WORKER_SRC_NCS1, REPO)
+        elif name == "ncs2":
             self.workers[name] = Worker("ncs2", NCS2_PY, WORKER_SRC_NCS2, REPO)
         self._started.add(name)
 
@@ -247,8 +288,18 @@ def make_handler(svc: StickService):
                 self._json(200 if out.get("ok") else 502, out)
             elif self.path == "/ping-ncs2":
                 self._json(200, svc.worker_call("ncs2", {"op": "ping"}))
-            elif self.path in ("/gate", "/knn", "/decide", "/railshot"):
-                self._json(501, {"ok": False, "error": f"{self.path} routed in deploy build; whisper-encode is live in this build",
+            elif self.path == "/decide":
+                text = req.get("text")
+                if not isinstance(text, str) or not text:
+                    self._json(400, {"ok": False, "error": "text required"})
+                    return
+                # the NCS1 lane owns the MagicEightBall radix bundle; the raw
+                # text crosses framed stdio untouched so the daemon stays
+                # stdlib-only while the worker owns the tokenizer projection
+                out = svc.worker_call("ncs1", {"op": "decide", "text": text})
+                self._json(200 if out.get("ok") else 502, out)
+            elif self.path in ("/gate", "/knn", "/railshot"):
+                self._json(501, {"ok": False, "error": f"{self.path} routed in deploy build; whisper-encode and decide are live in this build",
                                  "see": "docs/use-cases/mcp-integration/"})
             else:
                 self._json(404, {"error": "unknown endpoint"})

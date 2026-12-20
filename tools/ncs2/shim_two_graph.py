@@ -8,14 +8,18 @@ both compiled and stay resident; the host offloads ONLY the [context, dim]
 hidden-state copy between them plus the embedding lookup and greedy argmax —
 every learned op runs on the stick.
 
-Residual-magnitude scaling: the embedding enters divided by 128 (power of
+Residual-magnitude scaling: the embedding enters divided by SCALE (power of
 two, exact in FP16; RMSNorm is scale-invariant) and the hidden travels
-between graphs in the scaled domain — no rescale anywhere.
+between graphs in the scaled domain — no rescale anywhere. --per-channel
+replaces the global divide with a per-channel outlier vector probed from a
+numpy forward of the first 15 layers: channels whose residual mean |x| is
+>4x the median are dropped by a power of two so no channel exceeds ~200
+(FP16 ulp <= 0.125 there), the rest pass through at 1.
 
 Usage (NCS2 venv):
   python shim_two_graph.py <prepared-ckpt-dir> [--name SmolLM2-135M]
                            [--steps 8] [--contexts 24] [--context-len 32]
-                           [--split 15]
+                           [--split 15] [--per-channel]
 """
 from __future__ import annotations
 
@@ -152,6 +156,38 @@ def cpu_block(weights, L, x, ctx, cos, sin, mask_cache):
     return x + hid @ weights.w2[L].T
 
 
+def probe_channel_scale(weights, ctx, probe_layers=15, contexts=8, cap=200.0, ratio=4.0):
+    """Per-channel residual magnitudes from a numpy forward of the first
+    probe_layers layers, folded into a [dim] embedding multiplier.
+
+    --per-channel REPLACES the global 1/SCALE divide, so the probe runs on the
+    raw embedding and mirrors exactly what the scaled read will feed: channels
+    whose mean |x| (averaged over every residual state of the prefix, the
+    prompt rows only) exceeds ratio * median get a power-of-two divisor just
+    big enough to bring them under cap; all other channels stay at 1. Power of
+    two keeps the scaling exact in FP16.
+    """
+    rng = np.random.default_rng(20261219)
+    depth = min(probe_layers, weights.layers)
+    acc = np.zeros(weights.dim, np.float64)
+    for _ in range(contexts):
+        ids = rng.integers(1000, 40000, size=6).tolist()
+        x = np.zeros((ctx, weights.dim), np.float32)
+        x[: len(ids)] = weights.embed[ids]
+        states = [x[: len(ids)]]
+        for L in range(depth):
+            x = cpu_block(weights, L, x, ctx, None, None, None)
+            states.append(x[: len(ids)])
+        acc += np.abs(np.concatenate(states, 0)).mean(0)
+    m = acc / contexts  # per-channel mean |x| across positions, layers, contexts
+    med = float(np.median(m))
+    mult = np.ones(weights.dim, np.float32)
+    out = np.where(m > ratio * med)[0]
+    k = np.maximum(0, np.ceil(np.log2(np.maximum(m[out], 1.0) / cap))).astype(np.int64)
+    mult[out] = np.exp2(-k)
+    return mult, m, med
+
+
 def resolve_device(core, suffix: str) -> str:
     for cand in ("MYRIAD.1.1-ma2480", "MYRIAD.1.2-ma2480", "MYRIAD"):
         try:
@@ -174,10 +210,29 @@ def main() -> int:
     ap.add_argument("--hybrid", action="store_true",
                     help="device graphs cover layers 0..(30-cpu) in two graphs; the last --cpu-layers run in numpy on the host")
     ap.add_argument("--cpu-layers", type=int, default=8)
+    ap.add_argument("--per-channel", action="store_true",
+                    help="replace the global 1/SCALE embedding divide with a per-channel "
+                         "outlier vector probed from a numpy forward of the first 15 layers")
     args = ap.parse_args()
 
     weights = load_prepared(args.ckpt)
     ctx = args.context_len
+    chan_scale = None
+    chan_info = None
+    if args.per_channel:
+        chan_scale, chan_mag, chan_med = probe_channel_scale(weights, ctx)
+        n_out = int(np.count_nonzero(chan_scale < 1.0))
+        chan_info = {"median_abs": round(chan_med, 2), "outlier_channels": n_out,
+                     "max_scaled_abs": round(float(np.max(chan_mag * chan_scale)), 2)}
+        print(f"per-channel scale: median |x|={chan_med:.1f}, {n_out} outlier channels, "
+              f"max post-scale |x|={chan_info['max_scaled_abs']:.1f}", flush=True)
+
+    def scaled_embed(ids):
+        """Embedding read shared by the device pipeline and the CPU comparator —
+        global 1/SCALE or the probed per-channel vector, never both."""
+        e = np.asarray(weights.embed[ids], dtype=np.float32)
+        return e * chan_scale if chan_scale is not None else e / SCALE
+
     if args.hybrid:
         dev_layers = weights.layers - args.cpu_layers
         args.split = dev_layers // 2
@@ -223,7 +278,7 @@ def main() -> int:
         chosen = []
         for _ in range(steps):
             emb = np.zeros((ctx, weights.dim), np.float32)
-            emb[: len(history)] = weights.embed[history] / SCALE
+            emb[: len(history)] = scaled_embed(history)
             sel = np.zeros((1, ctx), np.float32)
             sel[0, len(history) - 1] = 1
             hid = np.asarray(list(model_a({"embedded": emb}).values())[0])
@@ -251,7 +306,7 @@ def main() -> int:
         history = list(prompt)
         for step in range(args.steps):
             emb = np.zeros((ctx, weights.dim), np.float32)
-            emb[: len(history)] = weights.embed[history] / SCALE
+            emb[: len(history)] = scaled_embed(history)
             sel = np.zeros((1, ctx), np.float32)
             sel[0, len(history) - 1] = 1
             hid_d = np.asarray(list(ca({"embedded": emb}).values())[0])
@@ -284,6 +339,7 @@ def main() -> int:
     verdict = {"schema": "myriadforge.verify-2026/1", "candidate": args.name + ("-hybrid-shim" if hybrid else "-two-graph-shim"),
                "date": time.strftime("%Y-%m-%d %H:%M"), "stick": "NCS2 ma2480",
                "split": args.split, "hybrid": hybrid, "cpu_layers": args.cpu_layers if hybrid else 0,
+               "per_channel": args.per_channel, "channel_scale": chan_info,
                "compile_s": round(compile_s, 1),
                "parity": {"contexts": args.contexts, "steps": args.steps, "matches": match,
                           "total": total, "ratio": round(match / total, 4),

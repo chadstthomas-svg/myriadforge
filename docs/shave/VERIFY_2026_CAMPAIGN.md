@@ -259,3 +259,28 @@ Rows update as verdicts land; every verdict links its JSON.
   inside the device graphs (more, smaller graphs with FP32 hidden handoffs).
   The topology itself (22 resident layers, 80 s compile, hybrid CPU segment)
   remains validated — this is a numerics research lane, not a shim bug.
+- **2026-12-19 improvement campaign — five angles, all tested (the dynamic
+  workflow's serial stick phase):**
+  - **YOLOX thermal soak: PASS — the NCS2 duty cycle does NOT engage at real
+    detection duty** (12 min, 9,581 inferences, p50 stable 74.58–74.78 ms, p95
+    75.54–77.37 no split, 0% throughput drift, clean recovery). Four-point
+    thermal map complete: NCS1 full-dense onset ~10 min; NCS1 MobileNet clean;
+    NCS2 detection clean; bonnet 65% clean. The NCE absorbing the convs keeps
+    the SHAVEs cool.
+  - **YOLOX decode pipeline: PASS** — the [1,3549,85] output decodes host-side
+    (95.03 ms first infer on the fallback IR; anchor count corrected from the
+    brief's 8400 = the 640×640 config).
+  - **Service /decide lane: PASS** — `may_route: true, action:
+    review_delivery` live through the daemon on the NCS1 worker (the radix
+    feeding runs via the railshot text_atoms convention; sentencepiece 0.1.99
+    was missing from the NCS1 venv and is now installed).
+  - **Shim per-channel scaling: FALSIFIED** — zero outlier channels (median
+    |x| 7.17); parity unchanged 3.65%. The parity wall is depth-compounding
+    FP16 noise; remaining fix class = FP32 checkpoint points inside the
+    device graphs.
+  - **Mirage stem: compiles + infers on NCS2 at 21.8 ms p50** (100 iters,
+    tight) — cosine 0.9824 vs same-graph CPU (FAILED-OPEN(numeric), golden
+    requeue = cactus_describe). The Pad + 9-Slice depthwise transcription
+    compiles where the Python factory's group_convolution cannot.
+  - Ops notes: the 2022.3 lane uses `start_async` (2020.3 uses `async_infer`);
+    serial stick discipline + port cleanup between service runs.
