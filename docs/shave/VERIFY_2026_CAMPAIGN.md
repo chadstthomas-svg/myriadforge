@@ -227,3 +227,14 @@ Rows update as verdicts land; every verdict links its JSON.
   vision-tower port (parity = end-to-end describe agreement), (c) the Cactus
   model ecosystem beyond Mirage (the same reader + harness pattern applies to
   Needle 3 / Whistle archives).
+- **MobileNet-V5-300M (Gemma 3n vision tower) FINAL (2026-12-19): measured
+  stage map, hybrid variant viable.** The weights downloaded (license now
+  accepted) and the tower scanned precisely: 552 tensors, **298.6M params =
+  597 MB FP16** (2.7× the single-graph envelope). The per-stage map makes the
+  honest verdict two-sided: **full tower single graph = DISQUALIFIED-MEMORY**;
+  **stages 0-2 as one device graph = 135 MB, within the envelope** — a
+  partial-offload variant (first 2/3 of the vision encoder on-stick, stage 3 +
+  embedding projection on CPU) is a genuine use-case shape. Slicing inside
+  stage 3 (218 blocks) is mechanically possible via the shim pattern but heavy.
+  Structure: timm MobileNetV5 (conv_exp 3×3 expansion, conv_pwl 1×1, BN),
+  hidden 2048 out, per the gemma3n_vision config.
