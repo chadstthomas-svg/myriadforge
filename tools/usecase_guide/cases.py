@@ -1,19 +1,32 @@
 """Content of the twelve use-case pages (docs/use-cases/<slug>/).
 
-Every command is the exact invocation used in the December sessions; every
-number is measured and traced by the `evidence` list. The list order is the
+Commands follow each tool's own documented usage and were checked against its
+argparse on 2026-12-20; the whisper and pollen recipes were re-executed on both
+sticks that day. Every number traces to a verdict file, a measurement JSON or
+the linked research note — not to a summary table. The list order is the
 home-page card order — the three featured (dark) cards are placed so the
 3-column grid fills without a hole (12 cards + 3 extra row-spans = 15 cells).
 """
 from __future__ import annotations
 
-from render import GH, num
+from render import GH, keep, num
 
 NCS1 = r"tools\ncs1\.venv\Scripts\python.exe"
 NCS2 = r"tools\ncs2\.venv\Scripts\python.exe"
 CAMPAIGN = ("Verify-2026 campaign", f"{GH}/blob/main/docs/shave/VERIFY_2026_CAMPAIGN.md")
 QUIRKS = ("Measured limits (quirks)", f"{GH}/blob/main/docs/shave/DEVICE_QUIRKS.md")
 FAILURES = ("Failure catalog", f"{GH}/blob/main/docs/shave/FAILURES.md")
+# Verify-2026 verdict files, committed beside the lane they ran on
+V2 = f"{GH}/blob/main/tools/ncs2/measurements/verify-2026"
+V1 = f"{GH}/blob/main/tools/ncs1/measurements/verify-2026"
+# The lab bundles run through device.py / eval_*.py inside the NCS1 Python 3.7 venv.
+LAB = "$lane = (Resolve-Path tools/ncs1).Path\n$lab = 'labs/shave_models'\n"
+# The campaign tools carry the research workspace's paths; say so wherever they are used.
+CAMPAIGN_PATHS = (
+    "The campaign tools keep their own paths: the verifiers cache IR and write verdicts under "
+    "<code>D:/models/verify-2026</code>, and the NCS1 tools load the 2020.3.2 runtime from "
+    "<code>tools/ncs1/ov2020</code> (created by <code>setup_env.ps1</code> in the checkout you run from). "
+    "Edit those constants before running on another machine.")
 
 
 def code(tag, title, text, files, bullets=()):
@@ -32,14 +45,15 @@ def notes(tag, title, text, callouts):
 CASES: list[dict] = [
     {
         "slug": "audio-encoder", "title": "Whisper audio encoder", "role": "NCS1 + NCS2",
-        "brand": "whisper-tiny · 8.2M params", "glyph": "sine", "featured": True,
+        "brand": "whisper-tiny · 7.9M params", "glyph": "sine", "featured": True,
         "status": "verified", "sticks": "NCS1 + NCS2",
-        "card": "An 8.2M-parameter transformer encoder at <b>43× real-time</b> on the NCS2 — "
-                "the verified building block for dictation and audio-search lanes.",
+        "card": "A 7.9M-parameter transformer encoder cut to 15-second windows, at <b>43× real-time</b> on the "
+                "NCS2 — the verified building block for dictation and audio-search lanes.",
         "h1": "Whisper audio encoder — a transformer at 43× real-time on a $20 stick",
-        "lead": "The whisper-tiny encoder (8.2M params, 16.4 MB FP16 IR) runs natively on both stick "
-                "generations at 15-second windows — the verified building block for dictation, audio "
-                "search and always-on audio lanes.",
+        "lead": "The whisper-tiny encoder cut to 15-second windows (7.9M params, 15.8 MB FP16 IR) runs "
+                "natively on both stick generations — the verified building block for dictation, audio "
+                "search and always-on audio lanes. The recipe below was re-exported from the Hugging Face "
+                "weights and re-verified on both sticks on 2026-12-20.",
         "keywords": "whisper audio encoder stt asr mel transformer realtime speech features",
         "rows": [
             table("Measured", "Real silicon, real numbers",
@@ -48,28 +62,34 @@ CASES: list[dict] = [
                   ["Stick", "Parity (cosine vs same-IR CPU)", "Throughput"], [
                       ["NCS2 · Myriad X", num("0.999907"),
                        f"{num('348 ms')} p50 per 15 s window — RTF 0.023 ({num('43× real-time')}), p95 352 ms over 40 warm runs"],
-                      ["NCS1 · Myriad 2", num("0.999978"), "6.8 s per 15 s window first shot (RTF ≈ 0.45)"],
+                      ["NCS1 · Myriad 2", num("0.999978"),
+                       f"{num('6.8 s')} per 15 s window — RTF 0.45, about 2.2× faster than real-time"],
+                      ["Re-run 2026-12-20, both sticks", "same cosines", "NCS2 347 ms · NCS1 6.81 s — from a fresh export"],
                   ],
                   note="<b>Why it's fast on the NCS2:</b> the NCE absorbs the convolutions and the graph "
                        "runs transport-bound — the SHAVEs stay cool and no thermal duty cycle engages."),
-            code("Reproduce", "Export, lower, convert, verify",
-                 "Three steps from Hugging Face weights to a verified device run. The LayerNormalization "
-                 "lowering is required: the 2022.3 frontend segfaults on the torch-2.15 LN export.",
+            code("Reproduce", "Export, lower, verify",
+                 "Four steps from Hugging Face weights to a verified device run. The window cut is required "
+                 "(the encoder refuses a shorter mel until its length check and positional table are sliced) "
+                 "and so is the LayerNormalization lowering: the 2022.3 frontend segfaults on the torch-2.15 "
+                 "LN export and the 2020.3 Model Optimizer tops out at opset 11.",
                  [("1-export.ps1", "ps",
-                   "python -c \"import torch; from transformers import WhisperForConditionalGeneration; "
-                   "m = WhisperForConditionalGeneration.from_pretrained('openai/whisper-tiny').eval().model.encoder; "
-                   "torch.onnx.export(m, (torch.randn(1,80,1500),), 'whisper-15s.onnx', opset_version=17, "
-                   "input_names=['mel'], dynamo=False)\""),
+                   "# host venv with torch + transformers; cuts the window to 15 s\n"
+                   "python tools\\export_whisper_15s.py out\\whisper-15s.onnx"),
                   ("2-lower.ps1", "ps",
-                   "# lower LayerNormalization to primitives (the 2022.3 frontend segfaults on torch-2.15 LN)\n"
-                   "python lower_layernorm.py whisper-15s.onnx whisper-15s-lowered.onnx --opset 14"),
-                  ("3-verify.ps1", "ps",
-                   "# memory gate + compile + cosine vs same-IR CPU\n"
-                   f"{NCS2} tools\\ncs2\\verify_2026.py whisper-15s-lowered.onnx "
-                   "--name whisper-tiny-encoder-15s --compare cosine")],
+                   "# LayerNormalization to primitives at opset 11 (attribute axes, the 2020.3 ceiling)\n"
+                   "python tools\\lower_layernorm.py out\\whisper-15s.onnx out\\whisper-15s-lowered.onnx `\n"
+                   "  --opset 11 --axes_attr"),
+                  ("3-verify-ncs2.ps1", "ps",
+                   "# memory gate + compile ladder + cosine vs same-IR CPU\n"
+                   f"{NCS2} tools\\ncs2\\verify_2026.py out\\whisper-15s-lowered.onnx "
+                   "--name whisper-15s-reexport-check --compare cosine"),
+                  ("4-verify-ncs1.ps1", "ps",
+                   f"{NCS1} tools\\ncs1\\verify_2026_ncs1.py out\\whisper-15s-lowered.onnx "
+                   "--name whisper-15s-reexport-check --compare cosine")],
                  bullets=["15-second windows — the verified shape",
-                          "OpenVINO 2022.3.1 LTS on the NCS2, 2020.3.2 on the NCS1",
-                          "The verifier writes a verdict JSON beside the model"]),
+                          "The export is weight-identical to the published artifact: all 67 weight tensors match by value",
+                          "OpenVINO 2022.3.1 LTS on the NCS2, 2020.3.2 on the NCS1; each verifier writes a verdict JSON"]),
             notes("Limits", "Read before you ship",
                   "Two constraints come with the artifact: the window size and the scope.",
                   [("Window rule",
@@ -78,9 +98,18 @@ CASES: list[dict] = [
                    ("Limitations",
                     "Encoder only — the decoder stays on the host (the asr-suite CTC student is the on-stick "
                     "dictation lane). The numeric gate is cosine ≥ 0.999 on the hidden state; end-to-end "
-                    "transcription WER is a training lane, not a property of this artifact.")]),
+                    "transcription WER is a training lane, not a property of this artifact."),
+                   ("Where the scripts write", CAMPAIGN_PATHS)]),
         ],
-        "evidence": [CAMPAIGN, ("Verifier source", f"{GH}/blob/main/tools/ncs2/verify_2026.py")],
+        "evidence": [CAMPAIGN,
+                     ("NCS2 verdict", f"{V2}/whisper-tiny-encoder-15s.ncs2.json"),
+                     ("Steady-state timing", f"{V2}/whisper-15s-steady-state.ncs2.json"),
+                     ("NCS1 verdict", f"{V1}/whisper-tiny-encoder-15s.ncs1.json"),
+                     ("Re-run, NCS2", f"{V2}/whisper-15s-reexport-check.ncs2.json"),
+                     ("Re-run, NCS1", f"{V1}/whisper-15s-reexport-check.ncs1.json"),
+                     ("NCS2 verifier", f"{GH}/blob/main/tools/ncs2/verify_2026.py"),
+                     ("NCS1 verifier", f"{GH}/blob/main/tools/ncs1/verify_2026_ncs1.py"),
+                     ("Export script", f"{GH}/blob/main/tools/export_whisper_15s.py")],
     },
     {
         "slug": "vision-gate", "title": "Always-on vision gate", "role": "NCS1 + NCS2",
@@ -98,16 +127,21 @@ CASES: list[dict] = [
                  "The gate runs on the stick; your CPU only wakes for frames the gate flags. On a hit, the "
                  "host runs the heavy describe model.",
                  [("single-frame.ps1", "ps",
-                   f"uv run myriadforge bench onnx-models/mobilenetv2-7 --device ncs1-myriad\n"
-                   f"{NCS1} -m apps.gate.runner frame.png --device myriad --threshold 0.3"),
+                   "# the NCS1 bench lane\n"
+                   "uv run myriadforge bench onnx-models/mobilenetv2-7 --device ncs1-myriad\n"
+                   "# the reusable gate object, in the NCS2 venv\n"
+                   f"{NCS2} -m apps.gate.runner photo.jpg --model models/ncs2/mobilenetv2-12.onnx `\n"
+                   "  --device myriad --watch \"golden retriever\" --threshold 0.3"),
                   ("footage-triage.ps1", "ps",
                    "# 2 fps sampling, 2 in-flight requests (the measured +48% pipelining sweet spot)\n"
                    f"{NCS1} -m apps.footage.triage clip.mp4 --device myriad "
                    "--model models/ncs1/mobilenetv2-7.onnx --fps 2 --threshold 0.1 --pipeline 2"),
                   ("cascade.ps1", "ps",
-                   f"{NCS2} -m apps.cascade.run frame.png --device myriad")],
-                 bullets=["Emits a <code>myriadforge.event/1</code> JSON when the gate fires, above threshold",
-                          "Top-3 label indices match the CPU reference exactly",
+                   "# gate on the stick, describe on the host\n"
+                   f"{NCS2} -m apps.cascade.run data/samples/gate_input.jpg --device myriad `\n"
+                   "  --watch \"golden retriever\" --threshold 0.3")],
+                 bullets=["With no <code>--watch</code> the gate fires on top-1 confidence ≥ threshold",
+                          "Emits a <code>myriadforge.event/1</code> JSON when the gate fires, above threshold",
                           "Triage writes a timestamp / label / confidence index under <code>results/</code>"]),
             table("Measured", "Cascade economics",
                   "Measured on cartoon content the original ImageNet gate fired 59–60/60 — which is why the "
@@ -182,39 +216,56 @@ CASES: list[dict] = [
                     "<b>FAILED-OPEN.</b> The 2020.3.2 model-optimizer conversion fails extracting a "
                     "<code>dilations</code> attribute on a dark5 node. The weights fit (10.1 MB estimated); "
                     "requeued with an opset 9–10 export or a SiLU decomposition."),
+                   ("Where the tools look",
+                    "<code>yolox_decode.py</code> and <code>yolox_soak.py</code> default to the campaign's IR "
+                    "under <code>D:/models/verify-2026</code> — pass <code>--model</code> to the decoder, or "
+                    "edit the paths at the top of each script."),
                    ("Limitations",
                     "Static 416×416 input — resize on the host. Anchor-only output: every frame costs a host "
                     "decode. The verified run uses a seeded input; accuracy on real footage is a dataset-lane "
                     "question.")]),
         ],
-        "evidence": [CAMPAIGN, ("Decode source", f"{GH}/blob/main/tools/vision/yolox_decode.py"),
+        "evidence": [CAMPAIGN, ("NCS2 verdict", f"{V2}/yolox-tiny.ncs2.json"),
+                     ("Soak verdict", f"{V2}/yolox-thermal-soak.ncs2.json"),
+                     ("NCS1 verdict (FAILED-OPEN)", f"{V1}/yolox-tiny.ncs1.json"),
+                     ("Decode source", f"{GH}/blob/main/tools/vision/yolox_decode.py"),
                      ("Soak script", f"{GH}/blob/main/tools/ncs2/yolox_soak.py")],
     },
     {
-        "slug": "podcast-vad", "title": "Podcast / audio VAD gate", "role": "NCS1",
-        "brand": "windowed VAD v7", "glyph": "bars",
+        "slug": "podcast-vad", "title": "Speech gating (VAD)", "role": "NCS1",
+        "brand": "BreakShot VAD · vad/1 bundle", "glyph": "bars",
         "status": "verified", "sticks": "NCS1",
-        "card": "Windowed speech gating on device — the always-on audio front-end with measured "
-                "false-wake rates.",
-        "h1": "Podcast / audio VAD gate — the always-on audio front-end",
-        "lead": "Window the audio on the host, gate speech on the stick, index the hits. The VAD suite "
-                "passed all quality gates on device with measured false-wake rates.",
+        "card": "Speech gating on the stick — the always-on audio front-end, with its false-wake numbers "
+                "published next to the CPU model that still beats it indoors.",
+        "h1": "Speech gating — the always-on audio front-end on the NCS1",
+        "lead": "A speech gate scores fixed windows on the NCS1. The committed bundle's device evaluation and "
+                "the windowed-v7 stream study are both on the record — including the comparison a CPU model wins.",
         "keywords": "vad voice activity detection speech podcast audio gate wake windows",
         "rows": [
-            code("Run it", "Window, gate, index",
-                 "Window the audio on the host, gate speech on the stick, index the hits. Writes a "
-                 "speech-event index (timestamp + confidence) under <code>results/</code>.",
-                 [("podcast-triage.ps1", "ps",
-                   f"{NCS1} -m apps.podcast.triage episode.wav --window-s 1.0 --hop-s 0.5 --out-dir results")],
-                 bullets=["1.0 s windows at a 0.5 s hop", "Windows-native"]),
-            table("Measured", "Device numbers",
-                  "Every row is a paired-gap measurement on the stick: the zero-compute gap model cancels "
-                  "transfer and dispatch.",
-                  ["Metric", "Value", "Conditions"], [
-                      ["Paired-gap accuracy", f"{num('96.75%')} acc / 98.2% recall", "single session, 600 windows"],
-                      ["Windowed v7 on VoxConverse", num("1,138/1,236"), "speech events — 22 intact recordings, 4.6 h"],
-                      ["512 ms corrected stream", f"1,130 events, {num('63')} false wakes", "6.79 ms p95 per block"],
-                      ["0 dB speech @ calibrated threshold", num("198/199"), "detected — 18/320 ambient false fires"],
+            code("Run it", "Evaluate the bundle on the NCS1",
+                 "Scores every window of the frozen fixture set on the stick and sweeps the decision threshold. "
+                 "The report lands in the run directory as <code>device-evaluation-myriad.json</code>.",
+                 [("vad-eval.ps1", "ps",
+                   LAB +
+                   "& \"$lane/.venv/Scripts/python.exe\" \"$lab/eval_vad.py\" \"$lab/bundles/vad\" `\n"
+                   "  --toolchain $lane --sweep")],
+                 bullets=["The frozen fixtures live outside this repository — pass their directory with <code>--fixtures</code>",
+                          "<code>device.py</code> with <code>--test</code> replays a labelled <code>.npz</code> instead",
+                          "<code>apps.podcast.triage</code> is a host-only skeleton: it windows a WAV and gates on RMS energy, with no stick in the loop"]),
+            table("Measured", "What the stick recorded",
+                  "The first three rows are the committed bundle's own reports — re-run on 2026-12-20 with the "
+                  "command above to 96.74% accuracy and 98.01% recall at threshold 0.9. The last two rows are "
+                  "the suite record.",
+                  ["Measurement", "Result", "Conditions"], [
+                      ["Bundle device evaluation", f"{num('96.75%')} window accuracy · 98.23% speech recall · 0.0 false wakes/hour",
+                       "13,640 windows at threshold 0.9; p95 9.95 ms per window"],
+                      ["Same bundle, default threshold", "99.38% speech recall at 13.5 false wakes/hour",
+                       "threshold 0.5 — recall is bought with false wakes"],
+                      ["Paired-gap timing", "3.89 ms p95 against 2.45 ms for a zero-compute gap graph — ratio 1.59",
+                       "600 windows, one session, both graphs resident (gate ≤ 2.0)"],
+                      ["Windowed v7 on VoxConverse", num("1,138/1,236"),
+                       "speech events, 71 false-wake candidates — 22 recordings, 4.6 h"],
+                      ["Corrected 512 ms stream", f"1,130 events, {num('63')} false wakes", "6.79 ms p95 per block"],
                   ]),
             notes("Limits", "Read before you ship",
                   "The honest comparison, not the flattering one.",
@@ -226,86 +277,124 @@ CASES: list[dict] = [
                     "failure catalog)."),
                    ("Limitations",
                     "The 3.89 ms historical p95 was measured on precomputed features — the honest end-to-end "
-                    "number is 6.79 ms p95 per block on the 512 ms stream. Windows-native.")]),
+                    "number is 6.79 ms p95 per block on the 512 ms stream. The windowed-v7 stream model is "
+                    "recorded in the suite notes but not committed as a runnable bundle. Windows-native.")]),
         ],
-        "evidence": [("apps/podcast", f"{GH}/tree/main/apps/podcast"), ("VAD suite evidence", f"{GH}/blob/main/labs/SUITES.md")],
+        "evidence": [("VAD suite record", f"{GH}/blob/main/labs/SUITES.md"),
+                     ("Bundle and reports", f"{GH}/tree/main/labs/shave_models/bundles/vad"), FAILURES],
     },
     {
         "slug": "voice-to-tool", "title": "Voice-to-tool commands", "role": "NCS1",
-        "brand": "voicetools v6 · 2.6M params", "glyph": "mic",
+        "brand": "voicetools v2 · 134k params", "glyph": "mic",
         "status": "verified", "sticks": "NCS1",
-        "card": "A trained student turns speech into typed tool calls — beats its own host reference on "
-                "exactness, false actions <b>and</b> latency.",
+        "card": "A trained 134k-parameter student turns speech into typed tool calls — it beats its own "
+                "host reference on exactness, false actions <b>and</b> latency, and still misses its own "
+                "90% / 1% gates.",
         "h1": "Voice-to-tool — speech becomes typed tool calls on the stick",
-        "lead": "A trained 2.6M-param student replaces a general ASR→LLM pipeline: spoken request in, "
-                "schema-checked tool call out, with rejection. It beats its own host reference on every axis.",
+        "lead": "A 134k-parameter trained student replaces a general ASR→LLM pipeline: spoken request in, "
+                "schema-checked tool call out, with rejection. It beats its host reference on every axis and "
+                "still fails most of its own acceptance gates — both facts are measured.",
         "keywords": "voice command tool call intent speech student voicetools asr replacement",
         "rows": [
-            code("Run it", "Run the trained bundle on the NCS1",
-                 "The bundle manifest pins the model, IR, tokenizer and fixture digests; the eval writes a "
-                 "device-evaluation JSON beside the bundle.",
+            code("Run it", "Evaluate the bundle on the NCS1",
+                 "The acceptance run scores every window of the frozen fixtures on the stick — host framing plus "
+                 "device inference — and writes <code>device-evaluation-myriad-utterance.json</code> to the run directory.",
                  [("voicetools.ps1", "ps",
-                   "$lab = 'labs\\shave_models'\n"
-                   f"& {NCS1} $lab\\device.py $lab\\bundles\\voicetools --toolchain tools\\ncs1 "
-                   "--wav request.wav --rule utterance")],
-                 bullets=["Typed output: schema-checked calls with rejection, not free text",
-                          "The same bundle runs on the host for paired comparison"]),
-            table("Measured", "Device vs its own host reference",
-                  "Same model, same fixtures — the stick against the host CPU.",
-                  ["Metric", "Whistle→Needle 3 host", "Voicetools student on NCS1"], [
-                      ["Exact ordered calls", "44.4%", num("74.9%")],
-                      ["False actions", "13.5%", num("6.8%")],
-                      ["Latency p95", "430 ms", num("27.8 ms")],
-                      ["Device/CPU agreement", "—", num("297/297")],
+                   LAB +
+                   "& \"$lane/.venv/Scripts/python.exe\" \"$lab/eval_voicetools.py\" \"$lab/bundles/voicetools\" `\n"
+                   "  --toolchain $lane --rule utterance --run-dir results/voicetools")],
+                 bullets=["<code>--rule window</code> reads each window on its own; <code>utterance</code> assembles ordered calls from the firing windows",
+                          "The frozen fixtures live outside this repository — pass their directory with <code>--fixtures</code>",
+                          "Device decisions matched the CPU control on 297/297 fixtures (research note)"]),
+            table("Measured", "The stick against its own host reference",
+                  "The reference is Cactus's Whistle ASR feeding Needle 3 over the same task split. The student "
+                  "column is the command above, run on 2026-12-20.",
+                  ["Metric", "Whistle→Needle 3 host reference", "voicetools v2 on the NCS1", "Conditions"], [
+                      ["Exact ordered calls", "44.4%", num("77.6%"), "173 of 223 positives, utterance rule"],
+                      ["False actions", "13.5%", num("5.4%"), "4 of 74 negatives"],
+                      ["Latency p95", "430 ms", num("19.2 ms"), "per window end-to-end; p50 6.7 ms"],
+                      ["Device/CPU agreement", "—", num("297/297"), "research note — the FP16 graph is decision-identical to its CPU control"],
                   ],
-                  note="v6 ships; v7 and v8 were falsified by the sealed gates — negative results kept in "
-                       "the failure catalog. That is the point of the gates."),
+                  note="The host reference fails all three of its gates (exact ≥ 90%, false actions ≤ 1%, p95 ≤ 300 ms) — "
+                       "and so does the student: better is not passing. Before utterance-level aggregation the research "
+                       "note records 74.9% exact, 6.8% false actions and 27.8 ms p95 for v2's first hardware run; "
+                       "the report committed "
+                       "with it is the earlier architecture's — 22.4% exact, 8.1% false actions, 27.4 ms p95."),
             notes("Limits", "Read before you ship",
-                  "One gate is missed, and the scope is fixed.",
-                  [("Limitations",
-                    "The v6 artifact misses the ≤1% false-action gate (53/421) — the sealed-eval discipline "
-                    "exists because of exactly this. Scope: a fixed tool schema (12 benign tools, two ordered "
-                    "calls); open slots route through the CTC head.")]),
+                  "Three gates are open, and the later iterations are not in this repository yet.",
+                  [("Open gates",
+                    "Of the bundle's four acceptance gates it passes one — latency (p95 ≤ 300 ms). Exact (≥ 90%), "
+                    "false actions (≤ 1%) and a 300-negative evaluation set (it has 74) are all open; the lanes that "
+                    "close them are utterance-level aggregation and abstention calibration."),
+                   ("Later iterations",
+                    "The suite record carries the work forward: v6 reached 11.40% false actions on a sealed negative set "
+                    "(77.6% exact / 2.7% false on the diagnostic split, p95 20.2 ms); v7 and v8 were falsified by the "
+                    "sealed gates. Those bundles are not committed here — the bundle in this repository is v2."),
+                   ("Limitations",
+                    "A fixed tool schema — 12 tools with ordered calls and typed slots. Windows-native.")]),
         ],
-        "evidence": [("device.py runner", f"{GH}/tree/main/labs/shave_models"),
-                     ("voicetools spec", f"{GH}/blob/main/labs/shave_models/tools_spec.py")],
+        "evidence": [("Suite record", f"{GH}/blob/main/labs/SUITES.md"),
+                     ("voicetools spec", f"{GH}/blob/main/labs/shave_models/tools_spec.py"),
+                     ("Host-reference comparison", f"{GH}/blob/main/docs/RESEARCH_MYRIAD2_LIMITS_AND_MIRAGE.md")],
     },
     {
         "slug": "tts", "title": "On-stick speech synthesis", "role": "NCS1",
-        "brand": "CueBall v0.2", "glyph": "speaker",
+        "brand": "CueBall Voice v0.3 + v0.2", "glyph": "speaker",
         "status": "verified", "sticks": "NCS1",
-        "card": "CueBall v0.2: three learned stages on the stick, <b>55 ms per utterance</b>, "
-                "byte-identical audio with 2 USB requests.",
-        "h1": "CueBall — speech synthesis with three learned stages on the stick",
-        "lead": "Duration network, acoustic network and decoder all run on the NCS1. v0.2 is the verified "
-                "release: 55 ms per utterance, byte-identical audio, USB requests cut 8 → 2.",
+        "card": "CueBall Voice: three learned graphs synthesize speech on the NCS1 at "
+                "<b>28.6% word error and 10.5 s per utterance</b> — the earlier 3.4 MB release answers in 63 ms.",
+        "h1": "CueBall Voice — speech synthesis with three learned graphs on the stick",
+        "lead": "CueBall Voice v0.3 runs its duration, acoustic and vocoder graphs as three FP16 graphs on the NCS1. "
+                "It is clearer than the earlier unit-selection release and far slower — every number below was "
+                "measured on a physical stick.",
         "keywords": "tts speech synthesis cueball voice utterance vocoder",
         "rows": [
-            code("Run it", "Synthesize on the stick",
-                 "Three learned stages — duration, acoustic, decoder — run on the NCS1.",
+            code("Run it", "Synthesize with the v0.2 release",
+                 "The earlier release is the fast one: a 960-byte native graph on the stick decodes 8-bit sample "
+                 "codes into PCM while the host picks and stitches the learned units. From the unpacked package "
+                 "directory, on a cold NCS1:",
                  [("cueball.ps1", "ps",
-                   "$lab = 'labs\\shave_models'\n"
-                   f"& {NCS1} $lab\\device.py $lab\\bundles\\cueball --toolchain tools\\ncs1 "
-                   "--text 'hello from the discontinued stick'")]),
-            table("Measured", "The ladder",
-                  "Each variant against the Kokoro host reference.",
-                  ["Variant", "Latency", "Quality"], [
-                      ["Kokoro host reference (INT8)", "2,026 ms", "4.3% WER"],
-                      ["CueBall v0.1 (960-byte decoder)", "63 ms", "48.9% WER"],
-                      ["<b>CueBall v0.2</b> (wider decoder tile)", num("55 ms"), "byte-identical audio"],
-                      ["CueBall v0.3 (three learned stages)", "—", "28.6% device / 22.1% CPU"],
+                   "# from the unpacked package directory; --toolchain is this repo's tools/ncs1\n"
+                   "$toolchain = 'C:/path/to/myriadforge/tools/ncs1'\n"
+                   "$python = Join-Path $toolchain '.venv/Scripts/python.exe'\n"
+                   "& $python cueball_voice.py --bundle model --backend myriad --toolchain $toolchain `\n"
+                   "  --espeak-dir 'C:/path/to/espeakng_loader' --out cueball.wav `\n"
+                   "  --text 'The cooling fan needs a replacement.'")],
+                 bullets=["The runtime ships with the model package, not with this repository: "
+                          "<code>tablinum/CueBall-Voice-v0.2-NCS1</code> on Hugging Face",
+                          "<code>--toolchain</code> is this repository's <code>tools/ncs1</code>: the runtime imports "
+                          "its <code>ncs1_paths</code> module and loads the graph on <code>MYRIAD</code>",
+                          "<code>--serve</code> keeps the model loaded and reads JSONL requests: 54–63 ms warm per request"]),
+            table("Measured", "Two releases, one trade-off",
+                  "Intelligibility against latency, each row a median scored by a frozen automatic transcription "
+                  "model. The v0.3 rows share one matched ten-prompt set; v0.2 and Kokoro were scored on eight "
+                  "held-out prompts.",
+                  ["Build", "Where", "Model", "Synthesis", "Word error", "Prompts"], [
+                      ["CueBall v0.2 · unit selection", "NCS1", keep("3.43 MB"), keep("63 ms"), keep("48.9%"), "held-out 8"],
+                      ["CueBall v0.3 full", "NCS1", keep("37.9 MB"), num("10.517 s"), num("28.6%"), keep("matched 10")],
+                      ["CueBall v0.3 student", "NCS1", keep("17.1 MB"), keep("3.343 s"), keep("29.9%"), keep("matched 10")],
+                      ["CueBall v0.3 full · ONNX", keep("CPU"), keep("75.8 MB"), keep("2.886 s"), keep("22.1%"), keep("matched 10")],
+                      ["CueBall v0.3 student · ONNX", keep("CPU"), keep("34.3 MB"), keep("0.790 s"), keep("26.0%"), keep("matched 10")],
+                      ["Kokoro-82M INT8 · host reference", keep("CPU"), keep("120.6 MB"), keep("2,026 ms"), keep("4.3%"), "held-out 8"],
                   ],
-                  note="The quality gap at this parameter budget is architectural and recorded as the "
-                       "frontier — v0.2 remains the verified release; a pretrained HiFi-GAN vocoder failed "
-                       "to run on the stick."),
+                  note="Both v0.3 NCS1 builds are slower than real time on the recorded workload. The stick wins "
+                       "placement — synthesis at about a watt — never latency."),
             notes("Limits", "Read before you ship",
-                  "What the measured numbers do and don't say.",
-                  [("Limitations",
-                    "28.6% device WER on v0.3's three-stage configuration; the intelligibility loss splits "
-                    "between acoustic compression and unit selection. Free text scores separately from fixed "
-                    "phrases.")]),
+                  "The honest ledger, experiments that missed their gates included.",
+                  [("What did not pass",
+                    "Every v0.2 experiment missed its preregistered gate: larger selection banks scored 64.4–109.6% "
+                    "word error on the frozen development screen (v0.1: 43.8%); wider USB tiles gave byte-identical "
+                    "audio but only a 10.3–17.9% speed-up against a 20% gate, so the 4096-sample tile stayed. v0.3 "
+                    "missed its &lt;14.8% stretch goal — the plateau is about 22% on CPU — and its residual errors "
+                    "are proper nouns and numbers."),
+                   ("Limitations",
+                    "One synthetic English voice at 16 kHz, and intelligibility far from a general TTS model. v0.3 "
+                    "needs the host for phonemization, duration expansion and WAV output. A 1D transposed "
+                    "convolution crashes the MA2450 runtime: the vocoder loads only after being rewritten as 2D "
+                    "convolutions.")]),
         ],
-        "evidence": [("CueBall page", "https://chadstthomas-svg.github.io/myriadforge/cueball/"), FAILURES],
+        "evidence": [("CueBall page", "https://chadstthomas-svg.github.io/myriadforge/cueball/"),
+                     ("Model packages", "https://huggingface.co/tablinum/CueBall-Voice"), FAILURES],
     },
     {
         "slug": "decisions", "title": "Typed decisions + durable streams", "role": "NCS1 + NCS2",
@@ -349,16 +438,18 @@ CASES: list[dict] = [
             notes("Limits", "Read before you ship",
                   "The stick's value is placement, not raw speed.",
                   [("Limitations",
-                    "OpenVINO CPU on the same host wins on short batches (3.91 ms) — the stick's value is "
-                    "power and placement. Host prep dominates fresh 131,072-token requests: keep resident "
-                    "graphs, feed appends. Gather width must stay ≤ 16,384 (shard wider indexes).")]),
+                    "The host is faster on short batches: a compiled C lookup finishes the same matched batch "
+                    "in 3.29 ms, and a 192-byte portable ONNX model runs the 128 short decisions in 2.55 ms "
+                    "under ONNX Runtime, against the stick's 6.43 ms packed request — the stick's value is "
+                    "power and placement. Host prep dominates fresh 131,072-token requests (41.82 ms median): "
+                    "keep resident graphs, feed appends. Gather width must stay ≤ 16,384 (shard wider indexes).")]),
         ],
         "evidence": [("RailShot README", f"{GH}/blob/main/apps/railshot/README.md"),
                      ("MagicEightBall release", f"{GH}/blob/main/labs/shave_models/boolean/RELEASE-NCS1.md")],
     },
     {
         "slug": "hybrid-decode", "title": "Hybrid LLM decode", "role": "NCS2",
-        "brand": "SmolLM2-135M · experimental", "glyph": "layers", "featured": True,
+        "brand": "SmolLM2-135M · 30 layers", "glyph": "layers", "featured": True,
         "status": "experimental", "sticks": "NCS2",
         "card": "A 30-layer Llama decoder split across two resident device graphs + CPU layers — the "
                 "resident-memory wall, measured and worked around. Topology proven; numerics still open.",
@@ -426,14 +517,15 @@ CASES: list[dict] = [
             code("Run it", "Query a table, size the next one",
                  "The table is baked into the graph at convert time; queries are the only thing that crosses USB.",
                  [("query.ps1", "ps",
-                   "# 10k×256 FP16 table resident in the graph, batch 32\n"
-                   f"{NCS2} -m apps.knn_engine.engine --n 10000 --device myriad\n"
-                   "# 100k×256 on the NCS1\n"
-                   f"{NCS1} -m apps.knn_engine.engine --n 100000 --dim 256 --batch 32 --queries 100 --device myriad"),
+                   "# 10k x 256 FP16 table resident in the graph - the measured NCS1 lane, in its venv\n"
+                   f"{NCS1} -m apps.knn_engine.engine --n 10000 --device myriad\n"
+                   "# the engine's documented default: a 100k x 256 table, in the NCS2 venv\n"
+                   f"{NCS2} -m apps.knn_engine.engine --n 100000 --dim 256 --batch 32 --queries 100 --device myriad"),
                   ("capacity.ps1", "ps",
-                   "# the capacity calculator sizes tables before you build them\n"
+                   "# arithmetic only, against the roadmap's original ~1 GB envelope - not the measured ceilings\n"
                    f"{NCS1} -m apps.knn_engine.capacity --n 50000 --dim 256")],
-                 bullets=["Shard any index wider than 16,384 elements",
+                 bullets=["On the NCS1 keep tables to roughly 10k–20k rows; wider score tensors hang at first inference",
+                          "The 100k table is a Myriad X target — do not point it at an NCS1",
                           "The host merges shard scores and owns the IDs"]),
             table("Measured", "Numbers and cliffs",
                   "Two of these are hard failures, not slowdowns — they are listed as measured.",
@@ -449,6 +541,12 @@ CASES: list[dict] = [
                     "Shard any index wider than 16,384 elements (the failure is silent zeros, not an error); "
                     "keep outputs ≤ 20k wide; keep total resident weights under ~25.6 MB per graph on the "
                     "NCS1 — at 25.6 MB the device drops off USB and needs a replug."),
+                   ("Calculator caveat",
+                    "<code>apps/knn_engine/capacity.py</code> still sizes against the roadmap's original ~1 GB "
+                    "envelope — it calls a 50,000×256 table (24.4 MB) a fit. The measured ceilings are lower: "
+                    "about 25.6 MB of weights per graph on the NCS1, a first-inference hang past roughly 20k "
+                    "scores, and about 224 MiB across all resident graphs on the NCS2. Trust the table above "
+                    "over its <code>fits: true</code>."),
                    ("Limitations",
                     "Windows-native; the table is baked at convert time — version the index with the model "
                     "that embeds into it.")]),
@@ -504,6 +602,11 @@ CASES: list[dict] = [
                     "fast-device-first at depth 4 = <span class='num'>74.2 inf/s (+12%)</span>; depth 8 "
                     "recovers regardless of order. Resolve devices by chip suffix — the MYRIAD.N index "
                     "flips across rescans."),
+                   ("What the probe expects",
+                    "<code>thermal_drift_probe.py</code> loads its dense-gate variants from "
+                    "<code>D:/models/ncs-shave-research/dense-gate-variants</code> and writes "
+                    "<code>results/thermal_drift_probe.json</code> under the repository root — edit the "
+                    "constants at the top before running it elsewhere."),
                    ("Limitations",
                     "Single run at room temperature is a baseline, not a characterization; no watt-meter — "
                     "energy claims stay “unknown”; drift is the measured proxy.")]),
@@ -546,19 +649,22 @@ CASES: list[dict] = [
                       ["myriad_classify_voice_command", "NCS1", "8-class isolated-word (not ASR)"],
                       ["myriad_embed_texts", "NCS2", "EmbeddingGemma-2 output projection, cosine ≥ 0.9999965"],
                   ]),
-            code("Stick service", "One daemon, both sticks",
+            code("Stick service", "One daemon, both lanes",
                  "<code>myriadforge-serve</code> is a stdlib HTTP daemon with one persistent worker per stick "
                  "lane (framed stdio, never a process per request). Requests to a busy stick queue — or "
-                 "return 409 with the strict flag. The response below is abridged to the decision's "
-                 "routing fields.",
+                 "return 409 with the strict flag. <code>/whisper-encode</code> runs on the NCS2; "
+                 "<code>/decide</code> runs the radix bundle in ONNX Runtime on the host, inside the NCS1-lane "
+                 "worker, and says so. The response below is abridged to the decision's result fields.",
                  [("serve.ps1", "ps", "uv run myriadforge-serve --host 127.0.0.1 --port 8766 --strict-concurrency"),
                   ("decide.http", "text",
                    "POST http://127.0.0.1:8766/decide\nContent-Type: application/json\n\n"
                    "{\"text\": \"package missing. review authorized.\"}"),
                   ("response.json", "json",
-                   "{\n  \"ok\": true,\n  \"placement\": \"ncs1\",\n  \"engine\": \"onnxruntime\",\n"
-                   "  \"decision\": { \"may_route\": true, \"action\": \"review_delivery\" }\n}")],
-                 bullets=["Live: <code>/devices</code>, <code>/whisper-encode</code> (NCS2), <code>/decide</code> (NCS1)",
+                   "{\n  \"ok\": true,\n  \"placement\": \"cpu\",\n  \"lane\": \"ncs1\",\n"
+                   "  \"engine\": \"onnxruntime\",\n"
+                   "  \"decision\": { \"result\": { \"answers\": { \"may_route\": true },\n"
+                   "    \"category\": \"delivery\", \"action\": \"review_delivery\" } }\n}")],
+                 bullets=["Live: <code>/devices</code>, <code>/whisper-encode</code> (NCS2), <code>/decide</code> (host CPU in the NCS1 lane)",
                           "<code>/gate</code>, <code>/knn</code> and <code>/railshot</code> return 501 in this build",
                           "Every response names its placement — a CPU fallback is never credited as stick inference"]),
             notes("Limits", "Read before you ship",
@@ -582,34 +688,41 @@ CASES: list[dict] = [
         "brand": "pollen wake-word · 0.1M params", "glyph": "pulse",
         "status": "verified", "sticks": "NCS1 + NCS2",
         "card": "A real INT8 TFLite wake-word detector de-quantized to FP16 and verified on both sticks — "
-                "<b>3.73 ms on the NCS1</b>, 8.8 ms on the NCS2.",
+                f"<b>{num('3.5 ms')} per inference on either stick</b> in the 2026-12-20 re-run.",
         "h1": "Keyword spotting — an INT8 wake-word model verified on both sticks",
-        "lead": "The pollen-robotics wake-word detector (0.1M params, a real TFLite export) reaches the sticks "
-                "through a three-step de-quant recipe: one tf2onnx flag removes the INT8 Q/DQ scheme, the graph "
-                "input is declared float32, and the residual no-op Cast is deleted. The result passes on both "
-                "generations.",
+        "lead": "The pollen-robotics wake-word detector (0.1M params, a real INT8 TFLite export) reaches the sticks "
+                "through a two-tool recipe: one tf2onnx flag removes the INT8 Q/DQ scheme, then a boundary fix makes "
+                "the input float32 with a static shape and drops the residual no-op Cast. The recipe was re-run from "
+                "the de-quantized export and passed on both generations on 2026-12-20.",
         "keywords": "keyword spotting wake word kws pollen tflite int8 dequant quantized always-on",
         "rows": [
             code("Reproduce", "De-quantize, fix the boundary, verify",
-                 "The recipe replaces eight hand-surgery attempts. Step 1 is a flag; steps 2 and 3 are small "
-                 "ONNX graph edits, recorded in the campaign notes.",
+                 "Step 1 is a flag; step 2 replaces what had been eight rounds of hand surgery. Applied to the "
+                 "campaign's own de-quantized export, step 2 reproduces the recorded final file exactly — 38 nodes "
+                 "and 14 initializers, identical by value.",
                  [("1-dequantize.ps1", "ps",
-                   "# one flag removes the INT8 Q/DQ scheme (<wake-word>.tflite is the source TFLite export)\n"
-                   "tf2onnx --tflite <wake-word>.tflite --output pollen-deq.onnx --opset 13 --dequantize"),
-                  ("2-verify-ncs2.ps1", "ps",
-                   f"{NCS2} tools\\ncs2\\verify_2026.py pollen-final-clean3.onnx --name pollen-wakeword --compare cosine"),
-                  ("3-verify-ncs1.ps1", "ps",
-                   f"{NCS1} tools\\ncs1\\verify_2026_ncs1.py pollen-deq-fixed.onnx --name pollen-wakeword --compare cosine")],
-                 bullets=["Declare the graph input <code>float32</code> — the dequantizer leaves the input boundary int8",
-                          "Delete the residual no-op input Cast",
-                          "38 nodes, 11 op types — it compiles on both generations with no workaround beyond the boundary fix"]),
+                   "# the source TFLite export is INT8; one flag removes the Q/DQ scheme\n"
+                   "tf2onnx --tflite wake_word_detector.tflite --output pollen-deq.onnx --opset 13 --dequantize"),
+                  ("2-boundary.ps1", "ps",
+                   "# float32 input, static batch, no-op Cast removed - both frontends reject the raw boundary\n"
+                   "python tools\\finalize_tflite_boundary.py pollen-deq.onnx pollen-final.onnx"),
+                  ("3-verify-ncs2.ps1", "ps",
+                   f"{NCS2} tools\\ncs2\\verify_2026.py pollen-final.onnx "
+                   "--name pollen-reexport-check --compare cosine"),
+                  ("4-verify-ncs1.ps1", "ps",
+                   f"{NCS1} tools\\ncs1\\verify_2026_ncs1.py pollen-final.onnx "
+                   "--name pollen-reexport-check --compare cosine")],
+                 bullets=["One file passes on both generations — no per-stick variant",
+                          "38 nodes, 11 op types, 100,711 weights; input <code>[1, 16, 96]</code> float32, output 2 classes",
+                          "Pick a fresh <code>--name</code> for a fresh export: the verifiers cache IR by name and reuse it"]),
             table("Measured", "Both sticks pass",
-                  "The first 2026 external micro model verified on both generations.",
-                  ["Stick", "Parity (cosine vs same-IR CPU)", "Throughput"], [
-                      ["NCS2 · Myriad X", num("1.0"), f"{num('8.8 ms')} per inference — convert 1.2 s, compile 1.5 s (8 SHAVE / 8 CMX)"],
-                      ["NCS1 · Myriad 2", num("1.0"), f"{num('3.73 ms')} per inference — convert 5.4 s, compile 1.8 s"],
+                  "Parity is cosine against the same IR on the CPU. Latency is a single-shot first inference "
+                  "after compile — the two NCS2 runs differ, so both are listed.",
+                  ["Stick", "Parity", "Published verdict (2026-12-19)", "Re-run (2026-12-20)"], [
+                      ["NCS2 · Myriad X", num("1.0"), f"{num('8.8 ms')} — convert {keep('1.2 s')}, compile {keep('1.5 s')}", f"{num('3.54 ms')}"],
+                      ["NCS1 · Myriad 2", num("1.0"), f"{num('3.73 ms')} — convert {keep('5.4 s')}, compile {keep('1.8 s')}", f"{num('3.53 ms')}"],
                   ],
-                  note="Input <code>[1, 16, 96]</code>. Footprint: 0.4 MB FP16 on the NCS2, a 0.2 MB IR on the NCS1."),
+                  note="Footprint: 0.4 MB FP16 on the NCS2, a 0.2 MB IR on the NCS1."),
             notes("Why it matters", "The funnel template is proven",
                   "A small model with an outsized result for the campaign.",
                   [("Funnel template",
@@ -618,9 +731,16 @@ CASES: list[dict] = [
                     "next static-quantized candidate."),
                    ("Limitations",
                     "Static input shape; a single keyword detector, not open-vocabulary — pair it with the "
-                    "<a href=\"../voice-to-tool/\">voice-to-tool</a> student for command slotting. Windows-native.")]),
+                    "<a href=\"../voice-to-tool/\">voice-to-tool</a> student for command slotting. Windows-native."),
+                   ("Where the scripts write", CAMPAIGN_PATHS)]),
         ],
-        "evidence": [CAMPAIGN, ("NCS1 verifier", f"{GH}/blob/main/tools/ncs1/verify_2026_ncs1.py"),
+        "evidence": [CAMPAIGN,
+                     ("NCS2 verdict", f"{V2}/pollen-wakeword.ncs2.json"),
+                     ("NCS1 verdict", f"{V1}/pollen-wakeword.ncs1.json"),
+                     ("Re-run, NCS2", f"{V2}/pollen-reexport-check.ncs2.json"),
+                     ("Re-run, NCS1", f"{V1}/pollen-reexport-check.ncs1.json"),
+                     ("Boundary fix", f"{GH}/blob/main/tools/finalize_tflite_boundary.py"),
+                     ("NCS1 verifier", f"{GH}/blob/main/tools/ncs1/verify_2026_ncs1.py"),
                      ("NCS2 verifier", f"{GH}/blob/main/tools/ncs2/verify_2026.py")],
     },
 ]

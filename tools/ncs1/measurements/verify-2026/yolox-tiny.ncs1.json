@@ -1,0 +1,16 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "yolox-tiny",
+  "date": "2026-12-19 19:20",
+  "stick": "NCS1 ma2450",
+  "onnx": "D:\\models\\verify-2026\\vision\\yolox-tiny-op11.onnx",
+  "memory": {
+    "source_mb": 20.3,
+    "est_fp16_mb": 10.1,
+    "ncs1_limit_mb": 25.6,
+    "note": "final memory check = converted IR bin size"
+  },
+  "verdict": "FAILED-OPEN",
+  "stage": "MO-convert",
+  "error": "RuntimeError('mo_onnx conversion failed for yolox-tiny-op11.onnx: [ ERROR ]  Exception occurred during running replacer \"REPLACEMENT_ID\" (<class \\'extensions.load.onnx.loader.ONNXLoader\\'>): Unexpected exception happened during extracting attributes for node /backbone/backbone/dark5/dark5.1/conv1/act/Mul.\\nOriginal exception message: dilations attribute is not supported in node /backbone/backbone/"
+}

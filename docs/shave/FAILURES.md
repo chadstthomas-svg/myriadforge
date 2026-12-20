@@ -26,8 +26,9 @@ evaluations*.
 
 | Failure | What happened | Resolution |
 |---|---|---|
-| v0.1 intelligibility | 960-byte decoder at 63 ms vs Kokoro 2,026 ms — but **48.9% WER** (Kokoro 4.3%). | Whole-word bank + fresh prompts brought it to 38.5%; both acoustic compression and unit selection contribute loss. |
-| v0.3 vocoder | Pretrained **HiFi-GAN vocoder failed to run on the stick** (acoustic graphs ran fine). | v0.3 runs three learned stages at 28.6% device WER vs 22.1% CPU — honest, but v0.2 (55 ms, byte-identical audio, USB requests 8→2) remains the verified release. |
+| v0.1 intelligibility | 960-byte decoder at 63 ms vs Kokoro 2,026 ms — but **48.9% WER** (Kokoro 4.3%). | Whole-word bank + five post-selection prompts brought it to 38.5%; both acoustic compression and unit selection contribute loss. |
+| v0.2 tiles | Wider USB tiles (8192/16384/32768 samples per call) gave byte-identical audio but only a **10.3–17.9% speed-up** (paired rerun 65.0 → 55.0 ms), below the 20% gate. | Not adopted: the 4096-sample tile and the v0.1 acoustic model stayed, so v0.2's measured synthesis is 63 ms. |
+| v0.3 vocoder | `ConvTranspose1d` **crashes the MA2450 runtime** regardless of size — the pretrained HiFi-GAN V1 vocoder would not load as exported. | Rewriting the vocoder as mathematically identical 2D convolutions (max-error 0.0) lets the full 13.9M-parameter V1 load and infer on the NCS1. v0.3 then runs three learned graphs on stick at **28.6% WER / 10.5 s per utterance** (student: 29.9% / 3.3 s) against 22.1% for the CPU build — short of the <14.8% stretch gate. |
 | Kokoro quality gap | Teacher-control WER ladders show the loss is architectural at this parameter budget, not a bug. | Recorded as the parameter/quality frontier for 12-SHAVE FP16 TTS. |
 
 ## BreakShot / VAD — speech gating

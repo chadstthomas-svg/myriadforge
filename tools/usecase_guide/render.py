@@ -87,6 +87,11 @@ def num(text: str) -> str:
     return f'<span class="num">{text}</span>'
 
 
+def keep(text: str) -> str:
+    """A value with its unit that must not break across lines in a narrow table column."""
+    return f'<span class="keep">{text}</span>'
+
+
 # ---------------------------------------------------------------- code ------
 _TOKEN = re.compile(
     r"(?P<space>[ \t]+)"
@@ -219,15 +224,18 @@ def callout(label: str, *paragraphs: str) -> str:
 
 # ----------------------------------------------------------------- rows -----
 def row(tag: str, title: str, text, showcase: str, bullets: Iterable = (), explore_links: Iterable = (),
-        anchor: str | None = None, extra: str = "", calm: bool = False) -> str:
-    """Intro + showcase (reference section 05). `text` is HTML; one str or many."""
+        anchor: str | None = None, extra: str = "", calm: bool = False, wide: bool = False) -> str:
+    """Intro + showcase (reference section 05). `text` is HTML; one str or many.
+
+    `wide` stacks the intro above a showcase that spans the whole row — for data tables
+    that would otherwise squeeze into the right-hand column."""
     paragraphs = text if isinstance(text, (list, tuple)) else [text]
     intro = "".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
     list_html = "".join(f"<li>{svg('check')}<span>{item}</span></li>" for item in bullets)
     links = "".join(explore(label_, href, external) for label_, href, external in explore_links)
     ident = f' id="{anchor}"' if anchor else ""
     return (
-        f'<section class="feature"{ident}><div class="row">{corners()}<div class="intro"><div class="intro-content">'
+        f'<section class="feature{" wide" if wide else ""}"{ident}><div class="row">{corners()}<div class="intro"><div class="intro-content">'
         f'{bracket(tag)}<h3>{esc(title)}</h3>{intro}'
         + (f'<ul class="benefits">{list_html}</ul>' if list_html else "")
         + (f'<div class="explore-row">{links}</div>' if links else "")
@@ -239,8 +247,8 @@ def evidence_row(items: list[tuple[str, str]]) -> str:
     """Closing row: where every number on the page comes from."""
     listing = "\n".join(f"{label}  <{href}>" for label, href in items)
     return row("Evidence", "Every number traces to a file",
-               "Verdict JSONs, suite records and measured runs live in the repository. "
-               "Nothing on this page is projected.",
+               "The files behind every number on this page — verdict JSONs, suite records, measurement reports "
+               "or the linked research note — are listed here. Nothing is projected.",
                f'<div class="panel-frame"><div class="panel"><div class="panel-bar">{iso.mark_svg()}evidence</div>'
                f'<div class="code-panel"><pre tabindex="0"><code>{highlight(listing, "text")}</code></pre></div></div></div>',
                explore_links=[(label, href, True) for label, href in items], anchor="evidence", calm=True)
@@ -285,13 +293,21 @@ def nav(prefix: str, current: str, search_index: list[dict]) -> str:
 
 def footer(prefix: str, use_cases: list[tuple[str, str]]) -> str:
     repo = lambda doc: f"{GH}/blob/main/{doc}"  # noqa: E731
+    short = {  # footer columns are narrow: the page titles that would wrap get a shorter label
+        "decisions": "Typed decisions", "object-detection": "Object detection",
+        "podcast-vad": "Speech gating (VAD)", "tts": "Speech synthesis",
+        "thermal-reliability": "Thermal & reliability", "mcp-integration": "MCP integration",
+        "voice-to-tool": "Voice-to-tool",
+    }
     research = [("Shave notes", repo("docs/shave/README.md")), ("Failure catalog", repo("docs/shave/FAILURES.md")),
                 ("Device quirks", repo("docs/shave/DEVICE_QUIRKS.md")),
                 ("Verify-2026 campaign", repo("docs/shave/VERIFY_2026_CAMPAIGN.md")),
                 ("Thermal study", f"{prefix}../thermal-drift.html"),
-                ("2026 models on the sticks", repo("docs/shave/2026_MODELS_ON_THE_STICKS.md"))]
+                ("Models on the sticks", repo("docs/shave/2026_MODELS_ON_THE_STICKS.md"))]
     project = [("GitHub", GH), ("README", repo("README.md")),
                ("Stick benchmarks", f"{prefix}../hardware/benchmarks/index.html"), ("MIT License", repo("LICENSE"))]
+    scheme, _, host_path = GH.partition("://")  # the clone URL breaks after the host so it never splits mid-word
+    host, _, path = host_path.partition("/")
 
     def group(title: str, items) -> str:
         out = []
@@ -300,7 +316,7 @@ def footer(prefix: str, use_cases: list[tuple[str, str]]) -> str:
             out.append(f'<li><a href="{href_}"{rel}>{esc(label)}</a></li>')
         return f'<div class="link-group"><h2>{esc(title)}</h2><ul>{"".join(out)}</ul></div>'
 
-    links = [(title, f"{prefix}{slug}/") for title, slug in use_cases]
+    links = [(short.get(slug, title), f"{prefix}{slug}/") for title, slug in use_cases]
     half = (len(links) + 1) // 2
     cases = group("Use cases", links[:half]) + group("More use cases", links[half:])
     return (
@@ -309,7 +325,7 @@ def footer(prefix: str, use_cases: list[tuple[str, str]]) -> str:
         f'<p class="intro-text">Measured use cases for Intel&rsquo;s discontinued Neural Compute Sticks.</p>'
         f'<div class="clone"><div class="clone-head"><span>Clone the repository</span>'
         f'<button type="button" data-copy-clone>Copy</button></div>'
-        f'<pre>git clone {GH}.git</pre></div>'
+        f'<pre>git clone {scheme}://{host}/<br>{path}.git</pre></div>'
         f'<ul class="socials"><li><a href="{GH}" target="_blank" rel="noreferrer">{svg("github")}chadstthomas-svg/myriadforge</a></li></ul>'
         f'<ul class="legal"><li>© 2026 Chad St. Thomas</li><li><a href="{GH}/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></li>'
         f'<li><a href="{prefix}../index.html">Rack Lab</a></li></ul></div>'

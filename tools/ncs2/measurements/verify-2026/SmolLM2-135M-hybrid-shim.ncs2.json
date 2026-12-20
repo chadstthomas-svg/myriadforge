@@ -1,0 +1,28 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "SmolLM2-135M-hybrid-shim",
+  "date": "2026-12-19 19:58",
+  "stick": "NCS2 ma2480",
+  "split": 11,
+  "hybrid": true,
+  "cpu_layers": 8,
+  "per_channel": true,
+  "channel_scale": {
+    "median_abs": 7.17,
+    "outlier_channels": 0,
+    "max_scaled_abs": 63.85
+  },
+  "compile_s": 41.8,
+  "parity": {
+    "contexts": 24,
+    "steps": 8,
+    "matches": 7,
+    "total": 192,
+    "ratio": 0.0365,
+    "first_step": "2/24",
+    "metric": "teacher-forced per-step argmax agreement"
+  },
+  "session_s": 266.3,
+  "s_per_token_device": 1.387,
+  "note": "whole 30-layer model: two resident device graphs + 8 CPU layers, CPU shuttles hidden + argmax"
+}

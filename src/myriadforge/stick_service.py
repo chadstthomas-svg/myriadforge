@@ -104,7 +104,8 @@ for line in sys.stdin:
             if not isinstance(text, str) or not text:
                 raise ValueError("text required")
             record = decide_engine().policy_view(req.get("bank")).decide(text)
-            emit({"ok": True, "placement": "ncs1", "engine": "onnxruntime",
+            # onnxruntime on the host CPU: the lane is ncs1, the placement is not
+            emit({"ok": True, "placement": "cpu", "lane": "ncs1", "engine": "onnxruntime",
                   "decision": record})
         elif op == "ping":
             emit({"ok": True, "lane": "ncs1", "engine_ready": "engine" in loaded})

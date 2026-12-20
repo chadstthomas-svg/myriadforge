@@ -1,0 +1,29 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "pollen-reexport-check",
+  "date": "2026-12-20 14:51",
+  "stick": "NCS2 ma2480",
+  "onnx": "D:\\tmp\\whisper-repro\\pollen-final.onnx",
+  "memory": {
+    "fp16_mb": 0.4,
+    "ncs1_limit_mb": 25.6,
+    "ncs2_limit_mib": 224,
+    "ncs1": "fits",
+    "ncs2": "fits"
+  },
+  "convert_s": 1.1,
+  "compile_s": 1.5,
+  "compile_config": "8shave-8cmx",
+  "device_infer_ms": 3.54,
+  "outputs_compared": 1,
+  "comparison": [
+    {
+      "cosine": 1.0,
+      "max_abs": 2.1014780941186473e-05,
+      "match": true,
+      "match_mode": "cosine>=0.999"
+    }
+  ],
+  "verdict": "PASS",
+  "stage": "numerics"
+}

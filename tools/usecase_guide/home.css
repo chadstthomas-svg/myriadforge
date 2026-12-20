@@ -77,7 +77,7 @@
 .proof .container { position: relative; max-width: 1280px; margin-inline: auto; padding: 80px 18px; }
 .proof h2 { font-size: 36px; line-height: 40px; font-weight: 400; letter-spacing: -.05em; text-align: center; text-wrap: balance; max-width: 768px; margin: 0 auto; }
 .proof .sub { margin: 20px auto 0; max-width: 640px; text-align: center; font-size: 18px; line-height: 28px; letter-spacing: -.45px; color: #737373; text-wrap: pretty; }
-.uc-grid { position: relative; display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 64px; }
+.uc-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 64px; }
 .uc-card {
   display: flex; flex-direction: column; min-height: 180px; margin: 0; border: 1px solid #fff; border-radius: 8px;
   background: rgba(255, 255, 255, .6); padding: 24px 20px 20px;
@@ -85,7 +85,7 @@
 }
 .uc-card:hover { background: #fff; }
 .uc-card .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.uc-card .brand { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #737373; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uc-card .brand { min-width: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #737373; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .uc-card .top .pill { height: 20px; padding: 0 8px; font-size: 11px; line-height: 14px; flex-shrink: 0; }
 .uc-card .quote { flex-grow: 1; font-size: 16px; line-height: 24px; letter-spacing: -.4px; text-wrap: pretty; }
 .uc-card .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; gap: 12px; }

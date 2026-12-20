@@ -1,0 +1,18 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "yolox-tiny-thermal-soak",
+  "date": "2026-12-19 20:18",
+  "stick": "NCS2 ma2480",
+  "verdict": "PASS",
+  "stage": "thermal",
+  "result": {
+    "minutes": 12,
+    "inferences": 9581,
+    "p50_range": "74.58-74.78 ms (stable)",
+    "p95_range": "75.54-77.37 ms (no split)",
+    "throughput_drift": "0% (798->798 inf/min)",
+    "recovery_p50": "91.79 ms (clean after idle)",
+    "hang": null
+  },
+  "conclusion": "the NCS2 thermal duty cycle does NOT engage during sustained real detection duty (YOLOX on 8 SHAVEs + NCE) \u2014 the NCE absorbs the convolutions, completing the four-point thermal map (NCS1 full-dense onset ~10 min / NCS1 MobileNet clean / NCS2 detection clean / bonnet 65% clean)"
+}

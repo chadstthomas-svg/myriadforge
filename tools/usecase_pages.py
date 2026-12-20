@@ -38,13 +38,14 @@ esc = render.esc
 # ------------------------------------------------------------ home content --
 FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
     ("Audio", [
-        ("whisper-15s.ps1", "ps",
+        ("whisper-verify.ps1", "ps",
          "# verify the whisper-tiny encoder: memory gate + compile + cosine vs same-IR CPU\n"
-         f"{cases.NCS2} tools\\ncs2\\verify_2026.py whisper-15s-lowered.onnx "
-         "--name whisper-tiny-encoder-15s --compare cosine"),
-        ("podcast-vad.ps1", "ps",
-         "# window the audio on the host, gate speech on the stick\n"
-         f"{cases.NCS1} -m apps.podcast.triage episode.wav --window-s 1.0 --hop-s 0.5 --out-dir results"),
+         f"{cases.NCS2} tools\\ncs2\\verify_2026.py out\\whisper-15s-lowered.onnx "
+         "--name whisper-15s-reexport-check --compare cosine"),
+        ("vad-eval.ps1", "ps",
+         cases.LAB +
+         "& \"$lane/.venv/Scripts/python.exe\" \"$lab/eval_vad.py\" \"$lab/bundles/vad\" `\n"
+         "  --toolchain $lane --sweep"),
     ]),
     ("Vision", [
         ("vision-gate.ps1", "ps", "uv run myriadforge bench onnx-models/mobilenetv2-7 --device ncs1-myriad"),
@@ -53,14 +54,17 @@ FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
          f"{cases.NCS2} tools\\vision\\yolox_decode.py --device"),
     ]),
     ("Voice", [
-        ("voice-to-tool.ps1", "ps",
-         "$lab = 'labs\\shave_models'\n"
-         f"& {cases.NCS1} $lab\\device.py $lab\\bundles\\voicetools --toolchain tools\\ncs1 "
-         "--wav request.wav --rule utterance"),
+        ("voicetools.ps1", "ps",
+         cases.LAB +
+         "& \"$lane/.venv/Scripts/python.exe\" \"$lab/eval_voicetools.py\" \"$lab/bundles/voicetools\" `\n"
+         "  --toolchain $lane --rule utterance --run-dir results/voicetools"),
         ("cueball.ps1", "ps",
-         "$lab = 'labs\\shave_models'\n"
-         f"& {cases.NCS1} $lab\\device.py $lab\\bundles\\cueball "
-         "--toolchain tools\\ncs1 --text 'hello from the discontinued stick'"),
+         "# from the unpacked CueBall v0.2 package directory\n"
+         "$toolchain = 'C:/path/to/myriadforge/tools/ncs1'\n"
+         "$python = Join-Path $toolchain '.venv/Scripts/python.exe'\n"
+         "& $python cueball_voice.py --bundle model --backend myriad --toolchain $toolchain `\n"
+         "  --espeak-dir 'C:/path/to/espeakng_loader' --out cueball.wav `\n"
+         "  --text 'The cooling fan needs a replacement.'"),
     ]),
     ("Decisions", [
         ("railshot.ps1", "ps",
@@ -74,9 +78,9 @@ FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
     ]),
     ("Search", [
         ("knn.ps1", "ps",
-         "# 100k×256 FP16 table on the NCS1, batch 32\n"
-         f"{cases.NCS1} -m apps.knn_engine.engine --n 100000 --dim 256 --batch 32 --queries 100 --device myriad"),
-        ("capacity.ps1", "ps", "# size a table before you build it\n"
+         "# 10k x 256 FP16 table on the NCS1, batch 32 - the measured lane\n"
+         f"{cases.NCS1} -m apps.knn_engine.engine --n 10000 --device myriad"),
+        ("capacity.ps1", "ps", "# arithmetic against the roadmap's original ~1 GB envelope\n"
          f"{cases.NCS1} -m apps.knn_engine.capacity --n 50000 --dim 256"),
     ]),
     ("MCP", [
@@ -87,8 +91,9 @@ FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
     ("Serving", [
         ("stick-service.ps1", "ps", "uv run myriadforge-serve --host 127.0.0.1 --port 8766 --strict-concurrency"),
         ("response.json", "json",
-         "{\n  \"ok\": true,\n  \"placement\": \"ncs1\",\n  \"engine\": \"onnxruntime\",\n"
-         "  \"decision\": { \"may_route\": true, \"action\": \"review_delivery\" }\n}"),
+         "{\n  \"ok\": true,\n  \"placement\": \"cpu\",\n  \"lane\": \"ncs1\",\n  \"engine\": \"onnxruntime\",\n"
+         "  \"decision\": { \"result\": { \"answers\": { \"may_route\": true },\n"
+         "    \"category\": \"delivery\", \"action\": \"review_delivery\" } }\n}"),
     ]),
     ("Reliability", [
         ("drift-probe.ps1", "ps", f"{cases.NCS1} tools\\ncs1\\thermal_drift_probe.py"),
@@ -114,9 +119,9 @@ SETUP_FILES = [
 
 MODELS = [  # the strip under the hero: models measured on real sticks
     ("whisper-tiny", "NCS2 · 348 ms / 15 s"), ("yolox-tiny", "NCS2 · 96 ms / frame"),
-    ("pollen", "NCS2 8.8 ms · NCS1 3.73 ms"), ("MobileNetV2", "NCS1 · vision gate"),
-    ("MagicEightBall", "480-byte graph"), ("CueBall", "NCS1 · 55 ms"),
-    ("voicetools", "NCS1 · 27.8 ms p95"), ("EmbeddingGemma 2", "NCS2 · output projection"),
+    ("pollen", "NCS1 + NCS2 · 3.5–8.8 ms"), ("MobileNetV2", "NCS1 · vision gate"),
+    ("MagicEightBall", "480-byte graph"), ("CueBall Voice", "NCS1 · 63 ms (v0.2)"),
+    ("voicetools v2", "NCS1 · 19.2 ms p95"), ("EmbeddingGemma 2", "NCS2 · output projection"),
     ("SmolLM2-135M", "NCS2 · hybrid decode"),
 ]
 
@@ -259,8 +264,8 @@ def sticks_section() -> str:
          "A 480-byte compiled decision graph with a 131,072-token context",
          "Thermal duty cycle at ~10 min of full-SHAVE load (−24%)"],
         ("NCS1 notes ↗", f"{GH}/blob/main/docs/NCS1_ROADMAP.md", True),
-        charts.latency_meter([("CueBall · utterance", 55, "55 ms"),
-                              ("voicetools · p95", 27.8, "27.8 ms"),
+        charts.latency_meter([("CueBall v0.2 · utterance", 63, "63 ms"),
+                              ("voicetools v2 · p95", 19.2, "19.2 ms"),
                               ("pollen · wake word", 3.73, "3.73 ms")], "#f53003"))
     return (
         '<section class="sticks-section"><div class="sticks-head"><h2>Two sticks, two jobs.</h2>'
@@ -339,15 +344,19 @@ def _slug(text: str) -> str:
 
 def _row(spec: dict, pid: str, anchor: str | None = None) -> str:
     kind = spec["kind"]
+    wide = False
     if kind == "code":
         showcase = render.editor(spec["files"], pid, spec["title"])
     elif kind == "table":
         showcase = render.table_panel(f"{_slug(spec['title'])}.md", spec["headers"], spec["rows"], spec["note"])
+        # a table with many columns or a lot of text gets the whole row instead of the right-hand column
+        wide = (len(spec["headers"]) >= 4 or len(spec["rows"]) >= 5
+                or sum(len(str(cell)) for line in spec["rows"] for cell in line) > 360)
     else:
         showcase = '<div class="callouts">' + "".join(
             render.callout(label, html) for label, html in spec["callouts"]) + "</div>"
     return render.row(spec["tag"], spec["title"], spec["text"], showcase, bullets=spec.get("bullets", ()),
-                      anchor=anchor)
+                      anchor=anchor, wide=wide)
 
 
 def _pager(index: int) -> str:

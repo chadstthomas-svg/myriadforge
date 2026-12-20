@@ -60,7 +60,7 @@ Rows update as verdicts land; every verdict links its JSON.
 
 ## Workaround tooling built by the campaign so far
 
-- `lower_layernorm.py` — LayerNormalization→primitives (opset-17 segfault fix; `--axes_attr` variant for the MO-2020.3/opset-11 ceiling).
+- `lower_layernorm.py` — LayerNormalization→primitives (opset-17 segfault fix; `--axes_attr` variant for the MO-2020.3/opset-11 ceiling). Now in the repository at `tools/lower_layernorm.py`, with `tools/export_whisper_15s.py` (the 15-s window export) and `tools/finalize_tflite_boundary.py` (float32 input, static batch, no-op Cast removed after `tf2onnx --dequantize`).
 - `fold_gatherelements.py` — constant-folds GatherElements/Where/IsNaN when inputs are initializers + dead-node pruning (kills BOOL tensors the 2022.3 plugin rejects).
 - Export recipes: whisper encoder static-shape; bge with eager attention + constant-mask buffer (kills the IsNaN/Where/bool chains transformers-5 emits); decoder last-token slicing (wide-output hang class).
 - Verifier discipline fix: memory gates run on the **converted IR bin size** (FP16), not FP32 source bytes.
@@ -249,6 +249,20 @@ Rows update as verdicts land; every verdict links its JSON.
   cosine ≥ 0.999 vs same-IR CPU, 0.4 MB FP16 — fits both generations (NCS1 IR
   0.2 MB). First 2026 external micro model verified on both sticks; the funnel
   template is proven end-to-end.
+- **2026-12-20 — both recipes re-executed from scratch on the sticks.** The
+  use-case guide now documents only commands that were run:
+  - whisper-tiny encoder: `tools/export_whisper_15s.py` (cuts the encoder to a
+    15-s window — its length check and positional table — and is
+    weight-identical to the recorded artifact: all 67 weight tensors match by
+    value) → `tools/lower_layernorm.py --opset 11 --axes_attr` → **PASS on
+    both sticks**: NCS2 cosine 0.999907 / 347.39 ms, NCS1 cosine 0.999978 /
+    6811.06 ms (`whisper-15s-reexport-check.ncs{1,2}.json`).
+  - pollen wake-word: `tools/finalize_tflite_boundary.py` applied to the
+    recorded `pollen-deq.onnx` reproduces `pollen-final-clean3.onnx` exactly
+    (38 nodes, 14 initializers value-identical) → one file, **PASS on both
+    sticks**: NCS2 cosine 1.0 / 3.54 ms, NCS1 cosine 1.0 / 3.53 ms
+    (`pollen-reexport-check.*.json`). The NCS2 first-inference time differs
+    from the 2026-12-19 verdict (8.8 ms); both are single-shot numbers.
 - **shim-numerics: per-channel scaling FALSIFIED (2026-12-19).** The probe
   found ZERO outlier channels (median |x| 7.17; max scaled 63.85) — the ~19k
   residual magnitude is gradual accumulation across layers, not an outlier

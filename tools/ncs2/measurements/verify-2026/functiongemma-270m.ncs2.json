@@ -1,0 +1,16 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "functiongemma-270m",
+  "date": "2026-12-19 11:00",
+  "stick": "NCS2 (would-be)",
+  "verdict": "DISQUALIFIED-MEMORY",
+  "stage": "memory-math",
+  "memory": {
+    "export_fp32_mb": 1744.2,
+    "est_fp16_mb": 872,
+    "ncs2_limit_mib": 224,
+    "overshoot": "3.9x"
+  },
+  "note": "the 262144-vocab embedding dominates: 262144x640 = 168M params in the table alone; the marketed 270M excludes/understates it. A single-graph run is ~4x over the measured envelope - not sharding-fixable for the single-shot verify. The teacher-student lane (functiongemma as 2026 teacher for a <=12M voicetools student) is the function path, per the review doc.",
+  "license": "gated repo, accepted by user 2026-12-19"
+}

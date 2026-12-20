@@ -1,0 +1,12 @@
+{
+  "candidate": "whisper-tiny-encoder-15s",
+  "stick": "NCS2 ma2480",
+  "date": "2026-12-19 12:19",
+  "window_ms": 15000,
+  "warm_runs": 40,
+  "p50_ms": 348.1,
+  "p95_ms": 352.0,
+  "rtf_p50": 0.0232,
+  "rtf_p95": 0.0235,
+  "note": "steady-state timing pass; single-shot first-infer was 350 ms"
+}

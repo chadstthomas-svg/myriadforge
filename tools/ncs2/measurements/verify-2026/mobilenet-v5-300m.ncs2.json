@@ -1,0 +1,25 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "MobileNet-V5-300M (Gemma 3n vision tower)",
+  "date": "2026-12-19 17:11",
+  "stick": "NCS2 (would-be)",
+  "verdict": "DISQUALIFIED-MEMORY (full tower) + HYBRID VARIANT VIABLE",
+  "stage": "memory-math from measured stage map",
+  "memory": {
+    "tensors": 552,
+    "params_m": 298.6,
+    "fp16_mb": 597,
+    "ncs2_limit_mib": 224,
+    "overshoot": "2.7x"
+  },
+  "stage_map": {
+    "stage_0": "3 MB",
+    "stage_1": "5 MB",
+    "stage_2": "127 MB (cum 135 MB \u2014 FITS the 224 MiB envelope)",
+    "stage_3": "423 MB (over alone \u2014 dominates the tower)",
+    "embedding+projection": "9 MB"
+  },
+  "verdict_detail": "full tower single graph = 2.7x over. Sliced variant: stages 0-2 as ONE device graph (135 MB, within budget) + stage 3 + embedding projection on CPU = a genuine partial-offload use case (the first 2/3 of the vision encoder on-stick). Slicing INSIDE stage 3 (218 blocks, ~2 MB/block) is mechanically possible via the shim pattern but heavy.",
+  "structure": "timm MobileNetV5: blocks with conv_exp (3x3 expansion), conv_pwl (1x1), batchnorms; config gemma3n_vision, hidden 2048 out, rms_norm_eps 1e-06",
+  "evidence": "552 tensors scanned from the downloaded gemma-3n-E2B shards (10.9 GB); per-stage sums from safetensors slice shapes"
+}

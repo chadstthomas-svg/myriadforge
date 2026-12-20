@@ -1,0 +1,235 @@
+{
+  "schema": "myriadforge.verify-2026/1",
+  "candidate": "mirage-stem",
+  "date": "2026-12-19 19:58",
+  "stick": "NCS2 ma2480",
+  "path": "native opset8 graph (cact_reader -> Convolution 1x1 + Pad/Slice/Mul/Add depthwise unroll + ZCRMSNorm)",
+  "cact": "D:\\hf-cache\\hub\\models--Cactus-Compute--mirage\\snapshots\\76c1e9e53381aca8fc3843c636216c96ff220122\\mirage.cact",
+  "semantics_source": "cactus-compute/cactus cactus/model/mirage.py Stem + architecture.py ZCRMSNorm (shapes+order match t319-t332 1:1)",
+  "spec": {
+    "stem_widths": [
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "tensors": [
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332
+    ],
+    "graph_input": [
+      1,
+      27,
+      32,
+      32
+    ],
+    "graph_output": [
+      1,
+      512,
+      2,
+      2
+    ],
+    "archive_tensors": 806
+  },
+  "unverified": [
+    "engine numerics (golden check = cactus_describe, later session)",
+    "stage_mask omitted (identity at full canvas)",
+    "multi-scale stage taps not exported (DenseHead inputs)",
+    "depthwise as Pad/Slice/Mul/Add unroll (GroupConvolution factory bug in this wheel); unroll-vs-GroupConvolution parity on MYRIAD not measured separately"
+  ],
+  "tensors_dumped": {
+    "w0": {
+      "idx": 319,
+      "shape": [
+        27,
+        32
+      ],
+      "mean": 8e-06,
+      "std": 0.008828,
+      "absmax": 0.0331
+    },
+    "norm0": {
+      "idx": 320,
+      "shape": [
+        32
+      ],
+      "mean": 0.019202,
+      "std": 0.188621,
+      "absmax": 0.5767
+    },
+    "dw1": {
+      "idx": 321,
+      "shape": [
+        9,
+        32
+      ],
+      "mean": 0.000848,
+      "std": 0.024475,
+      "absmax": 0.1141
+    },
+    "pw1": {
+      "idx": 322,
+      "shape": [
+        32,
+        64
+      ],
+      "mean": -0.012906,
+      "std": 0.841555,
+      "absmax": 8.1094
+    },
+    "norm1": {
+      "idx": 323,
+      "shape": [
+        64
+      ],
+      "mean": 0.067967,
+      "std": 0.116158,
+      "absmax": 0.2874
+    },
+    "dw2": {
+      "idx": 324,
+      "shape": [
+        9,
+        64
+      ],
+      "mean": 0.000951,
+      "std": 0.018191,
+      "absmax": 0.0959
+    },
+    "pw2": {
+      "idx": 325,
+      "shape": [
+        64,
+        128
+      ],
+      "mean": -0.001173,
+      "std": 0.516854,
+      "absmax": 5.4727
+    },
+    "norm2": {
+      "idx": 326,
+      "shape": [
+        128
+      ],
+      "mean": 0.072311,
+      "std": 0.085534,
+      "absmax": 0.4021
+    },
+    "dw3": {
+      "idx": 327,
+      "shape": [
+        9,
+        128
+      ],
+      "mean": 0.001968,
+      "std": 0.019836,
+      "absmax": 0.1718
+    },
+    "pw3": {
+      "idx": 328,
+      "shape": [
+        128,
+        256
+      ],
+      "mean": 0.003129,
+      "std": 0.355868,
+      "absmax": 6.0352
+    },
+    "norm3": {
+      "idx": 329,
+      "shape": [
+        256
+      ],
+      "mean": 0.017491,
+      "std": 0.091021,
+      "absmax": 0.3357
+    },
+    "dw4": {
+      "idx": 330,
+      "shape": [
+        9,
+        256
+      ],
+      "mean": -0.000412,
+      "std": 0.017723,
+      "absmax": 0.1732
+    },
+    "pw4": {
+      "idx": 331,
+      "shape": [
+        256,
+        512
+      ],
+      "mean": 0.000374,
+      "std": 0.209279,
+      "absmax": 4.5391
+    },
+    "norm4": {
+      "idx": 332,
+      "shape": [
+        512
+      ],
+      "mean": -0.06539,
+      "std": 0.079779,
+      "absmax": 0.2527
+    }
+  },
+  "ops_used": [
+    "Add",
+    "Constant",
+    "Convolution",
+    "Divide",
+    "Multiply",
+    "Pad",
+    "Parameter",
+    "ReduceMean",
+    "Result",
+    "Sigmoid",
+    "Slice",
+    "Sqrt"
+  ],
+  "cpu_output": {
+    "mean": 0.041173,
+    "std": 0.34479,
+    "absmax": 3.3818
+  },
+  "cpu_vs_reference": {
+    "max_abs": 1e-06,
+    "note": "numpy transcription of the recovered Stem semantics"
+  },
+  "compile_s": 1.6,
+  "compile_target": "MYRIAD",
+  "first_infer_ms": 23.17,
+  "device_output": {
+    "mean": 0.008935,
+    "std": 0.329137,
+    "absmax": 3.4551
+  },
+  "parity_vs_cpu": {
+    "cosine": 0.982433,
+    "max_abs": 0.506923,
+    "note": "same-graph gate, not a golden reference"
+  },
+  "timing": {
+    "iters": 100,
+    "mean_ms": 21.867,
+    "p50_ms": 21.764,
+    "min_ms": 21.178,
+    "max_ms": 27.828
+  },
+  "verdict": "FAILED-OPEN",
+  "stage": "numerics"
+}
