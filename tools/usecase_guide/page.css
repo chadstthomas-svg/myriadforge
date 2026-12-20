@@ -1,0 +1,37 @@
+/* MyriadForge use-case guide — per-use-case pages (docs/use-cases/<slug>/).
+ *
+ * The page hero is the events intro (laravel.com capture section 10); the
+ * body is a stack of feature rows (section 05); the pager is the guide's own.
+ */
+
+.page-hero h1 { font-size: 60px; font-weight: 400; line-height: 60px; letter-spacing: -3px; text-wrap: pretty; }
+.page-hero p { max-width: 768px; margin-top: 24px; font-size: 20px; line-height: 28px; letter-spacing: -.5px; color: #737373; text-wrap: pretty; }
+.page-hero p b { font-weight: 500; color: #171717; }
+.page-hero .badge-bracket { margin-bottom: 24px; }
+.page-hero .actions { margin-top: 32px; }
+.page-hero .backdrop { position: absolute; inset: 0; background: radial-gradient(60% 100% at 80% 100%, rgba(245, 48, 3, .10), transparent), #fff; pointer-events: none; }
+@media (min-width: 1280px) {
+  .page-hero .container { max-width: 1280px; }
+}
+@media (max-width: 1279px) { .page-hero .container { max-width: 1024px; } }
+@media (max-width: 1023px) { .page-hero .container { max-width: 768px; } .page-hero .hero-content { padding: 0 24px; } }
+@media (max-width: 767px) {
+  .page-hero .container { max-width: 640px; }
+  .page-hero h1 { font-size: 48px; line-height: 48px; letter-spacing: -2.4px; }
+}
+@media (max-width: 639px) {
+  .page-hero h1 { font-size: 36px; line-height: 40px; letter-spacing: -1.8px; }
+  .page-hero p { font-size: 18px; }
+  .page-hero .actions { flex-direction: column; align-items: flex-start; }
+}
+
+/* pager --------------------------------------------------------------------- */
+.pager { max-width: 1280px; margin: auto; border-inline: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5; display: grid; grid-template-columns: 1fr 1fr; }
+.pager a { display: flex; flex-direction: column; gap: 6px; padding: 32px 48px; transition: background-color 50ms ease-out; }
+.pager a:hover { background: #fafafa; }
+.pager a + a { border-left: 1px solid #e5e5e5; text-align: right; align-items: flex-end; }
+.pager span { display: flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #737373; text-transform: uppercase; }
+.pager svg { width: 14px; height: 14px; color: #f53003; }
+.pager b { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.5px; }
+@media (max-width: 1279px) { .pager { border-inline: 0; } }
+@media (max-width: 767px) { .pager { grid-template-columns: 1fr; } .pager a { padding: 24px; } .pager a + a { border-left: 0; border-top: 1px solid #e5e5e5; text-align: left; align-items: flex-start; } }

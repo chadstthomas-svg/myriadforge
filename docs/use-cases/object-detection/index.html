@@ -1,103 +1,575 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Object detection (YOLOX) — MyriadForge use cases</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7cf6'/%3E%3Cstop offset='.5' stop-color='%232bbd8e'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3C/svg%3E" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-<style>
-@font-face{font-family:InstrumentSans;src:url('https://assets.21st.dev/42nd/studio/49c807bd7142e891d889981a800580cd395206a44a006bb1c5dfda04eca88601/assets/instrument-regular.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:InstrumentSans;src:url('https://assets.21st.dev/42nd/studio/49c807bd7142e891d889981a800580cd395206a44a006bb1c5dfda04eca88601/assets/instrument-medium.woff2') format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:Plex;src:url('https://assets.21st.dev/42nd/studio/49c807bd7142e891d889981a800580cd395206a44a006bb1c5dfda04eca88601/assets/plex.woff2') format('woff2');font-weight:100 900;font-display:swap}
-*{box-sizing:border-box}
-body{margin:0;font-family:InstrumentSans,Arial,sans-serif;color:#171717;background:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:'ss02','ss09'}
-a{color:inherit;text-decoration:none}
-h1,h2,h3{font-weight:400;letter-spacing:-1.8px;text-wrap:balance;margin:0}
-p{margin:0;color:#525252;text-wrap:pretty}
-code,pre{font-family:Plex,monospace}
-.wrap{max-width:1280px;margin:auto;border-inline:1px solid #e5e5e5;position:relative}
-.nav{display:flex;align-items:center;gap:28px;padding:0 32px;height:64px;border-bottom:1px solid #e5e5e5;position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);z-index:50}
-.nav .wordmark{font-family:'Space Grotesk',InstrumentSans,sans-serif;font-weight:700;font-size:19px;color:#f53003;letter-spacing:-.5px}
-.nav a.item{font-size:14px;font-weight:500;color:#525252;letter-spacing:-.3px}
-.nav a.item:hover{color:#171717}
-.nav .spacer{flex:1}
-.nav .gh{font-size:13px;color:#737373;border:1px solid #e5e5e5;border-radius:8px;padding:5px 12px;background:#fff}
-.nav .gh:hover{background:#fafafa}
-.hero{padding:88px 48px 72px;position:relative}
-.hero .kicker{font-family:Plex,monospace;font-size:13px;letter-spacing:.14em;color:#f53003;text-transform:uppercase;margin:0 0 18px}
-.hero .kicker::before{content:'[ '}
-.hero .kicker::after{content:' ]'}
-.hero h1{font-size:clamp(34px,4.6vw,52px);line-height:1.12;letter-spacing:-2.2px;max-width:820px;color:#171717}
-.hero p.lead{font-size:17px;line-height:26px;letter-spacing:-.4px;max-width:760px;margin-top:20px;color:#525252}
-section.uc{border-top:1px solid #e5e5e5;position:relative}
-section.uc::after{content:'';position:absolute;z-index:5;pointer-events:none;left:max(0px,calc(50% - 643px));top:-3px;width:7px;height:7px;background:#f53003;box-shadow:1285px 0 #f53003,0 531px #f53003,1285px 531px #f53003}
-.section-container{max-width:1280px;margin:auto;display:flex;justify-content:space-between;gap:40px;padding:56px 48px;position:relative}
-.backdrop{position:absolute;inset:0;background:radial-gradient(45% 100% at 70% 85%,rgba(245,48,3,.14),transparent),white;pointer-events:none}
-.intro{position:relative;flex-shrink:0;width:400px}
-.intro .tag{font-family:Plex,monospace;font-size:12.5px;letter-spacing:.12em;color:#f53003;text-transform:uppercase;margin:0 0 14px}
-.intro .tag::before{content:'[ '}.intro .tag::after{content:' ]'}
-.intro h2{font-size:32px;line-height:38px;letter-spacing:-1.6px;font-weight:400;text-wrap:pretty}
-.intro p{margin:14px 0 0;font-size:15.5px;line-height:24px;letter-spacing:-.3px}
-.benefits{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-direction:column;gap:9px}
-.benefits li{display:flex;gap:10px;line-height:21px;font-size:15px;letter-spacing:-.3px;color:#171717}
-.benefits svg{width:16px;height:16px;margin-top:3px;flex-shrink:0;fill:#f53003}
-.showcase{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;gap:14px}
-.editor-frame{border:1px solid white;border-radius:20px 0 0 0;background:rgba(245,48,3,.07);padding:8px 0 0 8px}
-.editor{border-radius:12px 0 0 0;background:#fff;box-shadow:0 1px 3px #0000001a;display:flex;flex-direction:column;overflow:hidden}
-.file-tabs{display:flex;min-height:43px;flex-shrink:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
-.ftab{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#fafafa;border-right:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;font-size:13.5px;color:#171717;font-weight:500;flex-shrink:0}
-.ftab .dot{width:8px;height:8px;border-radius:50%;background:#f53003;flex-shrink:0}
-.tab-fill{flex:1;border-bottom:1px solid #e5e5e5;background:#fafafa;min-width:1px}
-.code-panel{padding:20px 18px;background:#fff;overflow-x:auto}
-.code-panel pre{margin:0;font:400 13.5px/21px Plex,monospace;color:#171717;white-space:pre}
-.numbers{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0 0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px #0000001a}
-.numbers th{background:#fafafa;text-align:left;padding:10px 14px;font-weight:500;font-size:13px;color:#525252;border-bottom:1px solid #e5e5e5}
-.numbers td{padding:10px 14px;border-bottom:1px solid #f0f0f0;letter-spacing:-.2px}
-.numbers tr:last-child td{border-bottom:0}
-.numbers .hot{color:#f53003;font-weight:500}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1px;background:#e5e5e5;border:1px solid #e5e5e5;border-radius:16px;overflow:hidden}
-.ucard{background:white;padding:22px 24px;display:block;transition:background 80ms ease-out}
-.ucard:hover{background:#fafafa}
-.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.badge{font-family:Plex,monospace;font-size:10.5px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
-.b-verified{background:#fff1ee;color:#f53003;border:1px solid rgba(245,48,3,.3)}
-.b-experimental{background:#fff7e6;color:#9a6700;border:1px solid rgba(154,103,0,.3)}
-.b-roadmap{background:#f5f5f5;color:#737373;border:1px solid #e5e5e5}
-.b-ncs1{background:#f5f5f5;color:#171717;border:1px solid #e5e5e5}
-.b-ncs2{background:#171717;color:#fff;border:1px solid #171717}
-.b-both{background:#171717;color:#fff;border:1px solid #171717}
-.ucard h3{font-size:19px;line-height:24px;letter-spacing:-.8px;font-weight:500;margin:0 0 6px}
-.ucard p{font-size:14px;line-height:21px;letter-spacing:-.2px;color:#525252;margin:0}
-.note{background:#fafafa;border:1px solid #e5e5e5;border-radius:14px;padding:14px 18px;font-size:14px;line-height:22px;color:#525252;margin:16px 0}
-.note b{color:#171717;font-weight:500}
-.ev{font-family:Plex,monospace;font-size:12px;color:#737373;margin-top:16px}
-.ev a{text-decoration:underline;text-underline-offset:3px}
-.ev a:hover{color:#f53003}
-footer{border-top:1px solid #e5e5e5;padding:28px 48px;color:#737373;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-footer a{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:1023px){.section-container{flex-direction:column;gap:24px;padding:44px 24px}.intro{width:100%}.showcase{width:100%}.hero{padding:56px 24px 48px}.wrap{border-inline:0}}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Object detection — YOLOX-Tiny at 96 ms per frame on the NCS2</title>
+<meta name="description" content="The full YOLOX-Tiny detector (5M params, 20.3 MB FP16) runs on the Myriad X with cosine 0.9998 against the same-IR CPU reference. The stick returns anchors; boxes and scores decode on the host as deterministic post-processing.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f53003'/%3E%3Cpath d='M16 5.4l9.4 5.4v10.4L16 26.6l-9.4-5.4V10.8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M6.6 10.8 16 16.2l9.4-5.4M16 16.2v10.4' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>/* MyriadForge use-case guide — base stylesheet, shared by every guide page.
+ *
+ * Design language: the laravel.com capture on 21st.dev (sections 01-12). Each
+ * block names the section it derives from so the mapping stays traceable.
+ * Inlined into each generated page by tools/usecase_pages.py.
+ */
+
+/* 00 · atoms ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: #fff; color: #171717;
+  font-family: 'Instrument Sans', Arial, sans-serif;
+  font-size: 16px; line-height: 1.5;
+  font-feature-settings: 'ss02', 'ss09';
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; padding: 0; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #f5300366; outline-offset: 2px;
+}
+svg { display: block; vertical-align: middle; }
+::selection { background: #f5300326; }
+.container { width: calc(100% - 64px); max-width: 1280px; margin-inline: auto; }
+
+/* corner markers (04, 08, 09, 10) */
+.corner { position: absolute; width: 7px; height: 7px; background: #f53003; pointer-events: none; z-index: 5; }
+.top-left { top: -4px; left: -4px; } .top-right { top: -4px; right: -4px; }
+.bottom-left { bottom: -4px; left: -4px; } .bottom-right { bottom: -4px; right: -4px; }
+
+/* bracket badge (10) */
+.badge-bracket {
+  display: block; width: fit-content;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 14px; line-height: 20px; color: #f53003; text-transform: uppercase;
+}
+.badge-bracket .bracket { display: inline-block; transition: transform 100ms ease-out; }
+
+/* status pills — the guide's own vocabulary, in the nav-pill language */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px;
+  border-radius: 100px; font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: uppercase; white-space: nowrap;
+}
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.verified { color: #f53003; background: #fff1ee; }
+.pill.experimental { color: #9a6700; background: #fff7e6; }
+.pill.roadmap { color: #737373; background: #f5f5f5; }
+
+/* buttons (02 hero, 08 call-to-action, 10 intro) */
+.button {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+  gap: 10px; height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: 8px;
+  font-size: 18px; font-weight: 400; line-height: 28px; letter-spacing: -.45px; white-space: nowrap;
+  text-decoration: none; cursor: pointer; user-select: none;
+  box-shadow: 0 1px 2px #0000000d; transition: background-color 50ms ease-out;
+}
+.button svg { height: 16px; width: 16px; flex-shrink: 0; transition: transform 100ms ease-out; }
+.button.primary { background: #f53003; color: #fff; }
+.button.primary:hover { background: #c42602; }
+.button.primary:hover svg { transform: translateX(2px); }
+.button.secondary { background: #fff; border-color: #e5e5e5; color: #171d22; }
+.button.secondary:hover { background: #fafafa; }
+.button.secondary svg { color: #f53003; }
+.button.secondary:hover svg { transform: translate(1px, -1px); }
+.button.sm { height: 32px; padding: 0 12px; gap: 8px; font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: -.35px; }
+.button:focus-visible { outline: 3px solid #f5300366; outline-offset: 2px; }
+.actions { display: flex; align-items: center; gap: 16px; }
+
+/* 01 · navigation ----------------------------------------------------------- */
+.navigation { height: 64px; position: sticky; top: 0; z-index: 50; }
+.bar { height: 64px; border-bottom: 1px solid #00000018; background: #ffffffe0; backdrop-filter: blur(8px); }
+.navigation .container { height: 63px; display: flex; align-items: center; justify-content: space-between; }
+.left, .right, .desktop-links { display: flex; align-items: center; }
+.logo { display: block; color: #f53003; font-size: 22px; font-weight: 500; letter-spacing: -.8px; line-height: 20px; padding: 4px; margin-left: -4px; margin-right: 16px; }
+.desktop-links { padding-top: 1px; }
+.desktop-links > a { height: 36px; display: flex; align-items: center; border-radius: 8px; font-size: 15px; font-weight: 500; letter-spacing: -.375px; padding: 0 12px; transition: background-color 50ms ease-out; }
+.desktop-links > a:hover, .desktop-links > a[aria-current='page'] { background: #f530030d; }
+.right { gap: 16px; }
+.github { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; letter-spacing: -.375px; transition: color 100ms ease-out; }
+.github svg { height: 16px; width: 16px; fill: currentColor; }
+.github:hover { color: #2563eb; }
+.search-button {
+  height: 32px; width: 160px; border: 1px solid #e5e5e5; border-radius: 8px; box-shadow: 0 1px 2px #0000000d;
+  display: flex; align-items: center; background: #fff; font-size: 14px; padding: 0 8px; gap: 8px;
+  color: #737373; letter-spacing: -.35px; text-align: left; transition: background-color 50ms ease-out;
+}
+.search-button:hover { background: #fafafa; }
+.search-button svg { width: 16px; height: 16px; color: #a3a3a3; flex-shrink: 0; }
+.search-button span { flex: 1; white-space: nowrap; }
+.search-button kbd { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #a3a3a3; }
+.icon-button { display: none; padding: 4px; margin-right: -4px; }
+.icon-button svg { width: 24px; height: 24px; }
+
+/* 01 · search modal --------------------------------------------------------- */
+.search-overlay {
+  position: fixed; inset: 0; z-index: 100; background: #eeedeb99; backdrop-filter: blur(4px);
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 60px;
+}
+.search-overlay[hidden] { display: none; }
+.search-modal { width: 560px; max-width: calc(100% - 32px); background: #f9f9f8; border-radius: 12px; box-shadow: 0 0 0 4px #00000008, 0 16px 24px #332e202e; overflow: hidden; animation: search-in 150ms ease-out; }
+.search-modal .search-bar { display: flex; height: 57px; align-items: center; padding: 0 24px; gap: 12px; border-bottom: 1px solid #d9d8d5; }
+.search-modal svg { width: 16px; height: 16px; color: #8d8d86; flex-shrink: 0; }
+.search-modal input { min-width: 0; width: 100%; outline: none; border: 0; background: transparent; font: inherit; font-size: 16px; color: #21201c; padding: 0; }
+.search-modal input::placeholder { color: #8d8d86; }
+.search-modal .close { color: #8d8d86; font-size: 22px; line-height: 1; padding: 0 0 0 4px; }
+.search-modal .close:hover { color: #21201c; }
+.search-results { max-height: 520px; overflow: auto; padding: 12px; background: #fdfdfc; }
+.result-group { font-size: 13px; color: #82827c; margin: 0 12px 4px; }
+.result-group + .result-group { margin-top: 16px; }
+.search-results a { display: block; padding: 10px 12px; margin-bottom: 4px; border-radius: 6px; }
+.search-results a.selected { background: #f1f0ef; color: #21201c; }
+.search-results a span { display: block; font-size: 14px; line-height: 20px; font-weight: 500; }
+.search-results a small { display: block; font-size: 13px; line-height: 18px; color: #8d8d86; margin-top: 2px; }
+.search-empty { padding: 30px; text-align: center; color: #737373; }
+.search-foot { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 24px; border-top: 1px solid #dad9d6; background: #fdfdfc; font-size: 12px; color: #8d8d86; }
+.search-foot kbd { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid #d9d8d5; border-radius: 4px; padding: 1px 5px; background: #fff; }
+
+/* 01 · mobile menu ---------------------------------------------------------- */
+.mobile-menu { display: none; }
+@keyframes search-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1023px) {
+  .container { width: calc(100% - 48px); }
+  .desktop-links, .github, .search-button { display: none; }
+  .icon-button { display: flex; }
+  .mobile-menu { display: block; position: fixed; inset: 0; z-index: 80; background: #fff; transform: translateX(100%); transition: transform 300ms ease-out; overflow: hidden; }
+  .mobile-menu.shown { transform: translateX(0); }
+  .mobile-head { height: 64px; margin: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+  .mobile-head .logo { margin: 0; }
+  .mobile-head button { font-size: 28px; line-height: 1; padding: 0 4px; }
+  .mobile-head svg { width: 24px; height: 24px; }
+  .mobile-list { margin: 0 24px; }
+  .mobile-list > a { width: 100%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #00000018; font-size: 20px; font-weight: 500; line-height: 20px; padding: 16px 0; }
+  .mobile-list > a::after { content: ''; width: 7px; height: 7px; border-right: 1px solid #f53003; border-top: 1px solid #f53003; transform: rotate(45deg); margin-right: 6px; }
+  .search-modal { width: calc(100% - 32px); }
+}
+@media (max-width: 767px) {
+  .container { width: 100%; padding-inline: 18px; }
+}
+
+/* 05 · feature row: intro + showcase --------------------------------------- */
+.feature { border-top: 1px solid #e5e5e5; width: 100%; position: relative; }
+.row {
+  position: relative; max-width: 1280px; margin: auto; border-inline: 1px solid #e5e5e5;
+  display: flex; justify-content: space-between; gap: 40px; padding: 64px 0 72px; overflow: hidden;
+}
+.row > .backdrop { position: absolute; inset: 0; background: radial-gradient(45% 100% at 65% 80%, rgba(245, 48, 3, .14), transparent), #fff; pointer-events: none; }
+.intro { position: relative; padding-left: 48px; flex-shrink: 0; }
+.intro-content { width: 380px; }
+.intro .badge-bracket { margin-bottom: 16px; }
+.intro h3 { font-size: 36px; line-height: 40px; letter-spacing: -1.8px; font-weight: 400; text-wrap: pretty; }
+.intro p { margin: 12px 0 0; font-size: 16px; line-height: 24px; letter-spacing: -.4px; color: #525252; text-wrap: pretty; }
+.intro p + p { margin-top: 8px; }
+.intro p b, .intro li b { font-weight: 500; color: #171717; }
+.intro code, .callout code, .table code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .92em; color: #171717; background: #f5f5f5; border-radius: 4px; padding: 1px 5px; }
+.benefits { margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.benefits li { display: flex; gap: 10px; line-height: 20px; font-size: 16px; letter-spacing: -.4px; }
+.benefits svg { width: 16px; height: 16px; margin-top: 3px; flex-shrink: 0; color: #f53003; }
+.explore {
+  display: inline-flex; margin-top: 24px; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 12px; height: 32px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fff;
+  color: #0c141c; font-size: 14px; font-weight: 500; letter-spacing: -.35px; line-height: 20px; white-space: nowrap;
+  box-shadow: 0 1px 2px #0000000d; transition: background-color 50ms ease-out;
+}
+.explore svg { color: #f53003; width: 16px; height: 16px; flex-shrink: 0; transition: transform 100ms ease-out; }
+.explore:hover { background: #fafafa; }
+.explore:hover svg { transform: translate(1px, -1px); }
+.explore-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.showcase { position: relative; min-width: 0; flex: 1; padding-left: 16px; display: flex; flex-direction: column; gap: 16px; }
+.showcase.calm { justify-content: center; }
+.callouts { display: flex; flex-direction: column; gap: 12px; }
+
+/* 05 · pill nav */
+.feature-nav {
+  position: relative; display: flex; flex-shrink: 0; padding: 4px; border: 1px solid #00000012;
+  background: #ffffffb3; border-radius: 100px; max-width: 100%; overflow-x: auto; scrollbar-width: none; isolation: isolate;
+}
+.feature-nav button { position: relative; flex-shrink: 0; height: 40px; padding: 0 16px; border-radius: 100px; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; color: #737373; transition: color 100ms ease-out; }
+.feature-nav button:hover { color: #525252; }
+.feature-nav button[aria-selected='true'] { color: #171717; }
+.selection { position: absolute; top: 4px; height: 40px; border-radius: 100px; background: #fff; box-shadow: 0 1px 3px #0000001a, 0 1px 2px #0000001a; transition: left 200ms cubic-bezier(.4, 0, .2, 1), width 200ms cubic-bezier(.4, 0, .2, 1); z-index: -1; }
+
+/* 05 · editor */
+.editor-frame {
+  height: 400px; flex: none; width: 100%; overflow: hidden;
+  border: 1px solid #fff; border-right: 0; border-radius: 20px 0 0 0; background: #f5300311; padding: 8px 0 0 8px;
+}
+.editor { position: relative; height: 100%; overflow: hidden; border-radius: 12px 0 0 0; background: #fff; box-shadow: 0 1px 3px #0000001a; display: flex; flex-direction: column; }
+.tabpane { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.tabpane[hidden] { display: none; }
+.file-tabs { display: flex; min-height: 43px; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.file-tabs button {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #fafafa;
+  border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5;
+  font-size: 14px; line-height: 12px; color: #737373; font-weight: 500; flex-shrink: 0; letter-spacing: 3%;
+  transition: color 100ms ease-out;
+}
+.file-tabs button:hover { color: #171717; }
+.file-tabs button[aria-selected='true'] { background: #fff; border-bottom-color: transparent; color: #171717; }
+.file-tabs img, .file-tabs svg { width: 16px; height: 16px; flex-shrink: 0; color: #f53003; }
+.tab-fill { flex: 1; border-bottom: 1px solid #e5e5e5; background: #fafafa; min-width: 1px; }
+.code-panel { flex: 1; min-height: 0; overflow: auto; padding: 24px 20px; scrollbar-width: thin; background: #fff; }
+.code-panel[hidden] { display: none; }
+.code-panel pre { margin: 0; font: 400 14px/21px 'IBM Plex Mono', ui-monospace, monospace; color: #000; white-space: pre; tab-size: 4; }
+.code-panel code { display: block; font: inherit; }
+.code-panel .line { line-height: 1.5; }
+.copy-button {
+  position: absolute; top: 8px; right: 12px; z-index: 2; height: 28px; padding: 0 10px; border-radius: 6px;
+  border: 1px solid transparent; background: transparent;
+  font-size: 12px; font-weight: 500; line-height: 20px; letter-spacing: -.2px; color: #737373;
+  opacity: 0; transition: opacity 120ms ease-out, background-color 50ms ease-out, border-color 50ms ease-out;
+}
+.editor:hover .copy-button, .copy-button:focus-visible, .copy-button.copied { opacity: 1; }
+.copy-button:hover, .copy-button:focus-visible { background: #fff; border-color: #e5e5e5; box-shadow: 0 1px 2px #0000000d; }
+.copy-button.copied { color: #f53003; border-color: #f5300366; }
+@media (hover: none) { .copy-button { opacity: 1; background: #fff; border-color: #e5e5e5; } }
+
+/* code colours — the VS Code Light palette the reference editor uses */
+.tk-c { color: rgb(0, 128, 0); }        /* comment   */
+.tk-s { color: rgb(163, 21, 21); }      /* string    */
+.tk-k { color: rgb(0, 0, 255); }        /* keyword   */
+.tk-ctl { color: rgb(175, 0, 219); }    /* control   */
+.tk-fn { color: rgb(121, 94, 38); }     /* function  */
+.tk-t { color: rgb(38, 127, 153); }     /* type      */
+.tk-v { color: rgb(0, 16, 128); }       /* variable  */
+.tk-n { color: rgb(9, 134, 88); }       /* number    */
+
+/* table + callout panels, in the editor-frame language */
+.panel-frame { width: 100%; overflow: hidden; border: 1px solid #fff; border-right: 0; border-radius: 20px 0 0 0; background: #f5300311; padding: 8px 0 0 8px; }
+.panel { overflow: hidden; border-radius: 12px 0 0 0; background: #fff; box-shadow: 0 1px 3px #0000001a; }
+.panel-bar { display: flex; align-items: center; gap: 8px; min-height: 43px; padding: 0 16px; background: #fafafa; border-bottom: 1px solid #e5e5e5; font-size: 14px; line-height: 12px; color: #171717; font-weight: 500; }
+.panel-bar svg { width: 16px; height: 16px; color: #f53003; flex-shrink: 0; }
+.panel > p { padding: 16px 20px 20px; font-size: 15px; line-height: 22px; letter-spacing: -.3px; color: #525252; }
+.panel > p b { font-weight: 500; color: #171717; }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.table th { background: #fafafa; text-align: left; padding: 12px 20px; font-weight: 500; font-size: 14px; color: #525252; border-bottom: 1px solid #e5e5e5; white-space: nowrap; }
+.table td { padding: 14px 20px; border-bottom: 1px solid #f0f0f0; vertical-align: top; letter-spacing: -.2px; }
+.table td:first-child { font-weight: 500; white-space: nowrap; }
+.table tr:last-child td { border-bottom: 0; }
+.table .num { color: #f53003; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-scroll { overflow-x: auto; }
+.callout { position: relative; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; padding: 20px 24px 22px; box-shadow: 0 1px 3px #0000001a; }
+.callout .badge-bracket { font-size: 12px; line-height: 16px; margin-bottom: 8px; }
+.callout p { font-size: 16px; line-height: 24px; letter-spacing: -.4px; color: #525252; text-wrap: pretty; }
+.callout p + p { margin-top: 8px; }
+.callout b { font-weight: 500; color: #171717; }
+.callout a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d4d4d4; transition: text-decoration-color 100ms ease-out; }
+.callout a:hover { text-decoration-color: #f53003; }
+.num { color: #f53003; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1279px) {
+  .row { border-inline: 0; }
+  .corner { display: none; }
+}
+@media (max-width: 767px) {
+  .row { flex-direction: column; gap: 24px; padding: 48px 0 56px; }
+  .intro { padding: 0 16px; }
+  .intro-content { width: 100%; }
+  .intro h3 { font-size: 30px; line-height: 36px; letter-spacing: -1.5px; }
+  .showcase { padding: 0 16px; }
+  .editor-frame { height: 320px; padding-right: 8px; border-right: 1px solid #fff; border-radius: 20px 20px 0 0; }
+  .editor { border-radius: 12px 12px 0 0; }
+  .file-tabs button { font-size: 12px; padding: 8px 12px; }
+  .panel-frame { padding-right: 8px; border-right: 1px solid #fff; border-radius: 20px 20px 0 0; }
+  .panel { border-radius: 12px 12px 0 0; }
+  .table th, .table td { padding: 10px 14px; }
+  .table td:first-child { white-space: normal; }
+}
+
+/* hero block — the events intro shell (10), shared by the research panel and the page heroes */
+.hero-block { position: relative; padding: 80px 0; }
+.hero-content { position: relative; padding: 0 80px; display: flex; flex-direction: column; align-items: flex-start; }
+@media (max-width: 1023px) { .hero-content { padding: 0 24px; } }
+@media (min-width: 1280px) { .hero-block { border-left: 1px dashed #e5e5e5; border-right: 1px dashed #e5e5e5; } }
+
+/* 11 · footer --------------------------------------------------------------- */
+.footer-section { background: #fff; border-top: 1px solid #e5e5e5; }
+.footer-container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 96px 64px; }
+.footer-content { display: flex; justify-content: space-between; gap: 48px; }
+.project { width: 30%; flex-shrink: 0; }
+.project .brand { width: 40px; height: 40px; margin-bottom: 24px; color: #f53003; }
+.project .brand svg { width: 40px; height: 40px; }
+.project .intro-text { font-size: 20px; font-weight: 500; line-height: 28px; letter-spacing: -.5px; color: #f53003; text-wrap: pretty; }
+.clone { margin-top: 32px; border: 1px solid #d4d4d4; border-radius: 8px; background: #fafafa; overflow: hidden; }
+.clone-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid #e5e5e5; }
+.clone-head span { font-size: 12px; font-weight: 500; color: #737373; }
+.clone-head button { height: 24px; padding: 0 8px; border-radius: 6px; background: #f5f5f5; box-shadow: 0 1px 2px #0000000d; font-size: 12px; font-weight: 500; line-height: 16px; color: #262626; transition: background-color 100ms ease-out; }
+.clone-head button:hover { background: #e5e5e5; }
+.clone-head button.copied { color: #f53003; }
+.clone pre { margin: 0; padding: 12px; font: 400 13px/20px 'IBM Plex Mono', ui-monospace, monospace; color: #171717; white-space: pre-wrap; word-break: break-all; }
+.socials { display: flex; align-items: center; gap: 24px; margin: 40px 0; }
+.socials a { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 14px; font-weight: 500; color: #171717; transition: color 100ms ease-out; }
+.socials a:hover { color: #2563eb; }
+.socials svg { width: 24px; height: 24px; fill: currentColor; }
+.legal { display: flex; flex-wrap: wrap; gap: 24px; color: #737373; font-size: 14px; white-space: nowrap; }
+.legal a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d4d4d4; }
+.legal a:hover { text-decoration-color: #f53003; }
+.link-groups { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0 48px; }
+.link-group { min-width: 164px; }
+.link-group h2 { font-size: 16px; line-height: 24px; font-weight: 500; margin-bottom: 32px; }
+.link-group li + li { margin-top: 24px; }
+.link-group a { font-size: 16px; line-height: 24px; color: #737373; transition: color 100ms ease-out; }
+.link-group a:hover { color: #404040; }
+@media (max-width: 1279px) { .footer-container { padding-left: 16px; padding-right: 16px; } }
+@media (max-width: 1023px) {
+  .footer-content { display: block; }
+  .project { width: 100%; }
+  .project .intro-text { max-width: 440px; }
+  .clone { max-width: 448px; }
+  .socials { margin: 32px 0; }
+  .link-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .link-group { margin-top: 56px; }
+  .footer-container { padding-bottom: 64px; }
+}
+@media (max-width: 767px) { .footer-container { padding-top: 40px; } }
+
+/* 12 · wordmark ------------------------------------------------------------- */
+.wordmark-section { width: 100%; background: #fff; }
+.wordmark-shell { width: 100%; max-width: 1280px; margin-inline: auto; padding: 0 16px 24px; }
+.wordmark { display: block; width: 100%; height: auto; aspect-ratio: 1280 / 232; color: #f53003; }
+.wordmark text { font-family: 'Instrument Sans', Arial, sans-serif; font-weight: 400; fill: currentColor; }
+@media (min-width: 1280px) { .wordmark-shell { padding-inline: 64px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* MyriadForge use-case guide — per-use-case pages (docs/use-cases/<slug>/).
+ *
+ * The page hero is the events intro (laravel.com capture section 10); the
+ * body is a stack of feature rows (section 05); the pager is the guide's own.
+ */
+
+.page-hero h1 { font-size: 60px; font-weight: 400; line-height: 60px; letter-spacing: -3px; text-wrap: pretty; }
+.page-hero p { max-width: 768px; margin-top: 24px; font-size: 20px; line-height: 28px; letter-spacing: -.5px; color: #737373; text-wrap: pretty; }
+.page-hero p b { font-weight: 500; color: #171717; }
+.page-hero .badge-bracket { margin-bottom: 24px; }
+.page-hero .actions { margin-top: 32px; }
+.page-hero .backdrop { position: absolute; inset: 0; background: radial-gradient(60% 100% at 80% 100%, rgba(245, 48, 3, .10), transparent), #fff; pointer-events: none; }
+@media (min-width: 1280px) {
+  .page-hero .container { max-width: 1280px; }
+}
+@media (max-width: 1279px) { .page-hero .container { max-width: 1024px; } }
+@media (max-width: 1023px) { .page-hero .container { max-width: 768px; } .page-hero .hero-content { padding: 0 24px; } }
+@media (max-width: 767px) {
+  .page-hero .container { max-width: 640px; }
+  .page-hero h1 { font-size: 48px; line-height: 48px; letter-spacing: -2.4px; }
+}
+@media (max-width: 639px) {
+  .page-hero h1 { font-size: 36px; line-height: 40px; letter-spacing: -1.8px; }
+  .page-hero p { font-size: 18px; }
+  .page-hero .actions { flex-direction: column; align-items: flex-start; }
+}
+
+/* pager --------------------------------------------------------------------- */
+.pager { max-width: 1280px; margin: auto; border-inline: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5; display: grid; grid-template-columns: 1fr 1fr; }
+.pager a { display: flex; flex-direction: column; gap: 6px; padding: 32px 48px; transition: background-color 50ms ease-out; }
+.pager a:hover { background: #fafafa; }
+.pager a + a { border-left: 1px solid #e5e5e5; text-align: right; align-items: flex-end; }
+.pager span { display: flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #737373; text-transform: uppercase; }
+.pager svg { width: 14px; height: 14px; color: #f53003; }
+.pager b { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.5px; }
+@media (max-width: 1279px) { .pager { border-inline: 0; } }
+@media (max-width: 767px) { .pager { grid-template-columns: 1fr; } .pager a { padding: 24px; } .pager a + a { border-left: 0; border-top: 1px solid #e5e5e5; text-align: left; align-items: flex-start; } }
 </style>
 </head>
 <body>
-<nav class="nav">
-  <a class="wordmark" href="index.html">MyriadForge</a>
-  <a class="item" href="index.html">Use cases</a>
-  <a class="item" href="../index.html">The models</a>
-  <a class="item" href="../hardware/index.html">Hardware</a>
-  <a class="item" href="../thermal-drift.html">Thermal study</a>
-  <span class="spacer"></span>
-  <a class="gh" href="https://github.com/chadstthomas-svg/myriadforge">GitHub &#8599;</a>
-</nav>
-<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<div class="wrap">
-  <header>
-    <span class="kicker">use case · verified on NCS2</span>
-    <h1>Object detection — YOLOX-Tiny at 96 ms per frame on the NCS2</h1>
-    <p>The full YOLOX-Tiny detector (5M params) runs on the Myriad X at <span class='num'>96.24 ms</span> per 416×416 frame with cosine ≥ 0.999 vs the same-IR CPU reference — 2.8× faster than the bare-metal bonnet number for the same model family. Boxes and scores decode on the host (deterministic post-processing).</p>
-  </header>
-  placeholder
-  <footer>MyriadForge use-case guide · <a href="index.html">all use cases</a> · <a href="https://chadstthomas-svg.github.io/myriadforge/">myriadforge.dev</a> · every number measured on real silicon</footer>
-</div>
+<nav class="navigation" aria-label="Main"><div class="bar"><div class="container"><div class="left"><a class="logo" href="../../index.html" aria-label="MyriadForge">MyriadForge</a><div class="desktop-links"><a href="../index.html" aria-current="page">Use cases</a><a href="../../index.html">Models</a><a href="../../hardware/index.html">Hardware</a><a href="../../thermal-drift.html">Thermal study</a></div></div><div class="right"><a class="github" href="https://github.com/chadstthomas-svg/myriadforge" target="_blank" rel="noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a><button type="button" class="search-button" data-search-open><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8.7" cy="8.7" r="5.8"/><path d="m13 13 4 4"/></g></svg><span>Search use cases</span><kbd>⌘K</kbd></button><button type="button" class="icon-button" data-search-open aria-label="Search use cases"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8.7" cy="8.7" r="5.8"/><path d="m13 13 4 4"/></g></svg></button><button type="button" class="icon-button" data-menu-open aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M3.75 9h16.5m-16.5 6.75h16.5"/></svg></button></div></div></nav><div class="mobile-menu" data-menu aria-hidden="true"><div class="mobile-head"><a class="logo" href="../../index.html" aria-label="MyriadForge">MyriadForge</a><button type="button" data-menu-close aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg></button></div><div class="mobile-list"><a href="../index.html">Use cases</a><a href="../../index.html">Models</a><a href="../../hardware/index.html">Hardware</a><a href="../../thermal-drift.html">Thermal study</a><a href="https://github.com/chadstthomas-svg/myriadforge" target="_blank" rel="noreferrer">GitHub</a></div></div><div class="search-overlay" data-search hidden><div class="search-modal" role="dialog" aria-modal="true" aria-label="Search use cases"><div class="search-bar"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8.7" cy="8.7" r="5.8"/><path d="m13 13 4 4"/></g></svg><input type="text" placeholder="Search use cases" aria-label="Search use cases" autocomplete="off"><button type="button" class="close" data-search-close aria-label="Close search">×</button></div><div class="search-results" data-search-results></div><div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div></div></div><script type="application/json" id="search-index" data-search-index>[{"title": "Whisper audio encoder", "text": "whisper-tiny · 8.2M params · NCS1 + NCS2", "group": "Verified use cases", "href": "../audio-encoder/", "keywords": "whisper audio encoder stt asr mel transformer realtime speech features"}, {"title": "Always-on vision gate", "text": "MobileNetV2 · vision-gate v1 · NCS1 + NCS2", "group": "Verified use cases", "href": "../vision-gate/", "keywords": "vision gate image classification mobilenet footage triage video cascade always-on"}, {"title": "Object detection (YOLOX)", "text": "yolox-tiny · 5M params · NCS2", "group": "Verified use cases", "href": "../object-detection/", "keywords": "object detection yolox tiny boxes nms coco vision frames"}, {"title": "Podcast / audio VAD gate", "text": "windowed VAD v7 · NCS1", "group": "Verified use cases", "href": "../podcast-vad/", "keywords": "vad voice activity detection speech podcast audio gate wake windows"}, {"title": "Voice-to-tool commands", "text": "voicetools v6 · 2.6M params · NCS1", "group": "Verified use cases", "href": "../voice-to-tool/", "keywords": "voice command tool call intent speech student voicetools asr replacement"}, {"title": "On-stick speech synthesis", "text": "CueBall v0.2 · NCS1", "group": "Verified use cases", "href": "../tts/", "keywords": "tts speech synthesis cueball voice utterance vocoder"}, {"title": "Typed decisions + durable streams", "text": "MagicEightBall · 480 bytes · NCS1 + NCS2", "group": "Verified use cases", "href": "../decisions/", "keywords": "decision policy railshot jsonl sessions retry veto magic eight ball boolean"}, {"title": "Hybrid LLM decode", "text": "SmolLM2-135M · experimental · NCS2", "group": "Experimental", "href": "../hybrid-decode/", "keywords": "llm decoder llama smollm hybrid kv cache resident memory shim generate"}, {"title": "kNN vector search", "text": "kNN-as-MatMul · FP16 table · NCS1", "group": "Verified use cases", "href": "../vector-search/", "keywords": "knn vector search embedding similarity matmul ann retrieval shard"}, {"title": "Thermal & reliability testing", "text": "drift probe + soak · NCS1 + NCS2", "group": "Verified use cases", "href": "../thermal-reliability/", "keywords": "thermal drift soak throttle duty cycle reliability multi stick stability p95"}, {"title": "MCP / agent integration", "text": "MCP server + stick service · NCS1 + NCS2", "group": "Verified use cases", "href": "../mcp-integration/", "keywords": "mcp agent tools server unsloth studio http streamable embeddings intent"}, {"title": "Keyword spotting", "text": "pollen wake-word · 0.1M params · NCS1 + NCS2", "group": "Verified use cases", "href": "../keyword-spotting/", "keywords": "keyword spotting wake word kws pollen tflite int8 dequant quantized always-on"}]</script>
+<main><section class="page-hero"><div class="hero-block container"><div class="backdrop" aria-hidden="true"></div><i class="corner top-left" aria-hidden="true"></i><i class="corner top-right" aria-hidden="true"></i><i class="corner bottom-left" aria-hidden="true"></i><i class="corner bottom-right" aria-hidden="true"></i><div class="hero-content"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>verified use case · NCS2</span><span class="bracket">&nbsp;]</span></span><h1>Object detection — YOLOX-Tiny at 96 ms per frame on the NCS2</h1><p>The full YOLOX-Tiny detector (5M params, 20.3 MB FP16) runs on the Myriad X with cosine 0.9998 against the same-IR CPU reference. The stick returns anchors; boxes and scores decode on the host as deterministic post-processing.</p><div class="actions"><a class="button primary sm" href="#run">Run it<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M2 10a.75.75 0 0 1 .75-.75h12.59l-2.1-1.95a.75.75 0 1 1 1.02-1.1l3.5 3.25a.75.75 0 0 1 0 1.1l-3.5 3.25a.75.75 0 1 1-1.02-1.1l2.1-1.95H2.75A.75.75 0 0 1 2 10Z"/></svg></a><a class="button secondary sm" href="#evidence">Evidence<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"/></svg></a></div></div></div></section><section class="feature" id="run"><div class="row"><i class="corner top-left" aria-hidden="true"></i><i class="corner top-right" aria-hidden="true"></i><i class="corner bottom-left" aria-hidden="true"></i><i class="corner bottom-right" aria-hidden="true"></i><div class="intro"><div class="intro-content"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>Run it</span><span class="bracket">&nbsp;]</span></span><h3>Detect, decode, soak</h3><p>The device returns a [1, 3549, 85] anchor tensor for a 416×416 frame — 4 box coordinates, objectness and 80 COCO class scores per anchor. Sigmoid, the box conversion and NMS are host-side and anchor-count agnostic.</p><ul class="benefits"><li><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"/></svg><span>The decode costs 1.06 ms on the host</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"/></svg><span>Score threshold 0.25, IoU 0.45, top 100 by default</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"/></svg><span>Run under the serial-stick protocol — one process owns a stick</span></li></ul></div></div><div class="showcase"><div class="editor-frame"><div class="editor"><button type="button" class="copy-button" data-copy>Copy</button><div class="file-tabs" role="tablist" aria-label="Detect, decode, soak" data-tabs><button type="button" role="tab" id="r0-t0" data-panel="r0-p0" aria-selected="true" aria-controls="r0-p0" tabindex="0"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><polygon points="24.73,8.55 30.45,11.85 30.45,18.45 7.58,31.65 1.87,28.35 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 7.58,31.65" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 30.45,11.85" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32.73,6.57 35.78,8.33 35.78,12.73 29.11,16.58 26.07,14.82 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 29.11,16.58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 35.78,8.33" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span>selftest.ps1</span></button><button type="button" role="tab" id="r0-t1" data-panel="r0-p1" aria-selected="false" aria-controls="r0-p1" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><polygon points="24.73,8.55 30.45,11.85 30.45,18.45 7.58,31.65 1.87,28.35 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 7.58,31.65" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 30.45,11.85" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32.73,6.57 35.78,8.33 35.78,12.73 29.11,16.58 26.07,14.82 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 29.11,16.58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 35.78,8.33" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span>detect.ps1</span></button><button type="button" role="tab" id="r0-t2" data-panel="r0-p2" aria-selected="false" aria-controls="r0-p2" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><polygon points="24.73,8.55 30.45,11.85 30.45,18.45 7.58,31.65 1.87,28.35 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 7.58,31.65" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 30.45,11.85" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32.73,6.57 35.78,8.33 35.78,12.73 29.11,16.58 26.07,14.82 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 29.11,16.58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 35.78,8.33" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span>soak.ps1</span></button><div class="tab-fill"></div></div><div id="r0-p0" role="tabpanel" aria-labelledby="r0-t0" class="code-panel"><pre tabindex="0"><code><span class="line"><span class="tk-c"># decode a synthetic [1, N, 85] array; NMS must keep the planted boxes</span></span>
+<span class="line"><span class="tk-c"># (no stick needed)</span></span>
+<span class="line"><span class="tk-t">tools\ncs2\.venv\Scripts\python.exe</span> tools\vision\yolox_decode.py <span class="tk-k">--selftest</span></span></code></pre></div><div id="r0-p1" role="tabpanel" aria-labelledby="r0-t1" class="code-panel" hidden><pre tabindex="0"><code><span class="line"><span class="tk-c"># compile the IR on the NCS2, infer once, decode to vision/yolox-detect.json</span></span>
+<span class="line"><span class="tk-t">tools\ncs2\.venv\Scripts\python.exe</span> tools\vision\yolox_decode.py <span class="tk-k">--device</span></span></code></pre></div><div id="r0-p2" role="tabpanel" aria-labelledby="r0-t2" class="code-panel" hidden><pre tabindex="0"><code><span class="line"><span class="tk-c"># 12 minutes at detection duty — the thermal test for this workload</span></span>
+<span class="line"><span class="tk-t">tools\ncs2\.venv\Scripts\python.exe</span> tools\ncs2\yolox_soak.py</span></code></pre></div></div></div></div></div></section><section class="feature"><div class="row"><i class="corner top-left" aria-hidden="true"></i><i class="corner top-right" aria-hidden="true"></i><i class="corner bottom-left" aria-hidden="true"></i><i class="corner bottom-right" aria-hidden="true"></i><div class="intro"><div class="intro-content"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>Measured</span><span class="bracket">&nbsp;]</span></span><h3>Verifier run and steady state</h3><p>96 ms is the verifier's single-shot device time; the soak shows where it settles.</p></div></div><div class="showcase"><div class="panel-frame"><div class="panel"><div class="panel-bar"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><polygon points="24.73,8.55 30.45,11.85 30.45,18.45 7.58,31.65 1.87,28.35 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 7.58,31.65" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 30.45,11.85" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32.73,6.57 35.78,8.33 35.78,12.73 29.11,16.58 26.07,14.82 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 29.11,16.58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 35.78,8.33" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>verifier-run-and-steady-state.md</div><div class="table-scroll"><table class="table"><thead><tr><th>Metric</th><th>Value</th><th>Conditions</th></tr></thead><tbody><tr><td>Verifier run</td><td><span class="num">96.24 ms</span></td><td>device infer, 8 SHAVE / 8 CMX, compile 1.9 s — cosine 0.999827</td></tr><tr><td>Steady state</td><td><span class="num">74.6–74.8 ms</span></td><td>p50 across a 12-minute soak — 9,581 inferences, p95 75.5–77.4 ms, no split</td></tr><tr><td>Thermal drift</td><td><span class="num">0%</span></td><td>798 → 798 inf/min; clean recovery after idle</td></tr><tr><td>Footprint</td><td><span class="num">20.3 MB</span></td><td>FP16 — inside both generations' single-graph envelope</td></tr></tbody></table></div><p><b>Reference point:</b> 96 ms is 2.8× faster than the bare-metal bonnet number for the same model family.</p></div></div></div></div></section><section class="feature"><div class="row"><i class="corner top-left" aria-hidden="true"></i><i class="corner top-right" aria-hidden="true"></i><i class="corner bottom-left" aria-hidden="true"></i><i class="corner bottom-right" aria-hidden="true"></i><div class="intro"><div class="intro-content"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>Status</span><span class="bracket">&nbsp;]</span></span><h3>What is open</h3><p>The detector is verified on the NCS2. Two things are not closed.</p></div></div><div class="showcase"><div class="callouts"><div class="callout"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>Export note</span><span class="bracket">&nbsp;]</span></span><p>Export through <b>torch.hub at opset 11</b>. The OpenVINO export carries opset-14 MaxPool declarations the pinned 2022.3.1 frontend cannot read; the tools fall back to the campaign-verified IR and record the fallback in their JSON.</p></div><div class="callout"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>NCS1 status</span><span class="bracket">&nbsp;]</span></span><p><b>FAILED-OPEN.</b> The 2020.3.2 model-optimizer conversion fails extracting a <code>dilations</code> attribute on a dark5 node. The weights fit (10.1 MB estimated); requeued with an opset 9–10 export or a SiLU decomposition.</p></div><div class="callout"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>Limitations</span><span class="bracket">&nbsp;]</span></span><p>Static 416×416 input — resize on the host. Anchor-only output: every frame costs a host decode. The verified run uses a seeded input; accuracy on real footage is a dataset-lane question.</p></div></div></div></div></section><section class="feature" id="evidence"><div class="row"><i class="corner top-left" aria-hidden="true"></i><i class="corner top-right" aria-hidden="true"></i><i class="corner bottom-left" aria-hidden="true"></i><i class="corner bottom-right" aria-hidden="true"></i><div class="intro"><div class="intro-content"><span class="badge-bracket"><span class="bracket">[&nbsp;</span><span>Evidence</span><span class="bracket">&nbsp;]</span></span><h3>Every number traces to a file</h3><p>Verdict JSONs, suite records and measured runs live in the repository. Nothing on this page is projected.</p><div class="explore-row"><a class="explore" href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/VERIFY_2026_CAMPAIGN.md" target="_blank" rel="noreferrer">Verify-2026 campaign<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"/></svg></a><a class="explore" href="https://github.com/chadstthomas-svg/myriadforge/blob/main/tools/vision/yolox_decode.py" target="_blank" rel="noreferrer">Decode source<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"/></svg></a><a class="explore" href="https://github.com/chadstthomas-svg/myriadforge/blob/main/tools/ncs2/yolox_soak.py" target="_blank" rel="noreferrer">Soak script<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M5.22 14.78a.75.75 0 0 0 1.06 0l7.22-7.22v5.69a.75.75 0 0 0 1.5 0v-7.5a.75.75 0 0 0-.75-.75h-7.5a.75.75 0 0 0 0 1.5h5.69l-7.22 7.22a.75.75 0 0 0 0 1.06Z"/></svg></a></div></div></div><div class="showcase calm"><div class="panel-frame"><div class="panel"><div class="panel-bar"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><polygon points="24.73,8.55 30.45,11.85 30.45,18.45 7.58,31.65 1.87,28.35 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 7.58,31.65" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 30.45,11.85" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32.73,6.57 35.78,8.33 35.78,12.73 29.11,16.58 26.07,14.82 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 29.11,16.58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 35.78,8.33" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>evidence</div><div class="code-panel"><pre tabindex="0"><code><span class="line">Verify-2026 campaign  &lt;https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/VERIFY_2026_CAMPAIGN.md&gt;</span>
+<span class="line">Decode source  &lt;https://github.com/chadstthomas-svg/myriadforge/blob/main/tools/vision/yolox_decode.py&gt;</span>
+<span class="line">Soak script  &lt;https://github.com/chadstthomas-svg/myriadforge/blob/main/tools/ncs2/yolox_soak.py&gt;</span></code></pre></div></div></div></div></div></section><nav class="pager" aria-label="More use cases"><a href="../vision-gate/"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M18 10a.75.75 0 0 0-.75-.75H4.66l2.1-1.95a.75.75 0 1 0-1.02-1.1l-3.5 3.25a.75.75 0 0 0 0 1.1l3.5 3.25a.75.75 0 1 0 1.02-1.1l-2.1-1.95h12.59A.75.75 0 0 0 18 10Z"/></svg>Previous</span><b>Always-on vision gate</b></a><a href="../podcast-vad/"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M2 10a.75.75 0 0 1 .75-.75h12.59l-2.1-1.95a.75.75 0 1 1 1.02-1.1l3.5 3.25a.75.75 0 0 1 0 1.1l-3.5 3.25a.75.75 0 1 1-1.02-1.1l2.1-1.95H2.75A.75.75 0 0 1 2 10Z"/></svg>Next</span><b>Podcast / audio VAD gate</b></a></nav></main>
+<footer class="footer-section"><div class="footer-container"><div class="footer-content"><div class="project"><div class="brand"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><polygon points="24.73,8.55 30.45,11.85 30.45,18.45 7.58,31.65 1.87,28.35 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 7.58,31.65" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 30.45,11.85" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="7.58,25.05 1.87,21.75" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="32.73,6.57 35.78,8.33 35.78,12.73 29.11,16.58 26.07,14.82 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 29.11,16.58" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 35.78,8.33" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="29.11,12.18 26.07,10.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div><p class="intro-text">Measured use cases for Intel&rsquo;s discontinued Neural Compute Sticks.</p><div class="clone"><div class="clone-head"><span>Clone the repository</span><button type="button" data-copy-clone>Copy</button></div><pre>git clone https://github.com/chadstthomas-svg/myriadforge.git</pre></div><ul class="socials"><li><a href="https://github.com/chadstthomas-svg/myriadforge" target="_blank" rel="noreferrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>chadstthomas-svg/myriadforge</a></li></ul><ul class="legal"><li>© 2026 Chad St. Thomas</li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></li><li><a href="../../index.html">Rack Lab</a></li></ul></div><nav class="link-groups" aria-label="Footer"><div class="link-group"><h2>Use cases</h2><ul><li><a href="../audio-encoder/">Whisper audio encoder</a></li><li><a href="../vision-gate/">Always-on vision gate</a></li><li><a href="../object-detection/">Object detection (YOLOX)</a></li><li><a href="../podcast-vad/">Podcast / audio VAD gate</a></li><li><a href="../voice-to-tool/">Voice-to-tool commands</a></li><li><a href="../tts/">On-stick speech synthesis</a></li></ul></div><div class="link-group"><h2>More use cases</h2><ul><li><a href="../decisions/">Typed decisions + durable streams</a></li><li><a href="../hybrid-decode/">Hybrid LLM decode</a></li><li><a href="../vector-search/">kNN vector search</a></li><li><a href="../thermal-reliability/">Thermal &amp; reliability testing</a></li><li><a href="../mcp-integration/">MCP / agent integration</a></li><li><a href="../keyword-spotting/">Keyword spotting</a></li></ul></div><div class="link-group"><h2>Research</h2><ul><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/README.md" target="_blank" rel="noreferrer">Shave notes</a></li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/FAILURES.md" target="_blank" rel="noreferrer">Failure catalog</a></li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/DEVICE_QUIRKS.md" target="_blank" rel="noreferrer">Device quirks</a></li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/VERIFY_2026_CAMPAIGN.md" target="_blank" rel="noreferrer">Verify-2026 campaign</a></li><li><a href="../../thermal-drift.html">Thermal study</a></li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/docs/shave/2026_MODELS_ON_THE_STICKS.md" target="_blank" rel="noreferrer">2026 models on the sticks</a></li></ul></div><div class="link-group"><h2>Project</h2><ul><li><a href="https://github.com/chadstthomas-svg/myriadforge" target="_blank" rel="noreferrer">GitHub</a></li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/README.md" target="_blank" rel="noreferrer">README</a></li><li><a href="../../hardware/benchmarks/index.html">Stick benchmarks</a></li><li><a href="https://github.com/chadstthomas-svg/myriadforge/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></li></ul></div></nav></div></div></footer><section class="wordmark-section"><div class="wordmark-shell"><svg class="wordmark" viewBox="0 0 1280 232" role="img" aria-label="MyriadForge" xmlns="http://www.w3.org/2000/svg"><text x="0" y="172" font-size="219" textLength="1280" lengthAdjust="spacingAndGlyphs">MyriadForge</text></svg></div></section>
+<script>/* MyriadForge use-case guide — tabs, copy buttons, search, mobile menu.
+ *
+ * Vanilla, dependency-free; inlined into every generated page. Progressively
+ * enhances markup that is fully readable with scripting disabled.
+ */
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  /* ---- tab groups: a [data-tabs] list of buttons, each pointing at a panel -- */
+  const moveSelection = (list) => {
+    const selection = $('.selection', list);
+    const active = $('button[aria-selected="true"]', list);
+    if (!selection || !active) return;
+    selection.style.left = `${active.offsetLeft}px`;
+    selection.style.width = `${active.offsetWidth}px`;
+  };
+
+  const activate = (list, button) => {
+    $$('button', list).forEach((other) => {
+      const on = other === button;
+      other.setAttribute('aria-selected', on ? 'true' : 'false');
+      other.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(other.dataset.panel);
+      if (panel) panel.hidden = !on;
+    });
+    moveSelection(list);
+  };
+
+  $$('[data-tabs]').forEach((list) => {
+    const buttons = $$('button', list);
+    activate(list, buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0]);
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => activate(list, button));
+      button.addEventListener('keydown', (event) => {
+        let next = null;
+        if (event.key === 'ArrowRight') next = (index + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft') next = (index + buttons.length - 1) % buttons.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = buttons.length - 1;
+        if (next === null) return;
+        event.preventDefault();
+        buttons[next].focus();
+        activate(list, buttons[next]);
+      });
+    });
+  });
+
+  const resync = () => $$('[data-tabs]').forEach(moveSelection);
+  window.addEventListener('resize', resync);
+  if (document.fonts) {
+    document.fonts.ready.then(resync);
+    document.fonts.addEventListener('loadingdone', resync);
+  }
+
+  /* ---- copy buttons: the visible code panel of an editor ------------------- */
+  const copyText = async (text, button) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      const label = button.textContent;
+      button.textContent = 'Copied';
+      button.classList.add('copied');
+      setTimeout(() => { button.textContent = label; button.classList.remove('copied'); }, 1500);
+    } catch (error) {
+      button.textContent = 'Press Ctrl+C';
+    }
+  };
+  $$('[data-copy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const scope = button.closest('.editor') || button.parentElement;
+      const panel = $('.code-panel:not([hidden]) pre', scope) || $('pre', scope);
+      if (panel) copyText(panel.textContent, button);
+    });
+  });
+
+  /* ---- statement toggle: NCS2 <-> NCS1 real-time factor ------------------- */
+  $$('[data-toggle-word]').forEach((button) => {
+    const widthBox = $('[data-word-width]', button.closest('.statement'));
+    const word = $('[data-word]', button.closest('.statement'));
+    if (!widthBox || !word) return;
+    const states = JSON.parse(button.dataset.toggleWord);
+    const paint = () => {
+      const state = states[button.getAttribute('aria-pressed') === 'true' ? 0 : 1];
+      word.textContent = state.word;
+      widthBox.style.width = `${Math.round(word.getBoundingClientRect().width)}px`;
+      const caption = $('[data-caption]', button.closest('.statement'));
+      if (caption) caption.textContent = state.caption;
+    };
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      button.classList.toggle('is-enabled');
+      paint();
+    });
+    if (document.fonts) document.fonts.ready.then(paint);
+    paint();
+  });
+
+  /* ---- search modal -------------------------------------------------------- */
+  const overlay = $('[data-search]');
+  if (overlay) {
+    const input = $('input', overlay);
+    const results = $('[data-search-results]', overlay);
+    const index = JSON.parse($('[data-search-index]').textContent);
+    let selected = 0;
+    let matches = [];
+
+    const render = () => {
+      const query = input.value.trim().toLowerCase();
+      matches = index.filter((item) => `${item.title} ${item.text} ${item.keywords}`.toLowerCase().includes(query));
+      selected = Math.min(selected, Math.max(matches.length - 1, 0));
+      if (!matches.length) {
+        results.innerHTML = '';
+        const empty = document.createElement('div');
+        empty.className = 'search-empty';
+        empty.textContent = `No use cases match “${input.value.trim()}”.`;
+        results.appendChild(empty);
+        return;
+      }
+      let lastGroup = null;
+      results.innerHTML = '';
+      matches.forEach((item, i) => {
+        if (item.group !== lastGroup) {
+          lastGroup = item.group;
+          const group = document.createElement('div');
+          group.className = 'result-group';
+          group.textContent = item.group;
+          results.appendChild(group);
+        }
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.dataset.index = String(i);
+        if (i === selected) link.classList.add('selected');
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        const detail = document.createElement('small');
+        detail.textContent = item.text;
+        link.append(title, detail);
+        link.addEventListener('mouseenter', () => { selected = i; paintSelection(); });
+        results.appendChild(link);
+      });
+    };
+    const paintSelection = () => $$('a', results).forEach((link, i) => link.classList.toggle('selected', i === selected));
+    const open = () => { overlay.hidden = false; input.value = ''; selected = 0; render(); input.focus(); };
+    const close = () => { overlay.hidden = true; };
+    const toggle = () => { if (overlay.hidden) open(); else close(); };
+
+    $$('[data-search-open]').forEach((button) => button.addEventListener('click', open));
+    $$('[data-search-close]', overlay).forEach((button) => button.addEventListener('click', close));
+    overlay.addEventListener('mousedown', (event) => { if (event.target === overlay) close(); });
+    input.addEventListener('input', () => { selected = 0; render(); });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); selected = (selected + 1) % Math.max(matches.length, 1); paintSelection(); }
+      else if (event.key === 'ArrowUp') { event.preventDefault(); selected = (selected + matches.length - 1) % Math.max(matches.length, 1); paintSelection(); }
+      else if (event.key === 'Enter') { event.preventDefault(); if (matches[selected]) window.location.href = matches[selected].href; }
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); toggle(); }
+      else if (event.key === 'Escape') { close(); closeMenu(); }
+    });
+  }
+
+  /* ---- mobile menu --------------------------------------------------------- */
+  const menu = $('[data-menu]');
+  const closeMenu = () => { if (menu) { menu.classList.remove('shown'); menu.setAttribute('aria-hidden', 'true'); } };
+  if (menu) {
+    $$('[data-menu-open]').forEach((button) => button.addEventListener('click', () => { menu.classList.add('shown'); menu.setAttribute('aria-hidden', 'false'); }));
+    $$('[data-menu-close], a', menu).forEach((button) => button.addEventListener('click', closeMenu));
+  }
+
+  /* ---- footer clone box ---------------------------------------------------- */
+  $$('[data-copy-clone]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const pre = $('pre', button.closest('.clone'));
+      if (pre) copyText(pre.textContent, button);
+    });
+  });
+})();
+</script>
 </body>
 </html>

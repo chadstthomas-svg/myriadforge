@@ -151,12 +151,17 @@ fall back to the host CPU automatically — a graph pure MYRIAD rejects runs on
 - [docs/NCS2_ROADMAP.md](docs/NCS2_ROADMAP.md) — the Myriad X lane (workstreams WS0–WS6).
 - [Rack Lab Break Room](https://chadstthomas-svg.github.io/myriadforge/) — the model lineup, live demos, and industry examples.
 - [MyriadForge hardware site](https://chadstthomas-svg.github.io/myriadforge/hardware/) — architecture, benchmarks, and stick setup.
+- [Use-case guide](https://chadstthomas-svg.github.io/myriadforge/use-cases/) — twelve measured use cases,
+  one page each with the exact setup, the exact commands, the measured numbers and the honest limits.
+  Generated into `docs/use-cases/` from `tools/usecase_guide/cases.py`; every number traces to a linked
+  verdict file or campaign note.
 
 ## Development
 
 ```powershell
 uv sync
 uv run pytest        # hardware-free contract + sim + shim tests
+python tools/usecase_pages.py   # regenerate the use-case guide (exit 1 on an unstyled class, a dangling tab, a broken link)
 ```
 
 Hardware-dependent paths are exercised by the pilots themselves inside the isolated
