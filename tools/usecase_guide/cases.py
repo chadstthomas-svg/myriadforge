@@ -1,11 +1,14 @@
-"""Content of the twelve use-case pages (docs/use-cases/<slug>/).
+"""Content of the use-case pages (docs/use-cases/<slug>/).
 
 Commands follow each tool's own documented usage and were checked against its
 argparse on 2026-12-20; the whisper and pollen recipes were re-executed on both
-sticks that day. Every number traces to a verdict file, a measurement JSON or
-the linked research note — not to a summary table. The list order is the
-home-page card order — the three featured (dark) cards are placed so the
-3-column grid fills without a hole (12 cards + 3 extra row-spans = 15 cells).
+sticks that day, the four NCS1 lab bundles (intent, voice, forms, grounding)
+were replayed on their labelled test sets, and the NCS2 static embedder's
+single-query command was run on both backends. Every number traces to a verdict
+file, a measurement JSON or the linked research note — not to a summary table.
+The list order is the home-page card order — the three featured (dark) cards
+are placed so the 3-column grid fills without a hole (18 cards + 3 extra
+row-spans = 21 cells).
 """
 from __future__ import annotations
 
@@ -21,6 +24,19 @@ V2 = f"{GH}/blob/main/tools/ncs2/measurements/verify-2026"
 V1 = f"{GH}/blob/main/tools/ncs1/measurements/verify-2026"
 # The lab bundles run through device.py / eval_*.py inside the NCS1 Python 3.7 venv.
 LAB = "$lane = (Resolve-Path tools/ncs1).Path\n$lab = 'labs/shave_models'\n"
+# Committed lab records: each bundle's evaluation, its manifest, and the 2026-12-20 replay
+BUNDLE = f"{GH}/blob/main/labs/shave_models/bundles"
+RERUN = "device-evaluation-2026-12-20.json"
+EMBEDDER = f"{GH}/blob/main/tools/ncs2/measurements/static-embedder"
+# The labelled replays read the fixtures fetch_data.py downloads.
+DATA = "$data = 'D:/models/ncs-shave-research'  # the fetch_data.py cache directory\n"
+# What the 2020.3 runtime prints around a device session, and what the timings cover.
+NOISE = ("The 2020.3 runtime prints <code>[E:] [BSL] found 0 ioexpander device</code> on every run, and "
+         "sometimes <code>XLinkResetRemote:249 can't wait dispatcherClosedSem</code> as the process exits. "
+         "Both are normal on this host: the exit code stays 0 and the result is unaffected.")
+SCOPE = ("Latency is a synchronous batch-one call after five warm-ups, in one device session per model. "
+         "Host feature extraction and model load are outside it: cold network load took 1.64–1.89 s in the "
+         "committed records and 1.38–1.45 s in the re-run.")
 # The campaign tools carry the research workspace's paths; say so wherever they are used.
 CAMPAIGN_PATHS = (
     "The campaign tools keep their own paths: the verifiers cache IR and write verdicts under "
@@ -40,6 +56,24 @@ def table(tag, title, text, headers, rows, note=None, bullets=()):
 
 def notes(tag, title, text, callouts):
     return {"kind": "notes", "tag": tag, "title": title, "text": text, "callouts": callouts}
+
+
+def replay(family: str) -> tuple[str, str, str]:
+    """The labelled replay of one lab bundle, as the lab README documents it (one family at a time)."""
+    return (f"{family}-replay.ps1", "ps",
+            "# rewrites device-evaluation.json in the bundle: copy the bundle first\n"
+            + LAB + DATA
+            + f"& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/{family}\" `\n"
+              f"  --toolchain $lane --test \"$data/{family}-test.npz\"")
+
+
+def lab_evidence(family: str) -> list[tuple[str, str]]:
+    """The four records behind a lab-bundle page."""
+    return [("Committed evaluation", f"{BUNDLE}/{family}/device-evaluation.json"),
+            ("Re-run 2026-12-20", f"{BUNDLE}/{family}/{RERUN}"),
+            ("Model manifest", f"{BUNDLE}/{family}/model.json"),
+            ("device.py", f"{GH}/blob/main/labs/shave_models/device.py"),
+            ("Lab README", f"{GH}/blob/main/labs/shave_models/README.md")]
 
 
 CASES: list[dict] = [
@@ -742,6 +776,391 @@ CASES: list[dict] = [
                      ("Boundary fix", f"{GH}/blob/main/tools/finalize_tflite_boundary.py"),
                      ("NCS1 verifier", f"{GH}/blob/main/tools/ncs1/verify_2026_ncs1.py"),
                      ("NCS2 verifier", f"{GH}/blob/main/tools/ncs2/verify_2026.py")],
+    },
+    {
+        "slug": "break-room", "title": "Rack Lab workflows", "role": "NCS1",
+        "brand": "MagicEightBall · BankShot", "glyph": "layers",
+        "status": "verified", "sticks": "NCS1",
+        "card": "Rack Lab&rsquo;s five compact models — decisions, source retrieval, speech gating, speech "
+                "synthesis and restartable streams — with eleven industry workflows and <b>the parts that ran "
+                "on a physical NCS1</b>.",
+        "h1": "The Break Room — Rack Lab&rsquo;s models and the work that reached the stick",
+        "lead": "The Break Room is Rack Lab&rsquo;s model home inside this site: five compact models, eleven "
+                "industry workflows across automotive, facilities and retail, and a live browser search. Most of "
+                "it runs on the CPU or in the page. The commands below are the documented way in; the table "
+                "lists what has a physical NCS1 record.",
+        "keywords": "rack lab break room magiceightball bankshot railshot breakshot cueball industry workflow automotive recall",
+        "rows": [
+            code("Try it", "Service-intake preview, then your own events",
+                 "From a clean checkout with Python 3.11 or newer. The demo opens a recall reference and approves it, "
+                 "reopens the journal, retrieves the exact prior reply and applies a hold. Both commands were re-run "
+                 "on 2026-12-20; every decision came back with <code>backend: cpu</code>.",
+                 [("1-install.ps1", "ps", "python -m pip install \".[racklab,racklab-tuning]\""),
+                  ("2-demo.ps1", "ps", "myriadforge racklab demo"),
+                  ("3-run.ps1", "ps",
+                   "# one JSON object per line from a trusted local caller\n"
+                   "myriadforge racklab run --journal automotive.sqlite < events.jsonl"),
+                  ("events.jsonl", "json",
+                   "{\"stream_id\":\"case-a\",\"seq\":1,\"event\":\"append\",\"text\":\"2016 Ford F-150 door latch freezes. Find recall 17V652.\"}\n"
+                   "{\"stream_id\":\"case-a\",\"seq\":2,\"event\":\"approve\"}\n"
+                   "{\"stream_id\":\"case-a\",\"seq\":3,\"event\":\"hold\"}"),
+                  ("reply.json", "json",
+                   "# the second event's result, expanded; the reference URL is omitted\n"
+                   "{\n  \"decision\": {\n    \"backend\": \"cpu\",\n    \"needle_tokens\": 21,\n"
+                   "    \"pack_version\": \"automotive-service-preview.1\",\n"
+                   "    \"proposal\": \"review_service_reference\",\n"
+                   "    \"reason\": \"Reference and approval verified for staff review\",\n"
+                   "    \"references\": [\n"
+                   "      {\"id\": \"17V652\", \"kind\": \"recall_lookup\", \"title\": \"NHTSA campaign 17V652\"}\n    ],\n"
+                   "    \"route\": \"recall_lookup\",\n    \"status\": \"proposed\",\n"
+                   "    \"subject\": {\"make\": \"Ford\", \"model\": \"F-150\", \"year\": 2016}\n  },\n"
+                   "  \"ok\": true,\n  \"schema\": \"racklab.result/1\",\n  \"seq\": 2,\n  \"stream_id\": \"case-a\"\n}")],
+                 bullets=["Three events in, three results out: <code>needs_approval</code>, then <code>proposed</code>, then <code>held</code>",
+                          "The proposal cites its source — an NHTSA campaign with a link",
+                          "The <a href=\"../../break-room/index.html\">Break Room</a> has the model lineup, the live search and the workflow pages"]),
+            table("On the stick", "What has a physical NCS1 record",
+                  "Two Rack Lab workloads reached a physical NCS1; everything else in the Break Room runs on the "
+                  "CPU or in the browser.",
+                  ["Workload", "Where", "Recorded result"], [
+                      ["Automotive policy head — <code>gather</code>, 32 slots, no learned parameters", "NCS1",
+                       f"{num('32 of 32')} Boolean assignments; warm batch p50 {num('2.3986 ms')} over six samples. "
+                       "Routing and evidence stayed on the host."],
+                      ["BankShot Search, field notes — five editorial cases, scoped ranking", "NCS1",
+                       "Four of five targets in the top ten: three at rank 1, one at rank 2, the fifth below it. "
+                       "Median of seven timed requests per case: 11.5–15.3 ms."],
+                      ["BankShot live search, industry workflows, CueBall samples", "browser or CPU",
+                       "No stick needed — open them from the Break Room."]],
+                  note="The smoke record is a development smoke of the Boolean head only; the field notes are "
+                       "editorial examples, not a holdout."),
+            code("Reproduce", "Compile the policy head, qualify it on the NCS1",
+                 "The head is an exact Boolean policy compiled to a static graph. Step 1 was re-run on 2026-12-20 "
+                 "(Python 3.13 with onnx and sentencepiece) and produced a byte-identical <code>model.onnx</code> "
+                 "to the one named in the committed smoke record — SHA-256 <code>de21322e…</code>, 142 bytes. "
+                 "Step 2 was not re-run: the qualifier wants the NCS1 to be the only stick on the USB bus and "
+                 "stops when the NCS2 is attached as well (<code>Expected one cold NCS1 … Windows reported "
+                 "['2485', '2150']</code>).",
+                 [("1-compile.ps1", "ps",
+                   "python labs/shave_models/boolean/build.py src/myriadforge/racklab/packs/policy.json out/auto-head `\n"
+                   "  --variant gather --slots 32"),
+                  ("2-qualify.ps1", "ps",
+                   "# NCS1 Python 3.7 venv; --out must be a new file\n"
+                   f"{NCS1} tools\\qualify_racklab_ncs1.py out\\auto-head `\n"
+                   "  --toolchain tools\\ncs1 --out out\\auto-head\\physical.json")],
+                 bullets=["The compiled policy is 142 bytes of ONNX — a rule, not a trained network",
+                          "Retrieval, routing and journaling were outside the NCS1 smoke"]),
+            notes("Around the Break Room", "Where each model leads",
+                  "Five models, one page each — all inside this site.",
+                  [("MagicEightBall · BankShot Search",
+                    "Structured decisions and source retrieval. Try the <a href=\"../../bankshot/index.html\">live "
+                    "browser search</a>, read the <a href=\"../../bankshot/field-notes/index.html\">physical NCS1 "
+                    "field notes</a>, or start with the <a href=\"../decisions/\">typed-decisions use case</a>."),
+                   ("BreakShot Listen · CueBall Voice",
+                    "Voice activity detection and compact speech — the <a href=\"../podcast-vad/\">speech-gating</a> "
+                    "and <a href=\"../tts/\">speech-synthesis</a> use cases."),
+                   ("RailShot Stream · the workflows",
+                    "Restartable text streams under the eleven "
+                    "<a href=\"../../workflows/index.html\">industry workflows</a>; the stick results per workload "
+                    "are on the <a href=\"../../hardware/benchmarks/index.html\">benchmark page</a>.")]),
+        ],
+        "evidence": [("Rack Lab automotive guide", f"{GH}/blob/main/docs/RACKLAB_AUTOMOTIVE.md"),
+                     ("CPU demo record", f"{GH}/blob/main/docs/workflows/automotive-preview.json"),
+                     ("NCS1 head smoke record", f"{GH}/blob/main/docs/workflows/automotive-ncs1-smoke.json"),
+                     ("BankShot NCS1 field notes", f"{GH}/blob/main/docs/bankshot/field-notes/ncs1-results.json"),
+                     ("Field-note cases", f"{GH}/blob/main/docs/bankshot/field-notes/cases.json"),
+                     ("Head compiler", f"{GH}/blob/main/labs/shave_models/boolean/build.py"),
+                     ("NCS1 qualifier", f"{GH}/blob/main/tools/qualify_racklab_ncs1.py"),
+                     ("racklab CLI", f"{GH}/blob/main/src/myriadforge/racklab/commands.py")],
+    },
+    {
+        "slug": "text-embeddings", "title": "Text embeddings", "role": "NCS2",
+        "brand": "static embedder · 5,120 dims", "glyph": "dots",
+        "status": "verified", "sticks": "NCS2",
+        "card": "A whole text-embedding encoder in one FP16 graph on the NCS2 — the table, the pooling, the "
+                f"keyword weights and the normalization — at <b>{num('10.6 ms')} median per query</b>, with "
+                "cosine 0.9999995 against the CPU path.",
+        "h1": "Text embeddings — a full static encoder in one NCS2 graph",
+        "lead": "The NCS2 runs the complete learned encoder in one FP16 MYRIAD graph. The host tokenizes English "
+                "text and counts tokens; the stick applies the embedding table, pools token contributions, applies "
+                "the keyword weights and returns a normalized vector — cosine search stays on the host. The "
+                "retrieval scores below come from the committed physical-device reports; the single-query command "
+                "was re-run on 2026-12-20 with both backends.",
+        "keywords": "text embeddings semantic search retrieval static embedder embeddinggemma vector ncs2 myriad x",
+        "rows": [
+            table("Measured", "Retrieval quality on the physical NCS2",
+                  "nDCG@10 over 50 queries against 384 documents per sample. Latency is the median and p95 of 24 "
+                  "warmed batch-one calls (12 documents, 12 queries) including tokenization, on an i7-12650H host.",
+                  ["Encoder", "Dims", "SciFact", "HotpotQA", "Median / p95"], [
+                      ["Table + keyword weights · NCS2", num("5,120"), num("0.864"), num("0.944"),
+                       f"{num('10.61 ms')} / {keep('11.66 ms')}"],
+                      ["Static table · NCS2", num("1,024"), num("0.808"), num("0.915"),
+                       f"{num('9.85 ms')} / {keep('10.31 ms')}"],
+                      ["Distilled table · NCS2", num("256"), num("0.725"), num("0.802"),
+                       f"{num('4.22 ms')} / {keep('4.90 ms')}"],
+                      ["EmbeddingGemma 2 · CPU teacher", num("768"), num("0.919"), num("0.967"),
+                       f"{num('142.57 ms')} / {keep('198.27 ms')}"],
+                      ["EmbeddingGemma 2 at 256 dims · CPU", num("256"), num("0.878"), num("0.954"), "—"]],
+                  note="On the six Rack Lab queries in the reports the NCS2 model put the expected result first "
+                       "on all six (nDCG@10 1.0); the base table on the CPU managed five (0.905)."),
+            code("Run it", "One query in, one 5,120-dim vector out",
+                 "The device step uses the NCS2 lane&rsquo;s Python 3.10 runtime. It needs <code>tokenizers</code>, "
+                 "which that venv does not install by default — step 1 adds it beside the pinned inputs instead "
+                 "of into the venv. The inputs (the embedding table, its tokenizer and the fitted keyword weights) "
+                 "are listed in the research note. Steps 1–2 were re-run on 2026-12-20; step 3 is the measurement "
+                 "as the research note documents it and was not repeated.",
+                 [("1-setup.ps1", "ps",
+                   "$scratch = 'C:/path/to/scratch'  # the pinned inputs listed in docs/NCS2_STATIC_EMBEDDER.md\n"
+                   f"{NCS2} -m pip install --target \"$scratch/py\" tokenizers==0.22.2\n"
+                   "$env:PYTHONPATH = \"$PWD/src;$scratch/py\""),
+                  ("2-encode.ps1", "ps",
+                   f"{NCS2} -m apps.static_embedder \"$scratch/tokenizer.json\" \"$scratch/base1024-fp16.npy\" `\n"
+                   "  \"Find the service procedure for a brake rotor\" `\n"
+                   "  --backend myriad --lexical-weights \"$scratch/scifact-lexical4096.npy\""),
+                  ("output.json", "json",
+                   "# the embedding array is shortened here\n"
+                   "{\n  \"runtime\": {\n    \"device\": \"Intel Movidius Myriad X VPU\",\n"
+                   "    \"runtime\": \"2022.3.1-9227-cf2c7da5689-releases/2022/3\",\n    \"shaves\": 16\n  },\n"
+                   "  \"embedding\": [ ... ]\n}"),
+                  ("3-measure.ps1", "ps",
+                   "# the full retrieval measurement behind the table: SciFact, then HotpotQA\n"
+                   f"{NCS2} -m tools.ncs2.measure_static_embedder $scratch --variant hybrid\n"
+                   f"{NCS2} -m tools.ncs2.measure_static_embedder $scratch --dataset hotpot --variant hybrid")],
+                 bullets=["Re-run 2026-12-20: a unit vector (norm 0.999975), identical across two runs",
+                          "The same command with <code>--backend cpu</code> agreed to cosine 0.9999999",
+                          "Across the two measurement samples the stick&rsquo;s worst cosine against its CPU "
+                          "reference was 0.9999995"]),
+            notes("Limits", "Read before you build an index on this",
+                  "What the reports do and do not establish.",
+                  [("Parity is unresolved",
+                    "The stick trailed the 768-dim teacher by 0.055 nDCG on SciFact (95% bootstrap −0.1208 to "
+                    "+0.0032) and by 0.023 on HotpotQA (−0.0540 to +0.0059). Both intervals cross zero. The stick "
+                    "and the CPU path returned the same aggregate scores on both samples."),
+                   ("What 5,120 dimensions cost",
+                    "The vectors need 6.7× as many stored values per document as the full teacher. The weights "
+                    "are 59.6 MiB of FP16 semantic weights — 31,254,528 parameters — plus a 16 KiB keyword table."),
+                   ("A quirk the graph design avoids",
+                    "The first graph gathered token vectors by ID and produced wrong vectors for native high "
+                    "token IDs during the hardware probe. The deployed graph computes a token histogram and one "
+                    "learned matrix multiply instead — the same sum of token vectors, without the Gather."),
+                   ("Contract",
+                    "An index and its query encoder must share the table, tokenizer and frequency weights. The "
+                    "semantic input is capped at 128 WordPieces; the keyword input uses the first 128 matched "
+                    "words.")]),
+        ],
+        "evidence": [("Research note", f"{GH}/blob/main/docs/NCS2_STATIC_EMBEDDER.md"),
+                     ("SciFact · table + keywords", f"{EMBEDDER}/scifact-hybrid-physical-16.json"),
+                     ("HotpotQA · table + keywords", f"{EMBEDDER}/hotpot-hybrid-physical-16.json"),
+                     ("SciFact · static table", f"{EMBEDDER}/scifact-static1024-physical-16.json"),
+                     ("HotpotQA · static table", f"{EMBEDDER}/hotpot-static1024-physical-16.json"),
+                     ("SciFact · distilled", f"{EMBEDDER}/scifact-distilled-physical-16.json"),
+                     ("HotpotQA · distilled", f"{EMBEDDER}/hotpot-distilled-physical-16.json"),
+                     ("Single-query re-run", f"{EMBEDDER}/single-query-2026-12-20.json"),
+                     ("Encoder CLI", f"{GH}/blob/main/apps/static_embedder/__main__.py"),
+                     ("Measurement tool", f"{GH}/blob/main/tools/ncs2/measure_static_embedder.py")],
+    },
+    {
+        "slug": "intent-routing", "title": "Intent routing", "role": "NCS1",
+        "brand": "intent · 91 SLURP labels", "glyph": "branch",
+        "status": "verified", "sticks": "NCS1",
+        "card": "A hashed-text router trained on SLURP: one 4,096-wide feature vector in, one of 91 intents out — "
+                f"<b>{num('80.1%')} on 2,967 held-out utterances</b> at {num('3.08 ms')} p95 on the NCS1.",
+        "h1": "Intent routing — 91 intents from a 4,096-wide text vector",
+        "lead": "The intent bundle routes a novel English utterance to one of 91 intents learned from the SLURP "
+                "dataset. The host hashes the text into a 4,096-wide feature vector; the stick runs the whole "
+                "classifier and returns a label. Its labelled test set was replayed on the NCS1 on 2026-12-20: "
+                "2,376 of 2,967, the same count as the committed record.",
+        "keywords": "intent classification routing slurp text nlu utterance command understanding",
+        "rows": [
+            code("Run it", "One utterance in, one intent out",
+                 "The interpreter and the <code>tools/ncs1</code> toolchain can come from any checkout with a "
+                 "working 2020.3.2 installation — the 2026-12-20 run used one. The device name carries its USB "
+                 "port path, so yours will differ.",
+                 [("1-route.ps1", "ps",
+                   LAB + "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/intent\" `\n"
+                   "  --toolchain $lane --text \"what will the weather be tomorrow\""),
+                  ("output.json", "json",
+                   "{\n  \"model\": \"intent\",\n  \"device\": \"MYRIAD.1.2-ma2450\",\n  \"proposal\": \"weather_query\"\n}"),
+                  ("2-second.ps1", "ps",
+                   LAB + "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/intent\" `\n"
+                   "  --toolchain $lane --text \"turn on the kitchen lights\""),
+                  ("output-2.json", "json",
+                   "{\n  \"model\": \"intent\",\n  \"device\": \"MYRIAD.1.2-ma2450\",\n  \"proposal\": \"iot_hue_lighton\"\n}"),
+                  replay("intent")],
+                 bullets=["804,187 parameters; 91 labels seen in training",
+                          "Agrees with the FP32 reference on every held-out utterance",
+                          "A route in 2–3 ms once the network is loaded"]),
+            table("Measured", "Held-out SLURP test split, 2,967 utterances",
+                  "Official SLURP train/validation/test splits are kept after text deduplication. One held-out "
+                  "example carries a label that never appears in training and counts as a miss.",
+                  ["Run", "Correct", "p50", "p95", "Agrees with FP32 reference"], [
+                      ["Committed record", f"{num('2,376')} / 2,967 (80.1%)", num("2.60 ms"), num("3.08 ms"),
+                       f"{num('1.0')} · max logit error 0.0094"],
+                      ["Re-run 2026-12-20", f"{num('2,376')} / 2,967", num("2.14 ms"), num("2.41 ms"), num("1.0")]]),
+            notes("Limits", "Read before you ship",
+                  "What the number covers, and what the runtime prints.",
+                  [("A route, nothing more",
+                    "The model produces a route only — no slot values, no arguments. Free dictation and typed "
+                    "voice arguments remain open in the lab&rsquo;s own notes."),
+                   ("Timing scope", SCOPE),
+                   ("Runtime noise", NOISE)]),
+        ],
+        "evidence": lab_evidence("intent") + [("SLURP dataset", "https://github.com/pswietojanski/slurp")],
+    },
+    {
+        "slug": "voice-commands", "title": "Voice commands", "role": "NCS1",
+        "brand": "voice · 8 isolated words", "glyph": "mic",
+        "status": "verified", "sticks": "NCS1",
+        "card": "Eight isolated English commands on held-out speakers: <b>90.7% on 901 recordings</b> at "
+                f"{num('3.89 ms')} p95 on the NCS1, from a one-second clip.",
+        "h1": "Voice commands — eight isolated words at 90.7% on held-out speakers",
+        "lead": "The voice bundle classifies a pre-segmented, one-second clip as one of eight words: down, go, "
+                "left, no, right, stop, up, yes. It was trained on the eight-word Speech Commands excerpt with a "
+                "seeded-by-speaker split, so the test speakers are unseen. Its labelled test set was replayed on "
+                "the NCS1 on 2026-12-20: 817 of 901, the same count as the committed record.",
+        "keywords": "voice command isolated word speech commands audio classification control",
+        "rows": [
+            code("Run it", "One clip in, one word out",
+                 "The clip must be mono 16-bit PCM at 16 kHz, up to one second; the model always answers with one "
+                 "of its eight words. Both clips below were run on 2026-12-20. The fetch step is the lab "
+                 "README&rsquo;s — the excerpt was already on this machine, so it was not repeated.",
+                 [("1-yes.ps1", "ps",
+                   DATA + "$clip = \"$data/cache/mini_speech_commands/mini_speech_commands/yes/004ae714_nohash_0.wav\"\n"
+                   + LAB + "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/voice\" `\n"
+                   "  --toolchain $lane --wav $clip"),
+                  ("output.json", "json",
+                   "{\n  \"model\": \"voice\",\n  \"device\": \"MYRIAD.1.2-ma2450\",\n  \"proposal\": \"yes\"\n}"),
+                  ("2-stop.ps1", "ps",
+                   DATA + "$clip = \"$data/cache/mini_speech_commands/mini_speech_commands/stop/012c8314_nohash_0.wav\"\n"
+                   + LAB + "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/voice\" `\n"
+                   "  --toolchain $lane --wav $clip"),
+                  ("output-2.json", "json",
+                   "{\n  \"model\": \"voice\",\n  \"device\": \"MYRIAD.1.2-ma2450\",\n  \"proposal\": \"stop\"\n}"),
+                  ("fetch.ps1", "ps",
+                   "# download and digest-check the excerpt once\n" + DATA + LAB
+                   + "python \"$lab/fetch_data.py\" voice --cache $data"),
+                  replay("voice")],
+                 bullets=["296,120 parameters; 901 recordings from held-out speakers",
+                          "Agrees with the FP32 reference on every recording",
+                          "The network loads in 1.4–1.8 s; a clip classifies in about 3 ms"]),
+            table("Measured", "Held-out speakers, 901 recordings",
+                  "Speech Commands uses a seeded-by-speaker hash split.",
+                  ["Run", "Correct", "p50", "p95", "Agrees with FP32 reference"], [
+                      ["Committed record", f"{num('817')} / 901 (90.7%)", num("3.40 ms"), num("3.89 ms"),
+                       f"{num('1.0')} · max logit error 0.0284"],
+                      ["Re-run 2026-12-20", f"{num('817')} / 901", num("2.88 ms"), num("3.14 ms"), num("1.0")]]),
+            notes("Limits", "Read before you ship",
+                  "What this is, and what it is not.",
+                  [("Not ASR",
+                    "Eight words, always one of them — there is no rejection and no free speech. For wake words "
+                    "on both sticks see <a href=\"../keyword-spotting/\">keyword spotting</a>; for spoken "
+                    "requests with typed arguments see the <a href=\"../voice-to-tool/\">voice-to-tool student</a>."),
+                   ("Timing scope", SCOPE),
+                   ("Runtime noise", NOISE)]),
+        ],
+        "evidence": lab_evidence("voice") + [("Speech Commands dataset",
+                                              "https://www.tensorflow.org/datasets/catalog/speech_commands")],
+    },
+    {
+        "slug": "form-localization", "title": "UI control localization", "role": "NCS1",
+        "brand": "forms · 4 roles from pixels", "glyph": "target",
+        "status": "verified", "sticks": "NCS1",
+        "card": "Find a button, a text field, a checkbox and a radio button from pixels: "
+                f"<b>{num('89.2%')} of 360 point checks</b> on 90 unseen form renders at {num('45.49 ms')} p95.",
+        "h1": "UI control localization — four controls located from a single image",
+        "lead": "The forms bundle reads an image of a form, resized to a single-channel 128×192 input, and returns "
+                "a point for each of four roles: button, text box, checkbox, radio button. The host maps the points "
+                "back to the picture&rsquo;s own pixel dimensions. On 90 new randomized Windows Forms renders it "
+                "passed 321 of 360 point-in-box checks — the same count when the test set was replayed on the NCS1 "
+                "on 2026-12-20.",
+        "keywords": "ui form localization controls button textbox checkbox radio vision desktop automation pixels",
+        "rows": [
+            code("Run it", "One image in, four points out",
+                 "The points are pixel coordinates in the image&rsquo;s own size — here a 384×256 render. The "
+                 "model assumes every role is visible. Both commands were run on 2026-12-20; the output is shown "
+                 "expanded.",
+                 [("1-locate.ps1", "ps",
+                   LAB + DATA + "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/forms\" `\n"
+                   "  --toolchain $lane --image \"$data/forms/form-0.png\""),
+                  ("output.json", "json",
+                   "{\n  \"device\": \"MYRIAD\",\n  \"points\": {\n    \"button\": [268, 212],\n    \"textbox\": [268, 12],\n"
+                   "    \"checkbox\": [212, 100],\n    \"radio\": [220, 100]\n  }\n}"),
+                  replay("forms")],
+                 bullets=["19,252 parameters; four 32×48 heatmaps out, one per role",
+                          "Buttons and text boxes located on all 90 test images; checkboxes and radio buttons carry the misses",
+                          "About 41–45 ms per image once the network is loaded"]),
+            table("Measured", "90 unseen renders, four checks each",
+                  "Each image is scored with four point-in-box checks, one per role.",
+                  ["Run", "Checks correct", "Button · text box · checkbox · radio", "p50 / p95 per image"], [
+                      ["Committed record", f"{num('321')} / 360 (89.2%)", "90 · 90 · 65 · 76 out of 90",
+                       f"{num('43.91 ms')} / {keep('45.49 ms')}"],
+                      ["Re-run 2026-12-20", f"{num('321')} / 360", "90 · 90 · 65 · 76 out of 90",
+                       f"{num('40.92 ms')} / {keep('41.37 ms')}"]],
+                  note="The device matched the FP32 reference&rsquo;s exact grid point on 98.3% of checks (max "
+                       "logit error 0.1426) — the only one of the four lab bundles that does not agree everywhere."),
+            notes("Limits", "Read before you point it at a real screen",
+                  "What the 89.2% covers.",
+                  [("Same renderer, new layouts",
+                    "The test images come from the same Windows Forms renderer and layout generator as training. "
+                    "General desktop screenshots, absent controls and repeated roles remain open."),
+                   ("Timing scope", SCOPE),
+                   ("Runtime noise", NOISE)]),
+        ],
+        "evidence": lab_evidence("forms") + [("Forms renderer", f"{GH}/blob/main/labs/shave_models/render_forms.ps1")],
+    },
+    {
+        "slug": "browser-grounding", "title": "Browser target ranking", "role": "NCS1",
+        "brand": "grounding · 7,265 params", "glyph": "eye",
+        "status": "experimental", "sticks": "NCS1",
+        "card": "An honest negative: a 7,265-parameter ranker picks the right browser control on "
+                f"<b>{num('7.4%')} of held-out Mind2Web steps</b> — because the target only reaches its "
+                "32-candidate shortlist on 22% of them.",
+        "h1": "Browser target ranking — fast, faithful, and not yet useful",
+        "lead": "The grounding bundle ranks DOM candidates for a task such as “Open the reading list”, using the "
+                "task text, earlier actions and up to 32 controls. On the stick it is numerically faithful and "
+                "takes about 2.5 ms. On 310 held-out Mind2Web steps it picks the right control 23 times — the "
+                "same count when the test set was replayed on the NCS1 on 2026-12-20 — so it is published as an "
+                "experimental result with its bottleneck named.",
+        "keywords": "browser grounding dom candidate ranking mind2web automation agent experimental negative",
+        "rows": [
+            code("Run it", "One screen description in, one control out",
+                 "The input is UTF-8 JSON: a task, optional history, and the controls in accessibility order, each "
+                 "with a unique ID. This is the lab README&rsquo;s example; run on 2026-12-20, the ranker chose the "
+                 "“Reading list” link.",
+                 [("controls.json", "json",
+                   "{\n  \"task\": \"Open the reading list\",\n  \"controls\": [\n"
+                   "    {\"id\": \"a\", \"name\": \"Download\", \"role\": \"button\", \"clickable\": true},\n"
+                   "    {\"id\": \"b\", \"name\": \"Reading list\", \"role\": \"link\", \"clickable\": true}\n  ]\n}"),
+                  ("1-rank.ps1", "ps",
+                   LAB + "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/grounding\" `\n"
+                   "  --toolchain $lane --screen controls.json"),
+                  ("output.json", "json",
+                   "{\n  \"model\": \"grounding\",\n  \"device\": \"MYRIAD.1.2-ma2450\",\n  \"proposal\": \"b\"\n}"),
+                  replay("grounding")],
+                 bullets=["7,265 parameters; up to 32 candidates, 96 features each",
+                          "The stick and the FP32 reference chose the same candidate on all 310 held-out steps",
+                          "It returns an ID and stops — no click, no typing, no tool run"]),
+            table("Measured", "310 held-out Mind2Web steps, ten websites",
+                  "The steps carry recorded prior actions; steps with missing candidates count as misses.",
+                  ["Shortlist of up to 32 candidates", "Steps", "Share"], [
+                      ["Contains the correct target", num("68"), num("21.9%")],
+                      ["Learned ranker picks the target — committed record", num("23"), num("7.4%")],
+                      ["Learned ranker picks the target — re-run 2026-12-20", num("23"), num("7.4%")],
+                      ["First candidate picks the target (no model)", num("6"), num("1.9%")]],
+                  note="2.46 / 2.82 ms p50 / p95 per shortlist in the committed record, 2.04 / 2.30 ms in the "
+                       "re-run; agreement with the FP32 reference 1.0 (max logit error 0.0145)."),
+            notes("Why it fails", "The bottleneck is upstream of the ranker",
+                  "A faithful model at the wrong place in the pipeline.",
+                  [("The shortlist is the ceiling",
+                    "The correct target reached the 32-candidate shortlist on only 68 of 310 steps, so even a "
+                    "perfect ranker tops out at 21.9% on this input. The lab names that limit as the first thing "
+                    "to remove: score all eligible controls in blocks, count collapsed and hidden targets in the "
+                    "failure accounting, and evaluate a fresh site split."),
+                   ("What the score is not",
+                    "Not multi-step task completion: one-step proposals with recorded prior actions, over ten "
+                    "held-out websites, on the CC BY 4.0 Mind2Web recordings."),
+                   ("Runtime noise", NOISE)]),
+        ],
+        "evidence": lab_evidence("grounding") + [("Mind2Web dataset",
+                                                  "https://huggingface.co/datasets/osunlp/Mind2Web")],
     },
 ]
 

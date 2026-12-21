@@ -299,7 +299,8 @@ def footer(site: str, use_cases: list[tuple[str, str]]) -> str:
         "decisions": "Typed decisions", "object-detection": "Object detection",
         "podcast-vad": "Speech gating (VAD)", "tts": "Speech synthesis",
         "thermal-reliability": "Thermal & reliability", "mcp-integration": "MCP integration",
-        "voice-to-tool": "Voice-to-tool",
+        "voice-to-tool": "Voice-to-tool", "form-localization": "Form controls",
+        "browser-grounding": "Browser ranking",
     }
     research = [("Shave notes", repo("docs/shave/README.md")), ("Failure catalog", repo("docs/shave/FAILURES.md")),
                 ("Device quirks", repo("docs/shave/DEVICE_QUIRKS.md")),

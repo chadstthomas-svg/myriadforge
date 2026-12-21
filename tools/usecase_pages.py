@@ -17,6 +17,7 @@ not projected.
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -56,6 +57,11 @@ FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
         ("yolox.ps1", "ps",
          "# the full YOLOX-Tiny detector on the NCS2; boxes decode on the host\n"
          f"{cases.NCS2} tools\\vision\\yolox_decode.py --device"),
+        ("forms.ps1", "ps",
+         "# four control points from one form image\n"
+         f"{cases.LAB}{cases.DATA}"
+         "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/forms\" `\n"
+         "  --toolchain $lane --image \"$data/forms/form-0.png\""),
     ]),
     ("Voice", [
         ("voicetools.ps1", "ps",
@@ -69,6 +75,24 @@ FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
          "& $python cueball_voice.py --bundle model --backend myriad --toolchain $toolchain `\n"
          "  --espeak-dir 'C:/path/to/espeakng_loader' --out cueball.wav `\n"
          "  --text 'The cooling fan needs a replacement.'"),
+        ("voice-commands.ps1", "ps",
+         "# one one-second clip, one of eight words\n"
+         f"{cases.LAB}{cases.DATA}"
+         "$clip = \"$data/cache/mini_speech_commands/mini_speech_commands/yes/004ae714_nohash_0.wav\"\n"
+         "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/voice\" `\n"
+         "  --toolchain $lane --wav $clip"),
+    ]),
+    ("Language", [
+        ("intent.ps1", "ps",
+         cases.LAB +
+         "& \"$lane/.venv/Scripts/python.exe\" \"$lab/device.py\" \"$lab/bundles/intent\" `\n"
+         "  --toolchain $lane --text \"what will the weather be tomorrow\""),
+        ("embedder.ps1", "ps",
+         "# $scratch holds the pinned inputs listed in docs/NCS2_STATIC_EMBEDDER.md\n"
+         "$env:PYTHONPATH = \"$PWD/src;$scratch/py\"\n"
+         f"{cases.NCS2} -m apps.static_embedder \"$scratch/tokenizer.json\" \"$scratch/base1024-fp16.npy\" `\n"
+         "  \"Find the service procedure for a brake rotor\" `\n"
+         "  --backend myriad --lexical-weights \"$scratch/scifact-lexical4096.npy\""),
     ]),
     ("Decisions", [
         ("railshot.ps1", "ps",
@@ -79,6 +103,9 @@ FEATURES: list[tuple[str, list[tuple[str, str, str]]]] = [
          "$b = 'labs\\shave_models\\boolean'\n"
          f"& {cases.NCS1} $b\\runtime.py $b\\bundles\\magiceightball.m8b "
          "--release-stick ncs1 --text 'package missing. review authorized.'"),
+        ("racklab.ps1", "ps",
+         "# the Rack Lab service-intake preview (CPU)\n"
+         "myriadforge racklab demo"),
     ]),
     ("Search", [
         ("knn.ps1", "ps",
@@ -126,7 +153,8 @@ MODELS = [  # the strip under the hero: models measured on real sticks
     ("pollen", "NCS1 + NCS2 · 3.5–8.8 ms"), ("MobileNetV2", "NCS1 · vision gate"),
     ("MagicEightBall", "480-byte graph"), ("CueBall Voice", "NCS1 · 63 ms (v0.2)"),
     ("voicetools v2", "NCS1 · 19.2 ms p95"), ("EmbeddingGemma 2", "NCS2 · output projection"),
-    ("SmolLM2-135M", "NCS2 · hybrid decode"),
+    ("SmolLM2-135M", "NCS2 · hybrid decode"), ("Intent router", "NCS1 · 3.08 ms p95"),
+    ("Static embedder", "NCS2 · 11.7 ms p95"),
 ]
 
 ROADMAP = [  # designed, not yet demonstrated (or closed since the plan was written)
@@ -413,8 +441,11 @@ def build_page(index: int, base: str, page_css: str, script: str) -> str:
         + render.evidence_row(case["evidence"]) + _pager(index)
     )
     titles = [(c["title"], c["slug"]) for c in cases.CASES]
-    description = re.sub(r"<[^>]+>", "", case["lead"])
-    return render.document(case["h1"], description, body, render.nav("../../", "guide", search_index("../../")),
+    # <title> and the meta description take plain text: strip the lead's markup, then decode entities
+    plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s))  # noqa: E731
+    description = plain(case["lead"])
+    return render.document(plain(case["h1"]), description, body,
+                           render.nav("../../", "guide", search_index("../../")),
                            render.footer("../../", titles), [base, page_css], script)
 
 
