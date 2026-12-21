@@ -2,7 +2,9 @@
 
 The guide home is the site's landing page (docs/index.html); one self-contained
 page per use case lives under docs/use-cases/, and the old guide URL
-(docs/use-cases/index.html) forwards to the landing. Markup follows the design
+(docs/use-cases/index.html) forwards to the landing. docs/enterprise/index.html
+renders the readiness assessment (tools/usecase_guide/readiness.py): scores,
+options, gaps and the build-out backlog. Markup follows the design
 language of the laravel.com capture (21st.dev sections 01-12). Content lives in
 tools/usecase_guide/cases.py; markup, styles and artwork live beside it.
 
@@ -30,6 +32,7 @@ sys.path.insert(0, str(HERE / "usecase_guide"))
 import cases  # noqa: E402
 import charts  # noqa: E402
 import iso  # noqa: E402
+import readiness  # noqa: E402
 import render  # noqa: E402
 
 DOCS = HERE.parent / "docs"
@@ -254,9 +257,16 @@ def setup_section() -> str:
         anchor="setup")
 
 
+def readiness_marker(slug: str) -> str:
+    """The assessment's score for one card, with the assessment as provenance."""
+    score = readiness.READINESS[slug]["score"]
+    return (f'<span class="readiness" title="{html.escape(readiness.ASSESSMENT, quote=True)}" '
+            f'aria-label="Readiness {score} of 5">{score}/5</span>')
+
+
 def cards_section(site: str) -> str:
     cards = "".join(
-        f'<a class="uc-card{" featured" if case.get("featured") else ""}" href="{site}use-cases/{case["slug"]}/">'f'<span class="top"><span class="brand">{esc(case["brand"])}</span>{render.pill(case["status"], case["status"])}</span>'
+        f'<a class="uc-card{" featured" if case.get("featured") else ""}" href="{site}use-cases/{case["slug"]}/">'f'<span class="top"><span class="brand">{esc(case["brand"])}</span><span class="marks">{render.pill(case["status"], case["status"])}{readiness_marker(case["slug"])}</span></span>'
         f'<span class="quote">{case["card"]}</span>'
         f'<span class="foot"><span class="name">{esc(case["title"])}<span class="role">{esc(case["role"])}</span></span>'
         f'<span class="glyph">{render.glyph(case["glyph"])}</span></span></a>'
@@ -267,6 +277,8 @@ def cards_section(site: str) -> str:
         f"<h2>{len(cases.CASES)} use cases. Measured, not projected.</h2>"
         f'<p class="sub">Verified means reproduced with measured evidence. Experimental means it runs and the numbers '
         f'are still settling. Nothing here is projected.</p>'
+        f'<div class="explore-row" style="justify-content:center">'
+        f'{render.explore("Enterprise readiness · 2026-12-20 assessment", f"{site}enterprise/index.html", title=readiness.ASSESSMENT)}</div>'
         f'<div class="uc-grid">{cards}</div></div></section>'
     )
 
@@ -424,12 +436,14 @@ def _pager(index: int) -> str:
 
 def build_page(index: int, base: str, page_css: str, script: str) -> str:
     case = cases.CASES[index]
-    kicker = f"{case['status']} use case · {case['sticks']}"
+    score = readiness.READINESS[case["slug"]]["score"]
+    kicker = f"{case['status']} use case · {case['sticks']} · readiness {score}/5"
     first_code = next((i for i, spec in enumerate(case["rows"]) if spec["kind"] == "code"), None)
     hero_block = (
         '<section class="page-hero"><div class="hero-block container">'
         '<div class="backdrop" aria-hidden="true"></div>' + render.corners() + '<div class="hero-content">'
-        + render.bracket(kicker) + f"<h1>{esc(case['h1'])}</h1><p>{case['lead']}</p>"
+        + render.bracket(kicker, title=f"Readiness {score}/5 — {readiness.ASSESSMENT}")
+        + f"<h1>{esc(case['h1'])}</h1><p>{case['lead']}</p>"
         + '<div class="actions">' + render.button("Run it", "#run", "primary", size="sm")
         + render.button("Evidence", "#evidence", "secondary", size="sm", icon="diagonal")
         + "</div></div></div></section>"
@@ -447,6 +461,135 @@ def build_page(index: int, base: str, page_css: str, script: str) -> str:
     return render.document(plain(case["h1"]), description, body,
                            render.nav("../../", "guide", search_index("../../")),
                            render.footer("../../", titles), [base, page_css], script)
+
+
+# ----------------------------------------------------------- enterprise ----
+# docs/enterprise/index.html — the readiness assessment as a page. Scores are
+# the assessment's judgements and are labelled as such wherever they appear;
+# the measured numbers they sit beside stay untouched.
+_KIND_META = {
+    "code": ("Code", "Repo work, buildable and checkable from the checkout alone — no stick time booked."),
+    "docs": ("Docs", "Published notes an evaluator can read before deployment; every number in them "
+                     "traces to committed evidence."),
+    "device": ("Device", "Runs on real silicon. Each item needs a preregistered run — the gate fixed "
+                         "in advance, the result recorded as measured."),
+}
+
+
+def enterprise_hero() -> str:
+    lead = (
+        f"Readiness and potential scores are the judgement of the {readiness.ASSESSMENT}, weighed "
+        f"against committed evidence — not new measurements. The table below places all "
+        f"{len(cases.CASES)} use cases at their cheapest measured footprint, names the first build "
+        "item that raises each score, and lays out the full build-out backlog.")
+    return (
+        '<section class="page-hero"><div class="hero-block container">'
+        '<div class="backdrop" aria-hidden="true"></div>' + render.corners() + '<div class="hero-content">'
+        + render.bracket("enterprise readiness · 2026-12-20", title=readiness.ASSESSMENT)
+        + "<h1>Enterprise readiness.</h1><p>" + lead + "</p>"
+        + '<div class="actions">' + render.button("Readiness table", "#readiness", "primary", size="sm")
+        + render.button("Build-out backlog", "#backlog", "secondary", size="sm", icon="diagonal")
+        + "</div></div></div></section>"
+    )
+
+
+def readiness_section(by_slug: dict[str, dict]) -> str:
+    rows = []
+    for slug, entry in readiness.READINESS.items():
+        kind, item, _closes = readiness.BUILD_ITEMS[slug][0]
+        rows.append([
+            f'<a href="../use-cases/{slug}/">{esc(by_slug[slug]["title"])}</a>',
+            render.num(f"{entry['score']}/5"),
+            esc(entry["option"]),
+            f'{render.pill("roadmap", kind)}<p>{esc(item)}</p>',
+        ])
+    table = render.table_panel(
+        "readiness.md", ["Use case", "Readiness", "Cheapest measured option", "First build item"], rows,
+        note=f"Readiness is the {readiness.ASSESSMENT}'s judgement from the committed evidence — not a "
+             "measurement. The numbers inside each option line are measured; the score weighing them is not.")
+    return render.row(
+        "Assessment", "Eighteen use cases, placed and scored",
+        "The cheapest footprint the committed evidence supports for each case, and the first build item "
+        "the assessment says would raise its score. Each use case links to its full measured page.",
+        table, anchor="readiness", wide=True)
+
+
+def potential_section() -> str:
+    rows = []
+    for name, kind, status, _closes in ROADMAP:
+        entry = readiness.ROADMAP_POTENTIAL[name]
+        rows.append([esc(name), render.pill(kind, status),
+                     render.num(f"{entry['potential']}/5"), esc(entry["angle"])])
+    table = render.table_panel(
+        "potential.md", ["Roadmap row", "Status", "Potential", "The angle"], rows,
+        note=f"Potential is the {readiness.ASSESSMENT}'s judgement — the headroom each row holds if its "
+             "closing condition passes. A row leaves the bench when a preregistered gate passes.")
+    return render.row(
+        "Potential", f"The {len(ROADMAP)} roadmap rows, scored",
+        "The bench table's rows with the assessment's potential score and the angle each one takes. "
+        "Statuses and closing conditions are the roadmap's own; the score is the assessment's judgement.",
+        table, anchor="potential", wide=True)
+
+
+def limits_section() -> str:
+    callouts = "".join(render.callout(esc(title), esc(text)) for title, text in readiness.CROSS_CUTTING)
+    return render.row(
+        "Shared limits", "What every stick deployment shares",
+        "Four constraints cut across all use cases. The case pages name the case-specific gaps; these "
+        "are the ones an enterprise plan budgets for up front.",
+        '<div class="callouts">' + callouts + "</div>", anchor="limits")
+
+
+def backlog_sections(by_slug: dict[str, dict]) -> str:
+    entries = [(kind, by_slug[slug]["title"], item, closes)
+               for slug, items in readiness.BUILD_ITEMS.items() for kind, item, closes in items]
+    entries += [(kind, name, item, closes)
+                for name, items in readiness.ROADMAP_BUILD_ITEMS.items() for kind, item, closes in items]
+    out = []
+    for order, (kind, (label, blurb)) in enumerate(_KIND_META.items()):
+        group = [entry for entry in entries if entry[0] == kind]
+        rows = []
+        for _kind, source, item, closes in group:
+            cell = f"<p>{esc(item)}</p>"
+            if kind == "device":
+                cell += render.pill("roadmap", "needs a preregistered run")
+            rows.append([esc(source), cell, esc(closes)])
+        note = (f"{len(group)} runs — each carries its preregistered pass/fail gate and books no claim "
+                "until it has run." if kind == "device" else f"{len(group)} items.")
+        table = render.table_panel(f"backlog-{kind}.md", ["Case", "Build item", "What it closes"], rows, note=note)
+        out.append(render.row("Build-out", f"{label} — {len(group)} items", blurb, table,
+                              anchor="backlog" if not order else None, wide=True))
+    return "".join(out)
+
+
+def provenance_section(site: str) -> str:
+    items = [("Assessment data and specs (readiness.py)", f"{GH}/blob/main/tools/usecase_guide/readiness.py"),
+             ("Verify-2026 campaign", f"{GH}/blob/main/docs/shave/VERIFY_2026_CAMPAIGN.md"),
+             ("Failure catalog", f"{GH}/blob/main/docs/shave/FAILURES.md"),
+             ("The measured use-case pages", f"{site}index.html")]
+    listing = "\n".join(f"{label}  <{href}>" for label, href in items)
+    return render.row(
+        "Provenance", "Where the scores come from",
+        [f"Every score, gap and build item on this page comes from the {readiness.ASSESSMENT}; the "
+         "committed files its evidence names are listed on each use case's own page.",
+         "Readiness and potential are that assessment's judgements. The measurements they weigh live in "
+         "the case pages' evidence rows — nothing here re-states a measurement."],
+        f'<div class="panel-frame"><div class="panel"><div class="panel-bar">{iso.mark_svg()}provenance</div>'
+        f'<div class="code-panel"><pre tabindex="0"><code>{render.highlight(listing, "text")}</code></pre></div></div></div>',
+        explore_links=[(label, href, href.startswith("http")) for label, href in items],
+        anchor="provenance", calm=True)
+
+
+def build_enterprise(base: str, page_css: str, script: str) -> str:
+    by_slug = {case["slug"]: case for case in cases.CASES}
+    body = (enterprise_hero(), readiness_section(by_slug), potential_section(), limits_section(),
+            backlog_sections(by_slug), provenance_section("../"))
+    titles = [(case["title"], case["slug"]) for case in cases.CASES]
+    description = (f"Enterprise readiness for all {len(cases.CASES)} MyriadForge use cases: scores, the "
+                   "cheapest measured placement per case, the shared limits, and the build-out backlog.")
+    return render.document("MyriadForge — enterprise readiness", description, "".join(body),
+                           render.nav("../", "enterprise", search_index("../")),
+                           render.footer("../", titles), [base, page_css], script)
 
 
 # --------------------------------------------------------------- checks -----
@@ -522,10 +665,20 @@ def audit(dest: Path, page: str, css: str | None) -> tuple[list[str], set[str]]:
 def main() -> int:
     base, home, page_css, script = (_read("base.css"), _read("home.css"), _read("page.css"), _read("guide.js"))
     DEST.mkdir(parents=True, exist_ok=True)
+    # the readiness data must cover exactly the published cases and bench rows
+    slugs = {case["slug"] for case in cases.CASES}
+    bench = {name for name, *_ in ROADMAP}
+    if slugs != set(readiness.READINESS) or slugs != set(readiness.BUILD_ITEMS):
+        print("FAIL readiness data does not match the published use cases")
+        return 1
+    if bench != set(readiness.ROADMAP_POTENTIAL) or bench != set(readiness.ROADMAP_BUILD_ITEMS):
+        print("FAIL roadmap data does not match the bench rows")
+        return 1
     # the guide home is the site's landing page; /use-cases/ forwards to it so earlier links keep working
     builds: list[tuple[Path, str, str | None]] = [
         (DOCS / "index.html", build_home(base, home, script), base + home),
-        (DEST / "index.html", redirect_page(), None)]
+        (DEST / "index.html", redirect_page(), None),
+        (DOCS / "enterprise" / "index.html", build_enterprise(base, page_css, script), base + page_css)]
     builds += [(DEST / f"{case['slug']}/index.html", build_page(i, base, page_css, script), base + page_css)
                for i, case in enumerate(cases.CASES)]
     problems: list[str] = []

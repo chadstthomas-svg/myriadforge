@@ -57,8 +57,9 @@ def glyph(name: str) -> str:
             f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{GLYPHS[name]}</svg>')
 
 
-def bracket(text: str) -> str:
-    return (f'<span class="badge-bracket"><span class="bracket">[&nbsp;</span>'
+def bracket(text: str, title: str | None = None) -> str:
+    attr = f' title="{html.escape(title, quote=True)}"' if title else ""
+    return (f'<span class="badge-bracket"{attr}><span class="bracket">[&nbsp;</span>'
             f'<span>{esc(text)}</span><span class="bracket">&nbsp;]</span></span>')
 
 
@@ -78,9 +79,10 @@ def button(label: str, href: str, kind: str = "primary", size: str = "", icon: s
     return f'<a class="{classes}" href="{href}"{rel}>{esc(label)}{svg(icon) if icon else ""}</a>'
 
 
-def explore(label: str, href: str, external: bool = False) -> str:
+def explore(label: str, href: str, external: bool = False, title: str | None = None) -> str:
     rel = ' target="_blank" rel="noreferrer"' if external else ""
-    return f'<a class="explore" href="{href}"{rel}>{esc(label)}{svg("diagonal")}</a>'
+    attr = f' title="{html.escape(title, quote=True)}"' if title else ""
+    return f'<a class="explore" href="{href}"{rel}{attr}>{esc(label)}{svg("diagonal")}</a>'
 
 
 def num(text: str) -> str:
@@ -259,10 +261,12 @@ def nav(site: str, current: str, search_index: list[dict]) -> str:
     """`site` is the path to the site root from this page: '' on the landing, '../../' on a use-case page."""
     def href(target: str) -> str:
         return {"home": f"{site}index.html", "guide": f"{site}index.html#use-cases",
+                "enterprise": f"{site}enterprise/index.html",
                 "break-room": f"{site}break-room/index.html", "hardware": f"{site}hardware/index.html",
                 "thermal": f"{site}thermal-drift.html"}[target]
 
-    links = [("Use cases", "guide"), ("Break Room", "break-room"), ("Hardware", "hardware"), ("Thermal study", "thermal")]
+    links = [("Use cases", "guide"), ("Readiness", "enterprise"), ("Break Room", "break-room"),
+             ("Hardware", "hardware"), ("Thermal study", "thermal")]
     desktop = "".join(
         f'<a href="{href(target)}"{" aria-current=\"page\"" if target == current else ""}>{esc(label)}</a>'
         for label, target in links)

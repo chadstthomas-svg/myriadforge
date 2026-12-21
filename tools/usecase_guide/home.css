@@ -87,6 +87,14 @@
 .uc-card .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .uc-card .brand { min-width: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; color: #737373; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .uc-card .top .pill { height: 20px; padding: 0 8px; font-size: 11px; line-height: 14px; flex-shrink: 0; }
+/* readiness marker — the enterprise assessment's score, beside the status pill */
+.uc-card .marks { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.uc-card .readiness {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; flex-shrink: 0;
+  border: 1px solid #e5e5e5; border-radius: 100px; font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px; line-height: 14px; color: #737373; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.uc-card.featured .readiness { border-color: #404040; color: #a3a3a3; }
 .uc-card .quote { flex-grow: 1; font-size: 16px; line-height: 24px; letter-spacing: -.4px; text-wrap: pretty; }
 .uc-card .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; gap: 12px; }
 .uc-card .name { display: block; font-size: 14px; line-height: 20px; font-weight: 500; }
